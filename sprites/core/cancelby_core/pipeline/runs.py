@@ -23,6 +23,25 @@ def export_to_box(agent, tl):
     return record
 
 
+def sync_one(agent, entry, tl):
+    """Download and ingest one Box file; any per-file failure is recorded and never aborts the run."""
+    name = entry.get("name", "")
+    try:
+        data = agent.box.download(entry["id"])
+    except ValueError as exc:
+        tl.step("quarantine_read", "rejected", "deterministic", file=name, reason=str(exc))
+        return None
+    except Exception as exc:  # noqa: BLE001 - connector/HTTP/timeout errors are isolated per document
+        tl.step("quarantine_read", "failed", _box_mode(agent), file=name, stage="box_download",
+                error=type(exc).__name__)
+        return None
+    try:
+        return agent.ingest(data, name, "box", entry["id"], tl)
+    except Exception as exc:  # noqa: BLE001 - one bad document must not skip recalculation or export
+        tl.step("quarantine_read", "failed", "deterministic", file=name, stage="ingest", error=type(exc).__name__)
+        return None
+
+
 def box_sync(agent, tl=None):
     """One autonomous pass over the watched Box folder; returns the run id."""
     tl = tl or agent.timeline()
@@ -33,12 +52,7 @@ def box_sync(agent, tl=None):
         return tl.run_id
     tl.step("box_watch", "ok", _box_mode(agent), files=[f["name"] for f in files])
     for entry in files:
-        try:
-            data = agent.box.download(entry["id"])
-        except ValueError as exc:
-            tl.step("quarantine_read", "rejected", "deterministic", file=entry["name"], reason=str(exc))
-            continue
-        agent.ingest(data, entry["name"], "box", entry["id"], tl)
+        sync_one(agent, entry, tl)
     state.recompute(agent, tl)
     export_to_box(agent, tl)
     return tl.run_id

@@ -8,6 +8,8 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .web.client_ip import parse_trusted
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
 
@@ -34,6 +36,7 @@ class CoreSettings:
     session_ttl_seconds: int = 8 * 3600
     box_inbox: Path | None = None
     fixtures_dir: Path = field(default=REPO_ROOT / "fixtures")
+    trusted_proxies: tuple = ()
 
     @property
     def db_path(self):
@@ -61,4 +64,6 @@ def from_env(env=None):
         notifier_token_sha256=env.get("CANCELBY_NOTIFIER_TOKEN_SHA256") or None,
         secure_cookies=_flag(env, "CANCELBY_SECURE_COOKIES", True),
         box_inbox=Path(inbox) if inbox else None,
+        fixtures_dir=Path(env.get("CANCELBY_FIXTURES_DIR") or REPO_ROOT / "fixtures"),
+        trusted_proxies=parse_trusted(env.get("CANCELBY_TRUSTED_PROXIES", "")),
     )

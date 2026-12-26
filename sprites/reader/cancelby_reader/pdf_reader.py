@@ -9,6 +9,7 @@ import pypdf
 
 from . import ocr
 from .errors import ReaderFailure
+from .safe_files import write_private
 from .extraction import Extraction, check_text, join_parts
 from .limits import MAX_PDF_PAGES, SUBPROCESS_TIMEOUT_SECONDS
 from .pdf_active import active_content_flags
@@ -32,7 +33,7 @@ def _pdftotext(content, workdir):
     if shutil.which("pdftotext") is None:
         raise ReaderFailure("corrupt", "PDF could not be parsed")
     source = workdir / "input.pdf"
-    source.write_bytes(bytes(content))
+    write_private(source, content)
     try:
         done = subprocess.run(["pdftotext", "-enc", "UTF-8", str(source), "-"], capture_output=True,
                               timeout=SUBPROCESS_TIMEOUT_SECONDS, check=False)

@@ -19,6 +19,7 @@ from ..pipeline import runs, state
 from ..pipeline.agent import Agent
 from ..settings import CoreSettings
 from ..storage.db import Database
+from .demo_pin import ManifestPinnedReader, pinned_hashes
 
 ORIGINALS = sorted(f"originals/{n}" for n in (
     "F01_monthly.txt", "F02_annual_contract.pdf", "F03_trial.eml", "F04_explicit_timezone.txt",
@@ -47,14 +48,15 @@ class DemoRuns:
         self.active = threading.BoundedSemaphore(max_active)
         self.runs = {}
         self.lock = threading.Lock()
+        self.pinned = pinned_hashes(self.fixtures_dir)
 
     def _agent(self, scenario, sandbox):
         spec = SCENARIOS[scenario]
         settings = CoreSettings(data_dir=sandbox, feature_ocr=spec["ocr"], opt_in_fallbacks=True,
                                 as_of=spec["as_of"])
         box = LocalBoxFolder(self.fixtures_dir, sandbox / "box-outbox", names=spec["files"])
-        return Agent(Database(":memory:"), Clock(as_of=spec["as_of"]), settings,
-                     LocalQuarantineReader(sandbox / "quarantine"), OfflineExtractor(), box)
+        reader = ManifestPinnedReader(LocalQuarantineReader(sandbox / "quarantine"), self.pinned)
+        return Agent(Database(":memory:"), Clock(as_of=spec["as_of"]), settings, reader, OfflineExtractor(), box)
 
     def _prune(self):
         while len(self.runs) >= self.max_runs:

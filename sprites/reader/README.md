@@ -11,7 +11,9 @@ database imports. At runtime the CLI also installs an audit-hook network guard.
 - Library: `cancelby_reader.service.read_document(request, content, *, ocr_enabled, workdir)` returns
   `{"result": <reader|failure contract>, "diagnostics": {ocr_invocations, active_content_flags, engine,
   pages, confidence}}`.
-- CLI (one job per process, cwd = scratch workspace):
+- CLI (one job per process; job files go to a private `tempfile.TemporaryDirectory()`, created with
+  O_EXCL/O_NOFOLLOW and symlink refusal, never into the cwd). On the Sprite: `sh run.sh` (scrubbed env),
+  invoked by core via `sprite-env sprite exec`; see `../core/DEPLOY.md`:
   `python -m cancelby_reader < request.json` where the request is
   `{"input": <input contract>, "content_base64": "...", "ocr_enabled": false}`.
 - Checkpoint baseline: `python -m cancelby_reader --fingerprint`;

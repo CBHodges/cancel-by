@@ -1,10 +1,13 @@
-"""Box reminder-log writers: a local demo Box folder and the live Sprites Box connector."""
+"""Box reminder-log writers: a local demo Box folder and the live Sprites Box gateway (shared Box client)."""
 
 import json
 import os
 from pathlib import Path
 
-from .connector_http import ConnectorTransport
+from . import gateway
+from .box_api import BoxGatewayClient
+from .connector_http import TIMEOUT_SECONDS
+from .errors import NotConnectedError
 
 
 class LocalBoxLog:
@@ -24,18 +27,18 @@ class LocalBoxLog:
 
 
 class SpritesBoxLogConnector:
-    """Uploads reminder logs through the Sprite's Box connector (unverified until connected)."""
+    """Uploads reminder logs through the Sprites Box gateway with the Box client shared with core."""
 
     simulated = False
 
     def __init__(self, folder_id=None, base_url=None, client=None):
         self.folder_id = folder_id or os.environ.get("CANCELBY_BOX_LOG_FOLDER_ID", "")
-        url = base_url if base_url is not None else os.environ.get("CANCELBY_BOX_CONNECTOR_URL")
-        self.transport = ConnectorTransport(url, "box", client)
+        self.base_url = gateway.resolve(base_url, "box")
+        self.api = BoxGatewayClient(self.base_url, client, timeout=TIMEOUT_SECONDS)
 
     def write(self, name, record):
-        """Upload one JSON log record into the restricted reminder-log folder."""
-        body = {"folder_id": self.folder_id, "name": name,
-                "content": json.dumps(record, sort_keys=True)}
-        result = self.transport.request("POST", "/files/content", json_body=body)
-        return str((result or {}).get("id", ""))
+        """Upload (or replace) one JSON log record in the reminder-log folder; returns the Box file id."""
+        if not self.base_url or not self.folder_id:
+            raise NotConnectedError("box connector is not connected")
+        data = json.dumps(record, indent=2, sort_keys=True).encode("utf-8")
+        return self.api.upload(self.folder_id, name, data)

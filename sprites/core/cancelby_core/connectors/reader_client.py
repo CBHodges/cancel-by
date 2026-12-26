@@ -2,7 +2,7 @@
 
 Local mode runs the reader package in a separate process with a scrubbed environment (no keys, no
 proxies) inside a fresh per-job workspace, then wipes the workspace and re-verifies the reader's
-baseline fingerprint. Live mode targets the cancelby-reader Sprite and is not connected yet.
+baseline fingerprint. Live mode (connectors/sprite_reader.py) runs the cancelby-reader Sprite.
 """
 
 import base64
@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 from .. import contracts
+from .sprite_reader import NotConnectedError, SpriteReader  # noqa: F401 - re-exported live adapter
 
 READER_DIR = Path(__file__).resolve().parents[3] / "reader"
 SAFE_ENV = ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "LANG")
@@ -22,10 +23,6 @@ SAFE_ENV = ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "LANG")
 
 class ReaderBoundaryError(RuntimeError):
     """The reader reply broke the contract or did not match the request (job, hashes, spans)."""
-
-
-class NotConnectedError(RuntimeError):
-    """The live Reader Sprite is not configured."""
 
 
 def fingerprint(package_dir):
@@ -101,33 +98,3 @@ class LocalQuarantineReader:
         finally:
             reset_ok = self.restore(workspace)
         return check_reply(request, envelope), reset_ok
-
-
-class SpriteReader:
-    """Live adapter: exec the reader inside the deny-all cancelby-reader Sprite, then restore its checkpoint.
-
-    Commands come from the operator (CANCELBY_READER_EXEC / CANCELBY_READER_RESTORE, split on spaces),
-    e.g. a `sprite exec` invocation; without both the reader is reported as not connected.
-    """
-
-    mode = "live"
-
-    def __init__(self, exec_cmd=None, restore_cmd=None, timeout=180):
-        self.exec_cmd = exec_cmd if exec_cmd is not None else os.environ.get("CANCELBY_READER_EXEC", "").split()
-        self.restore_cmd = (restore_cmd if restore_cmd is not None
-                            else os.environ.get("CANCELBY_READER_RESTORE", "").split())
-        self.timeout = timeout
-
-    def read(self, request, content, ocr_enabled):
-        """Return (envelope, reset_ok) from the Reader Sprite; restore runs even when the read fails."""
-        if not self.exec_cmd or not self.restore_cmd:
-            raise NotConnectedError("Reader Sprite is not connected")
-        payload = json.dumps({"input": request, "content_base64": base64.b64encode(content).decode("ascii"),
-                              "ocr_enabled": bool(ocr_enabled)}).encode("utf-8")
-        try:
-            proc = subprocess.run(self.exec_cmd, input=payload, capture_output=True, timeout=self.timeout,
-                                  check=False)
-            envelope = json.loads(proc.stdout.decode("utf-8"))
-        finally:
-            restored = subprocess.run(self.restore_cmd, capture_output=True, timeout=self.timeout, check=False)
-        return check_reply(request, envelope), restored.returncode == 0

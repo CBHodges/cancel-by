@@ -12,6 +12,8 @@ COOKIE = "cb_session"
 ITERATIONS = 310000
 MAX_FAILURES = 10
 FAILURE_WINDOW = 900
+BASE_LOCKOUT = 60
+MAX_TRACKED_IPS = 10000
 
 
 def hash_password(password, salt=None, iterations=ITERATIONS):
@@ -39,22 +41,36 @@ def token_sha256(token):
 
 
 class Sessions:
-    """Server-side owner sessions keyed by token hash, plus a simple login failure throttle."""
+    """Server-side owner sessions keyed by token hash, plus a per-client-IP login failure throttle."""
 
     def __init__(self, ops, ttl_seconds):
         self.ops = ops
         self.ttl = ttl_seconds
-        self.failures = []
+        self.failures = {}
 
-    def throttled(self):
-        """True after too many recent failed logins."""
-        cutoff = time.monotonic() - FAILURE_WINDOW
-        self.failures = [t for t in self.failures if t > cutoff]
-        return len(self.failures) >= MAX_FAILURES
+    def _recent(self, ip, now):
+        cutoff = now - FAILURE_WINDOW
+        recent = [t for t in self.failures.get(ip, []) if t > cutoff]
+        if recent:
+            self.failures[ip] = recent
+        else:
+            self.failures.pop(ip, None)
+        return recent
 
-    def fail(self):
-        """Record one failed login."""
-        self.failures.append(time.monotonic())
+    def throttled(self, ip="unknown"):
+        """True while this client IP is locked out; the lockout doubles with each failure past the limit."""
+        now = time.monotonic()
+        recent = self._recent(ip, now)
+        if len(recent) < MAX_FAILURES:
+            return False
+        backoff = min(BASE_LOCKOUT * 2 ** (len(recent) - MAX_FAILURES), FAILURE_WINDOW)
+        return now - recent[-1] < backoff or len(recent) >= MAX_FAILURES * 2
+
+    def fail(self, ip="unknown"):
+        """Record one failed login for a client IP (bounded table; oldest IPs are evicted)."""
+        if ip not in self.failures and len(self.failures) >= MAX_TRACKED_IPS:
+            self.failures.pop(next(iter(self.failures)))
+        self.failures.setdefault(ip, []).append(time.monotonic())
 
     def create(self):
         """Return (raw token, csrf token) for a new session."""

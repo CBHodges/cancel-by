@@ -30,8 +30,10 @@ CANCELBY_MODE=local CANCELBY_CORE_URL=http://127.0.0.1:8000 python -m cancelby_n
 (`CANCELBY_NOTIFIER_TOKEN`) come from the environment only.
 
 ## Automation
-`automation.json` defines `0 8 * * *` America/New_York, `exec`, `sleep_if_woken: true`.
+`automation.json` defines `0 8 * * *` America/New_York, `exec`, `--after sleep_if_woken`; the registered
+command is `/bin/sh /home/sprite/cancelby/sprites/notifier/run.sh` (it sets the working directory, venv,
+PYTHONPATH and environment). Env vars and the create command: `../core/DEPLOY.md`.
 
 ## Live status
-Not connected. The Sprites Box, Gmail and Calendar connector adapters (`*_CONNECTOR_URL`) and the
-automation have not been exercised against live accounts; their request shapes are unverified.
+The Box reminder log uses the shared Box gateway client (multipart `/upload/files/content`). Gmail and Calendar
+stay off (`FEATURE_GMAIL`/`FEATURE_CALENDAR`) until a Google Workspace connector exists. Not yet deployed.

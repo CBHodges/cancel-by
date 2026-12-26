@@ -20,13 +20,15 @@ class RunReport(BaseModel):
 
 
 @router.get("/api/notifier/projection")
-def projection(request: Request, logical_day: str, auth=Depends(require_notifier)):
-    """Reminder projection for one Eastern logical day (contracts/reminders.schema.json)."""
+def projection(request: Request, logical_day: str, sync: bool = False, auth=Depends(require_notifier)):
+    """Reminder projection for one Eastern logical day; sync=true first picks up new Box files."""
     try:
         day = date.fromisoformat(logical_day)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail="logical_day must be YYYY-MM-DD") from exc
     agent = request.app.state.agent
+    if sync:
+        request.app.state.sync.run_now()
     state.recompute(agent)
     return state.projection(agent, day)
 

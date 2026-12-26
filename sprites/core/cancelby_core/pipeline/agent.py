@@ -1,9 +1,14 @@
 """Agent ingestion path: intake checks -> quarantine read -> checkpoint wipe -> extraction -> quote proof."""
 
+import subprocess
+
+import httpx
+
 from ..connectors.reader_client import NotConnectedError as ReaderNotConnected
 from ..connectors.reader_client import ReaderBoundaryError
 from ..evidence.verify import verify_all
 from ..extraction.candidates import CandidateError
+from ..extraction.gemini import GeminiResponseError
 from ..extraction.gemini import NotConnectedError as GeminiNotConnected
 from ..storage.evidence_store import EvidenceStore
 from ..storage.item_store import ItemStore
@@ -55,7 +60,8 @@ class Agent:
         mode = "live" if self.reader.mode == "live" else "local"
         try:
             envelope, reset_ok = self.reader.read(request, data, self.settings.feature_ocr)
-        except (ReaderBoundaryError, ReaderNotConnected, ValueError, OSError) as exc:
+        except (ReaderBoundaryError, ReaderNotConnected, ValueError, OSError, KeyError,
+                subprocess.SubprocessError) as exc:
             envelope, reset_ok = _failure(request, "corrupt"), False
             tl.step("quarantine_read", "failed", mode, file=filename, error=type(exc).__name__)
         if not reset_ok:
@@ -79,6 +85,9 @@ class Agent:
             return []
         except CandidateError as exc:
             tl.step("gemini_extraction", "rejected", mode, file=filename, reason=str(exc))
+            return []
+        except (httpx.HTTPError, GeminiResponseError, ValueError, KeyError, TypeError) as exc:
+            tl.step("gemini_extraction", "failed", mode, file=filename, error=type(exc).__name__)
             return []
         tl.step("gemini_extraction", "ok", mode, file=filename, extractor=self.extractor.name,
                 candidates=len(found))

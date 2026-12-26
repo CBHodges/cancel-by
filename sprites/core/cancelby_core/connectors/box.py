@@ -4,9 +4,11 @@ import json
 import os
 from pathlib import Path
 
-import httpx
+from . import gateway
+from .box_api import BoxGatewayClient
 
 MAX_DOWNLOAD = 10 * 1024 * 1024
+EXPORT_SUBFOLDER = "cancel-by-exports"
 
 
 class NotConnectedError(RuntimeError):
@@ -52,38 +54,48 @@ class LocalBoxFolder:
 
 
 class SpritesBoxConnector:
-    """Live Box access through the connector endpoint the Sprite exposes; no Box credentials in process."""
+    """Live Box v2 access through the Sprites Box gateway (auto-discovered); no Box credentials in process."""
 
     mode = "live"
+    max_depth = 3
 
     def __init__(self, base_url=None, folder_id=None, client=None, timeout=60.0):
-        self.base_url = base_url if base_url is not None else os.environ.get("CANCELBY_BOX_CONNECTOR_URL")
-        self.folder_id = folder_id if folder_id is not None else os.environ.get("CANCELBY_BOX_FOLDER_ID")
-        self.client = client
-        self.timeout = timeout
+        self.base_url = gateway.resolve(base_url, "box")
+        self.folder_id = folder_id if folder_id is not None else os.environ.get("CANCELBY_BOX_FOLDER_ID", "")
+        self.api = BoxGatewayClient(self.base_url, client, timeout)
+        self.sizes = {}
 
-    def _http(self):
+    def _require(self):
         if not self.base_url or not self.folder_id:
             raise NotConnectedError("Box connector is not connected")
-        return self.client or httpx.Client(timeout=self.timeout)
+
+    def _walk(self, folder_id, prefix, depth, found):
+        for entry in self.api.list_items(folder_id):
+            name = str(entry.get("name", ""))
+            if entry.get("type") == "folder" and depth < self.max_depth and name != EXPORT_SUBFOLDER:
+                self._walk(entry["id"], f"{prefix}{name}/", depth + 1, found)
+            elif entry.get("type", "file") == "file" and "id" in entry:
+                found.append({"id": str(entry["id"]), "name": name, "path": prefix + name,
+                              "size": int(entry.get("size") or 0)})
 
     def list_files(self):
-        """List the watched folder via the connector."""
-        response = self._http().get(f"{self.base_url.rstrip('/')}/folders/{self.folder_id}/items")
-        response.raise_for_status()
-        return [{"id": e["id"], "name": e["name"], "size": e["size"]} for e in response.json()["entries"]]
+        """Files in the watched folder and its subfolders (paginated, size requested explicitly)."""
+        self._require()
+        found = []
+        self._walk(self.folder_id, "", 0, found)
+        self.sizes = {f["id"]: f["size"] for f in found}
+        return found
 
     def download(self, file_id):
-        """Download bytes via the connector, bounded to 10 MiB."""
-        response = self._http().get(f"{self.base_url.rstrip('/')}/files/{file_id}/content")
-        response.raise_for_status()
-        if len(response.content) > MAX_DOWNLOAD:
+        """Reject by listed size first, then stream with a hard 10 MiB cap."""
+        self._require()
+        if self.sizes.get(str(file_id), 0) > MAX_DOWNLOAD:
             raise ValueError("document exceeds 10 MiB")
-        return response.content
+        return self.api.download(file_id, MAX_DOWNLOAD)
 
     def upload_json(self, folder, name, record):
-        """Upload a JSON record into a subfolder via the connector."""
-        response = self._http().post(f"{self.base_url.rstrip('/')}/folders/{self.folder_id}/upload",
-                                     json={"folder": folder, "name": name, "record": record})
-        response.raise_for_status()
-        return {"id": response.json()["id"], "simulated": False}
+        """Upload (or replace) a JSON record in a subfolder of the watched folder."""
+        self._require()
+        target = self.api.ensure_folder(self.folder_id, folder)
+        data = json.dumps(record, indent=2, sort_keys=True).encode("utf-8")
+        return {"id": self.api.upload(target, name, data), "simulated": False}

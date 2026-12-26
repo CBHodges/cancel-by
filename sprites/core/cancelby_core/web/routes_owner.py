@@ -8,6 +8,7 @@ from ..settings import MAX_DOCUMENT_BYTES
 from ..storage.item_store import ConcurrencyError
 from . import views
 from .auth import COOKIE, require_csrf, require_owner, verify_password
+from .client_ip import client_ip
 
 router = APIRouter()
 
@@ -37,10 +38,11 @@ def login(body: Login, request: Request, response: Response):
     app = request.app.state
     if not app.settings.owner_password_hash:
         raise HTTPException(status_code=503, detail="owner login is not configured")
-    if app.sessions.throttled():
+    ip = client_ip(request, app.settings.trusted_proxies)
+    if app.sessions.throttled(ip):
         raise HTTPException(status_code=429, detail="too many attempts")
     if not verify_password(body.password, app.settings.owner_password_hash):
-        app.sessions.fail()
+        app.sessions.fail(ip)
         raise HTTPException(status_code=401, detail="invalid credentials")
     token, csrf = app.sessions.create()
     response.set_cookie(COOKIE, token, httponly=True, samesite="strict", secure=app.settings.secure_cookies,
@@ -126,9 +128,13 @@ async def upload(request: Request, session=Depends(require_csrf)):
 
 
 @router.post("/api/box/sync")
-def box_sync(request: Request, session=Depends(require_csrf)):
-    """Run the autonomous agent over the watched Box folder now."""
-    return {"run_id": runs.box_sync(request.app.state.agent)}
+def box_sync(request: Request, wait: bool = True, session=Depends(require_csrf)):
+    """Run the agent over the watched Box folder; wait=false returns at once and runs in the background."""
+    worker = request.app.state.sync
+    if not wait:
+        run_id, started = worker.start()
+        return {"run_id": run_id, "started": started, "background": True}
+    return {"run_id": worker.run_now()}
 
 
 @router.get("/api/timeline")

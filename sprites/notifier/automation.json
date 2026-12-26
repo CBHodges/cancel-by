@@ -3,7 +3,12 @@
   "schedule": "0 8 * * *",
   "timezone": "America/New_York",
   "action": "exec",
-  "command": ["python", "-m", "cancelby_notifier", "run", "--trigger", "schedule", "--woken-by-schedule"],
+  "after": "sleep_if_woken",
   "sleep_if_woken": true,
-  "status": "defined locally; not yet created on a live Sprite"
+  "command": ["python", "-m", "cancelby_notifier", "run", "--trigger", "schedule", "--woken-by-schedule"],
+  "exec_argv": ["/bin/sh", "/home/sprite/cancelby/sprites/notifier/run.sh"],
+  "working_directory": "/home/sprite/cancelby",
+  "working_directory_note": "Automations have no cwd flag; run.sh cd's into the working directory, sets PYTHONPATH, the venv and the environment, then runs `command`.",
+  "create": "fly sprites automations create -o <org> -s cancelby-notifier morning-check --cron '0 8 * * *' --timezone America/New_York --exec --after sleep_if_woken -- /bin/sh /home/sprite/cancelby/sprites/notifier/run.sh",
+  "status": "flags match the live CLI (logs/g3_live_probe.txt); not yet created on the live Sprite"
 }

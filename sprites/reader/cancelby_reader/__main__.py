@@ -11,6 +11,7 @@ from . import netguard
 from .checkpoint import package_fingerprint
 from .envelope import failure_envelope
 from .request import safe_job
+from .safe_files import private_workdir
 from .service import read_document
 
 
@@ -25,7 +26,8 @@ def _handle(raw):
     except (UnicodeDecodeError, ValueError, KeyError, TypeError, binascii.Error):
         job = safe_job(payload.get("input")) if isinstance(locals().get("payload"), dict) else "INVALID-JOB"
         return failure_envelope(job, hashlib.sha256(raw).hexdigest(), "corrupt")
-    return read_document(request, content, ocr_enabled=ocr_enabled, workdir=Path.cwd())
+    with private_workdir() as workdir:  # never the cwd: a private 0700 directory per job
+        return read_document(request, content, ocr_enabled=ocr_enabled, workdir=Path(workdir))
 
 
 def main(argv=None):

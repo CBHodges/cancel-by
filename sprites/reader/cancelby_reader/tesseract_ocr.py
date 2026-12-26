@@ -6,6 +6,7 @@ import subprocess
 from .bitmap import to_pbm
 from .errors import ReaderFailure
 from .limits import SUBPROCESS_TIMEOUT_SECONDS
+from .safe_files import write_private
 
 ENGINE = "tesseract (offline)"
 
@@ -46,12 +47,12 @@ def _lines_from(path, runner, box):
 def recognize(bitmap, workdir, runner=None):
     """Return ([(line_text, page_box)], None) from tesseract output for one page bitmap."""
     path = workdir / "page.pbm"
-    path.write_bytes(to_pbm(bitmap))
+    write_private(path, to_pbm(bitmap))
     return _lines_from(path, runner, (0, 0, bitmap.width, bitmap.height))
 
 
 def recognize_file(content, suffix, workdir, runner=None):
     """OCR a raw PNG/JPEG file written only inside the job workdir (no page box is known)."""
     path = workdir / f"image{suffix}"
-    path.write_bytes(bytes(content))
+    write_private(path, content)
     return _lines_from(path, runner, None)

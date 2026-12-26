@@ -25,11 +25,11 @@ PYTHONPATH=sprites/core:sprites/reader .venv/Scripts/python -m cancelby_core ser
 ```
 Open `/demo` for the judge demo (no login) or `/` for the owner dashboard.
 
-Environment (all optional): `CANCELBY_DATA_DIR`, `CANCELBY_MODE`, `CANCELBY_AS_OF`, `CANCELBY_BOX_INBOX`,
-`CANCELBY_OPT_IN_FALLBACKS`, `CANCELBY_OWNER_PASSWORD_HASH`, `CANCELBY_NOTIFIER_TOKEN_SHA256`,
-`CANCELBY_SECURE_COOKIES`, `FEATURE_OCR`, `FEATURE_GMAIL`, `FEATURE_CALENDAR`; live connectors:
-`CANCELBY_BOX_CONNECTOR_URL`, `CANCELBY_BOX_FOLDER_ID`, `CANCELBY_GEMINI_CONNECTOR_URL`, `CANCELBY_GEMINI_MODEL`,
-`CANCELBY_READER_EXEC`, `CANCELBY_READER_RESTORE`. No keys are stored in code; live credentials live only in Sprites connectors.
+Environment: see `DEPLOY.md` (single source for every live variable, operator grant and start command).
+`python -m cancelby_core check-config` validates live settings and runs the Walking Skeleton self-check.
 
 ## Live status
-Live Box, Gemini and Sprites connectors are implemented but **not connected or verified** (Gate G2 is local only).
+Box (v2 API) and Gemini (generateContent) go through auto-discovered Sprites gateways; request shapes match
+the G3 live probe. The reader runs via keyless `sprite-env sprite exec/restore` with a pinned post-restore
+fingerprint. Not yet deployed: operator grants, the reader checkpoint and the service registration are
+pending (see `DEPLOY.md`).

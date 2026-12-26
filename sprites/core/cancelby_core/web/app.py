@@ -9,6 +9,7 @@ from fastapi.templating import Jinja2Templates
 from .. import settings as settings_module
 from ..services import build_agent
 from . import routes_demo, routes_notifier, routes_owner, routes_pages
+from ..pipeline.sync_worker import SyncWorker
 from .auth import Sessions
 from .demo import DemoRuns
 
@@ -29,6 +30,7 @@ def create_app(settings=None, agent=None, demo=None):
     app = FastAPI(title="Cancel-By", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.agent = agent or build_agent(settings)
+    app.state.sync = SyncWorker(app.state.agent)
     app.state.sessions = Sessions(app.state.agent.ops, settings.session_ttl_seconds)
     app.state.demo = demo or DemoRuns(settings.fixtures_dir, Path(settings.data_dir) / "demo")
     app.state.templates = Jinja2Templates(directory=str(HERE / "templates"))
