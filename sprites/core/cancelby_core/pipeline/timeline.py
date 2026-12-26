@@ -8,7 +8,9 @@ TITLES = {
     "box_watch": "Box watch", "quarantine_read": "Quarantine read", "checkpoint_wipe": "Checkpoint wipe",
     "gemini_extraction": "Gemini extraction", "quote_proof": "Quote proof", "date_math": "Date math",
     "alert": "Gmail/Calendar alert", "box_audit_log": "Box audit log",
+    "inbox_watch": "AgentMail inbox watch", "email_parse": "Email split (body + attachments)",
 }
+INBOX_STEPS = ("inbox_watch", "email_parse")  # email ingestion steps, outside the Walking Skeleton set
 MODES = ("live", "simulated", "local", "deterministic", "skipped")
 
 
@@ -26,7 +28,7 @@ class Timeline:
 
     def step(self, step, status, mode, **detail):
         """Append an event; unknown steps or modes are programming errors."""
-        if step not in STEPS:
+        if step not in STEPS and step not in INBOX_STEPS:
             raise ValueError(f"unknown timeline step {step}")
         if mode not in MODES:
             raise ValueError(f"unknown timeline mode {mode}")

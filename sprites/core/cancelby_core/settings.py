@@ -37,6 +37,7 @@ class CoreSettings:
     box_inbox: Path | None = None
     fixtures_dir: Path = field(default=REPO_ROOT / "fixtures")
     trusted_proxies: tuple = ()
+    public_url: str | None = None
 
     @property
     def db_path(self):
@@ -66,4 +67,5 @@ def from_env(env=None):
         box_inbox=Path(inbox) if inbox else None,
         fixtures_dir=Path(env.get("CANCELBY_FIXTURES_DIR") or REPO_ROOT / "fixtures"),
         trusted_proxies=parse_trusted(env.get("CANCELBY_TRUSTED_PROXIES", "")),
+        public_url=(env.get("CANCELBY_PUBLIC_URL") or "").strip() or None,
     )

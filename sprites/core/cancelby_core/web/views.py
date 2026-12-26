@@ -1,7 +1,9 @@
-"""View models shared by HTML pages and the JSON API: item detail with quote highlights, status strip."""
+"""View models for HTML pages and the JSON API: item detail with quote highlights, status strip, calendar links."""
 
 from ..analysis.status import DECISION_LABELS, is_green, uncertainty_label
 from ..analysis.verified_records import build as verified_records
+from ..calendar_feed import entries
+from ..calendar_feed.google_link import google_calendar_url
 from ..pipeline import state
 
 
@@ -50,6 +52,7 @@ def item_detail(agent, item_id):
         "verified_records": verified_records(item_id, artifact, claims, result, review) if artifact else [],
         "history": agent.items.decision_history(item_id), "user_values": agent.items.user_values(item_id),
         "occurrences": len(agent.evidence.occurrences(item["document_id"])),
+        "calendar": calendar_links(agent, item_id),
     }
 
 
@@ -62,6 +65,17 @@ def status_strip(agent, settings):
             "as_of": agent.clock.as_of().isoformat(), "simulated_clock": agent.clock.simulated}
 
 
+def calendar_links(agent, item_id):
+    """Add-to-Google-Calendar and .ics download links for a verified, non-Keep deadline, else None."""
+    entry = entries.item_entry(agent, item_id)
+    if entry is None:
+        return None
+    return {"google_url": google_calendar_url(entry), "ics_url": f"/items/{item_id}/calendar.ics"}
+
+
 def toc(agent):
-    """Table of Contents rows (green verified-and-decided vs gray)."""
-    return state.table_of_contents(agent)
+    """Table of Contents rows (green verified-and-decided vs gray) with calendar links on verified rows."""
+    rows = state.table_of_contents(agent)
+    for row in rows:
+        row["calendar"] = calendar_links(agent, row["item"])
+    return rows

@@ -3,8 +3,10 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from ..calendar_feed.feed_token import ensure_token
 from . import views
 from .auth import COOKIE
+from .feed_url import feed_url
 
 router = APIRouter()
 
@@ -37,10 +39,11 @@ def dashboard(request: Request):
     session = _session(request)
     if session is None:
         return RedirectResponse("/login", status_code=303)
-    agent = request.app.state.agent
+    agent, settings = request.app.state.agent, request.app.state.settings
     return _render(request, "dashboard.html", {
         "title": "Table of Contents", "session": session, "rows": views.toc(agent),
-        "status": views.status_strip(agent, request.app.state.settings)})
+        "status": views.status_strip(agent, settings),
+        "feed_url": feed_url(request, ensure_token(agent.ops), getattr(settings, "public_url", None))})
 
 
 @router.get("/items/{item_id}", response_class=HTMLResponse)

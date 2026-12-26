@@ -27,6 +27,21 @@ Every morning at **8:00 AM America/New_York** a Sprites automation wakes the not
 
 ![Agent Timeline](docs/screenshots/02-agent-timeline.png)
 
+## Your real calendar and inbox
+
+- **Calendar subscription:** the owner dashboard shows a private *Calendar Subscription URL*
+  (`/calendar/<token>.ics`). Paste it once into Google Calendar (**Other calendars → + → From URL**). Every
+  verified cancel-by deadline then appears as an all-day event with reminders 3 days and 1 day before.
+  The event includes the exact proof quote and the renewal date. Items marked Keep, unresolved items and
+  scans awaiting your confirmation are left out. The token is random, persisted in SQLite and checked in
+  constant time. It's redacted from logs, never shown on public pages, and **Reset link** replaces it.
+- **Per item:** each verified card has **Add to Google Calendar** (one click) and **Download .ics**.
+- **Email:** upload a saved `.eml` on the dashboard, or click **Sync Inbox** to poll the AgentMail
+  connector (read-only, GET requests only). Each PDF/PNG/JPEG/TXT attachment and the email body go through
+  the same quarantine read, checkpoint wipe, extraction, quote proof and date math. A body that's only a
+  cover note ("see attached") is not read as a separate item. If the AgentMail connector isn't attached,
+  **Sync Inbox** reports `not_connected`.
+
 ## Proof, not guesses
 
 Each row in the Table of Contents shows its **exact verified quotes** (rendered as text only, never as
@@ -61,8 +76,9 @@ flowchart LR
 
 - **Reader**: untrusted bytes are only ever opened here. It has no network, no credentials and no
   socket/HTTP imports (governance-enforced), and it's restored to a pinned clean checkpoint after every file.
-- **Core**: never parses raw files. It owns verified records and decisions, and it serves the
-  owner dashboard plus the public demo.
+- **Core**: never parses document contents. For emails it only splits the MIME structure (stdlib `email`)
+  and sends every attachment and the body to the Reader. It owns verified records and decisions, and it
+  serves the owner dashboard, the calendar feed and the public demo.
 - **Notifier**: receives only eligible reminder data and has no document parsers.
 
 ### Locked safeguards (all ON)
@@ -78,7 +94,7 @@ checks the "unreadable" path.
 | Clock | simulated `as_of` per scenario | real clock |
 | Reader | real quarantine reader process, labelled `local` | Reader Sprite with checkpoint restore |
 | Extraction | deterministic offline extractor, labelled `simulated` | Gemini via Sprites connector |
-| Email / calendar | preview only, nothing is sent | feature-flagged (see below) |
+| Email / calendar | preview only, nothing is sent | `.ics` subscription feed + `.eml`/AgentMail intake; Gmail/Calendar push feature-flagged (see below) |
 | Isolation | per-run in-memory DB + scratch sandbox, can't reach owner data | single-user login, CSRF |
 
 Every timeline step is labelled `live`, `simulated`, `local`, `deterministic` or `skipped`, so the demo
@@ -86,15 +102,16 @@ never pretends to be live.
 
 **Feature flags** (`FEATURE_OCR`, `FEATURE_GMAIL`, `FEATURE_CALENDAR`, all default off) keep secondary
 features from blocking core gates. **In the current live deployment Gmail and Calendar are OFF**: no
-Google Workspace connector is attached, so no email or calendar event is sent; reminder runs are
-recorded in the Box log.
+Google Workspace connector is attached, so the notifier sends no email and pushes no calendar event;
+reminder runs are recorded in the Box log. The `.ics` subscription feed needs no connector. Google
+Calendar pulls it.
 
 ## Quality evidence
 
 | Check | Result |
 |---|---|
-| Test suite (`pytest`) | **823 passed, 0 failed, 0 errors** |
-| Governance (`scripts/check_governance.py`) | **PASS: 0 violations** (schema 0, freeze 0, short-code 0, secret 0, layout 0) across 224 governed files |
+| Test suite (`pytest`) | **873 passed, 0 failed, 0 errors** |
+| Governance (`scripts/check_governance.py`) | **PASS: 0 violations** (schema 0, freeze 0, short-code 0, secret 0, layout 0) across 246 governed files |
 | Secret scan (governance) | **0 hits** |
 | Short-code limits | every function ≤ 45 lines, every code file ≤ 350 lines, one job per file |
 
@@ -103,7 +120,7 @@ The latest scan, on commit `0d71bcc` after the private planning files were remov
 **A, 100/100**.
 - Semgrep scanned all 178 code files with **0 findings and 0 errors**.
 - Gitleaks found **0 secrets** in the current files and across all 9 commits scanned.
-- The test suite has **823 passing tests**, and governance reports **0 violations**.
+- The test suite has **873 passing tests**, and governance reports **0 violations**.
 - Earlier scans graded the project D (60/100) and then C (72/100). Those grades reflected scanner
   timeouts and a false-positive secret flag on a private planning document, which is no longer in
   the public repository history.

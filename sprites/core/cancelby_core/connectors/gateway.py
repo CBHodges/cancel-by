@@ -2,7 +2,7 @@
 
 No gateway URL, connection id or key is ever hardcoded. The gateway holds the provider credentials, so
 callers only need the discovered `gateway_base_url` (e.g. http://sprite.internal/v1/gateway/box/<id>).
-Shared by cancelby-core (Box, Gemini) and cancelby-notifier (Box reminder log).
+Shared by cancelby-core (Box, Gemini, AgentMail) and cancelby-notifier (Box reminder log).
 """
 
 import json
@@ -13,6 +13,7 @@ import subprocess
 OVERRIDES = {
     "box": ("CANCELBY_BOX_GATEWAY_URL", "CANCELBY_BOX_CONNECTOR_URL"),
     "gemini": ("CANCELBY_GEMINI_GATEWAY_URL", "CANCELBY_GEMINI_CONNECTOR_URL"),
+    "agentmail": ("CANCELBY_AGENTMAIL_GATEWAY_URL", "CANCELBY_AGENTMAIL_CONNECTOR_URL"),
 }
 LIST_COMMAND = ("sprite-env", "connectors", "list")  # already prints JSON; `--json` is rejected
 LIST_TIMEOUT = 15

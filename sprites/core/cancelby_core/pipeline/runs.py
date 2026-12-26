@@ -1,5 +1,6 @@
-"""Whole agent runs: Box sync (watch -> read -> prove -> calculate -> export) and owner uploads."""
+"""Whole agent runs: Box sync (watch -> read -> prove -> calculate -> export) and owner uploads (.eml too)."""
 
+from ..inbox.email_ingest import ingest_file
 from . import state
 
 EXPORT_FOLDER = "cancel-by-exports"
@@ -36,7 +37,7 @@ def sync_one(agent, entry, tl):
                 error=type(exc).__name__)
         return None
     try:
-        return agent.ingest(data, name, "box", entry["id"], tl)
+        return ingest_file(agent, data, name, "box", entry["id"], tl)
     except Exception as exc:  # noqa: BLE001 - one bad document must not skip recalculation or export
         tl.step("quarantine_read", "failed", "deterministic", file=name, stage="ingest", error=type(exc).__name__)
         return None
@@ -59,8 +60,8 @@ def box_sync(agent, tl=None):
 
 
 def upload(agent, data, filename, tl=None):
-    """Owner browser upload: same pipeline, recorded as an upload occurrence."""
+    """Owner browser upload: same pipeline (.eml split into body + attachments), recorded as an upload."""
     tl = tl or agent.timeline()
-    outcome = agent.ingest(data, filename, "upload", filename, tl)
+    outcome = ingest_file(agent, data, filename, "upload", filename, tl)
     state.recompute(agent, tl)
     return outcome, tl.run_id

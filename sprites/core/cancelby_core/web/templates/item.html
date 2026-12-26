@@ -11,6 +11,7 @@
   <p>{{ d.result.explanation }}</p>
   <p class="meta">Rules: {{ d.result.rule_ids | join(", ") or "none" }} · Source: {{ d.method or "unread" }}
      ({{ d.engine or "no engine" }}) · Seen {{ d.occurrences }} time(s)</p>
+  {% if d.calendar %}{% set cal = d.calendar %}{% set company = d.company %}{% include "_calendar_links.html" %}{% endif %}
 </section>
 
 <section class="card" aria-labelledby="decide-h">

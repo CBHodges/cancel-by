@@ -3,7 +3,8 @@
 "use strict";
 
 const TIMELINE_FACTS = ["file", "method", "engine", "reason", "candidates", "verified", "rejected", "as_of",
-                        "name", "note", "emails_previewed", "events_previewed"];
+                        "name", "note", "emails_previewed", "events_previewed", "subject", "attachments",
+                        "skipped", "body", "messages"];
 
 function renderEvent(list, ev) {
   const li = el("li", "step " + ev.status);

@@ -1,8 +1,11 @@
 """Composition root: build the agent with local (simulated) or live adapters from settings."""
 
+import os
 from pathlib import Path
 
 from .clock import Clock
+from .connectors import gateway
+from .connectors.agentmail_client import AgentMailClient
 from .connectors.box import LocalBoxFolder, SpritesBoxConnector
 from .connectors.reader_client import LocalQuarantineReader, SpriteReader
 from .extraction.gemini import GeminiExtractor, SpritesGeminiTransport
@@ -32,6 +35,14 @@ def default_extractor(settings):
     if settings.mode == "live":
         return GeminiExtractor(SpritesGeminiTransport())
     return OfflineExtractor()
+
+
+def default_inbox(settings):
+    """AgentMail via connector discovery in live mode; locally only an explicit gateway override connects it."""
+    if settings.mode == "live":
+        return AgentMailClient()
+    overrides = (os.environ.get(name, "").strip() for name in gateway.OVERRIDES["agentmail"])
+    return AgentMailClient(base_url=next((url for url in overrides if url), ""))
 
 
 def build_agent(settings, db=None, clock=None, reader=None, extractor=None, box=None):

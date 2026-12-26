@@ -52,6 +52,8 @@ The only raw secret on any Sprite is the notifier bearer token, stored as a Spri
 | `CANCELBY_NOTIFIER_TOKEN_SHA256` | yes | SHA-256 of the notifier token (hash only) |
 | `CANCELBY_BOX_FOLDER_ID` | yes | watched Box folder; exports go to its `cancel-by-exports` subfolder |
 | `CANCELBY_BOX_GATEWAY_URL` / `CANCELBY_GEMINI_GATEWAY_URL` | no | override discovery (`*_CONNECTOR_URL` also accepted) |
+| `CANCELBY_AGENTMAIL_GATEWAY_URL` | no | override AgentMail discovery (provider `agentmail`); without a connector, Sync Inbox reports `not_connected` |
+| `CANCELBY_PUBLIC_URL` | recommended | public https origin used to build the Calendar Subscription URL (default: request host, https) |
 | `CANCELBY_GATEWAY_DISCOVERY` | no | `off` disables `sprite-env` discovery |
 | `CANCELBY_GEMINI_MODEL` | no | default `gemini-2.5-flash` |
 | `CANCELBY_READER_SPRITE` + `CANCELBY_READER_CHECKPOINT` | yes (or the explicit commands below) | e.g. `cancelby-reader`, `v2` |

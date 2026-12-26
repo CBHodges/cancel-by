@@ -24,6 +24,7 @@
       <span class="decision">{{ row.decision_label }}</span>
       <span class="uncertainty">{{ row.uncertainty }}</span>
       <span class="deadline">{% if row.date %}Cancel by {{ row.date }}{% if row.days_remaining is not none %} ({{ row.days_remaining }} days){% endif %}{% else %}No deadline selected{% endif %}</span>
+      {% if row.calendar %}{% set cal = row.calendar %}{% set company = row.company %}{% include "_calendar_links.html" %}{% endif %}
     </li>
     {% endfor %}
   </ul>
@@ -32,12 +33,28 @@
   {% endif %}
 </section>
 
+<section id="calendar" aria-labelledby="calendar-h" class="card">
+  <h2 id="calendar-h">Calendar subscription</h2>
+  <p>Paste this private URL once into Google Calendar: <strong>Other calendars &rarr; + &rarr; From URL</strong>.
+     Every verified cancel-by deadline then appears on your calendar automatically, with reminders 3 days and
+     1 day before. Items marked Keep, unresolved items and scans awaiting your confirmation are left out.</p>
+  <label for="feed-url">Calendar Subscription URL (keep it private: anyone with it can read your deadlines)</label>
+  <div class="feed-box">
+    <input id="feed-url" class="feed-url" type="text" readonly value="{{ feed_url }}" spellcheck="false" autocomplete="off">
+    <button type="button" data-action="copy-feed">Copy</button>
+    <button type="button" data-action="rotate-feed">Reset link</button>
+  </div>
+  <p id="calendar-status" role="status" aria-live="polite"></p>
+</section>
+
 <section id="upload" aria-labelledby="upload-h" class="card">
   <h2 id="upload-h">Add documents</h2>
-  <label for="upload-file">Upload a document (max 10 MiB; .txt, .eml, .pdf, .png, .jpg)</label>
-  <input id="upload-file" type="file">
+  <label for="upload-file">Upload a document or saved email (max 10 MiB; .eml, .txt, .pdf, .png, .jpg).
+    Email attachments (PDF, PNG, JPEG, TXT) and the email body are each read in the quarantine.</label>
+  <input id="upload-file" type="file" accept=".eml,.txt,.pdf,.png,.jpg,.jpeg,message/rfc822">
   <button type="button" data-action="upload">Upload</button>
   <button type="button" data-action="box-sync">Run Box sync now</button>
+  <button type="button" data-action="inbox-sync">Sync Inbox</button>
   <p id="owner-status" role="status" aria-live="polite"></p>
 </section>
 

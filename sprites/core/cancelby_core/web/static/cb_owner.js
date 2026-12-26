@@ -1,4 +1,4 @@
-// Cancel-By owner pages: timeline refresh, decisions, OCR review, uploads, Box sync and login.
+// Cancel-By owner pages: timeline refresh, decisions, OCR review, uploads, Box/inbox sync, calendar feed and login.
 "use strict";
 
 async function loadOwnerTimeline(list) {
@@ -23,9 +23,36 @@ async function itemAction(target) {
               { field: document.getElementById("uv-field").value, value: document.getElementById("uv-value").value });
 }
 
+async function copyFeed() {
+  const box = document.getElementById("feed-url");
+  if (!box) { return; }
+  try { await navigator.clipboard.writeText(box.value); }
+  catch (err) { box.focus(); box.select(); document.execCommand("copy"); }
+  say("calendar-status", "Copied. In Google Calendar choose Other calendars, +, From URL, and paste it.");
+}
+
+async function rotateFeed() {
+  if (!window.confirm("Reset the calendar link? Calendars subscribed with the old link stop updating.")) { return; }
+  const data = await post("/api/calendar/rotate");
+  document.getElementById("feed-url").value = data.feed_url;
+  say("calendar-status", "New link created. Subscribe again with this URL.");
+}
+
+// Returns true when the page should reload to show new items.
+async function inboxSync() {
+  say("owner-status", "Checking the AgentMail inbox…");
+  const data = await post("/api/inbox/sync");
+  if (data.status !== "ok") { say("owner-status", data.message || ("Inbox sync " + data.status)); return false; }
+  say("owner-status", "Inbox synced: " + data.messages + " new message(s).");
+  return data.messages > 0;
+}
+
 async function ownerAction(target) {
   const action = target.dataset.action;
   try {
+    if (action === "copy-feed") { await copyFeed(); return; }
+    if (action === "rotate-feed") { await rotateFeed(); return; }
+    if (action === "inbox-sync") { if (await inboxSync()) { window.location.reload(); } return; }
     if (target.dataset.decision || target.dataset.review || action === "user-value") {
       await itemAction(target);
     } else if (action === "box-sync") {
