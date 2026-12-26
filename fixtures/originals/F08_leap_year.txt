@@ -1,0 +1,9 @@
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL CONTRACT
+Company: Halo Quill Demo Ltd.
+Document type: Annual contract.
+Subscription ID: HALO-LEAP-08.
+This contract renews automatically every year on May 31.
+The next renewal date is 2028-05-31.
+Cancellation notice must be received 3 calendar months before the renewal date.
+Subtract three whole calendar months in one operation; if the target month lacks the original day number, use its last day.
+No cancellation cutoff time or time zone is specified.

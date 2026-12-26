@@ -1,0 +1,83 @@
+{
+  "version": "1.0",
+  "gate": "G1",
+  "limits": {
+    "function_max_lines": 50,
+    "function_target_lines": 40,
+    "file_max_lines": 350,
+    "file_target_lines": 300,
+    "max_top_level_definitions": 15
+  },
+  "one_job_rule": "Every Python file needs a module docstring naming its single job and at most max_top_level_definitions top-level functions/classes. In test_*.py files, pytest cases (test_* functions, Test* classes) are cases of the file's one job and are not counted; helpers are.",
+  "code_extensions": [".py", ".js", ".ts", ".sh", ".ps1", ".html", ".css", ".sql", ".toml", ".cfg", ".ini", ".yml", ".yaml"],
+  "line_limit_exempt": [
+    "plan/CancelBy.R3.json",
+    "plan/CancelBy.R3.schema.json",
+    "plan/cancelby_10_step_build.json",
+    "plan/CLAUDE_CODE_10_STEP_BUILD.md"
+  ],
+  "frozen_plan": {
+    "plan/CLAUDE_CODE_10_STEP_BUILD.md": "ac6203d00ff1e9e82e512e7d70ae15cad08507c44ab45e43b4b26061223333c3",
+    "plan/CancelBy.R3.json": "9d3e365b7bd21fc0b17e1bd5d06a55a442cdf7e4aea02e4bbcba4bf921fa5e0a",
+    "plan/CancelBy.R3.schema.json": "917cff5a51eed5696293c7e36e2651daec5fa40a86487a6b2e1453eabb823104",
+    "plan/cancelby_10_step_build.json": "eab0714c7f1c00e7be7494e80e77b8c1df9ecbbcbdca35aadf7c897ac28160f1"
+  },
+  "ownership": {
+    ".gitattributes": "GoALC",
+    ".gitignore": "GoALC",
+    "CLAUDE.md": "GoALC",
+    "requirements-dev.txt": "GoALC",
+    "plan/": "GoALC",
+    "contracts/": "GoALC",
+    "governance/": "independent review",
+    "scripts/": "GoALC",
+    "fixtures/": "cancelby-core",
+    "tests/": "GoALC",
+    "sprites/reader/": "cancelby-reader (Builder A)",
+    "sprites/core/": "cancelby-core (Builder B)",
+    "sprites/notifier/": "cancelby-notifier (Builder C)"
+  },
+  "required_paths": [
+    ".gitattributes",
+    ".gitignore",
+    "CLAUDE.md",
+    "requirements-dev.txt",
+    "plan/CancelBy.R3.json",
+    "plan/CancelBy.R3.schema.json",
+    "plan/cancelby_10_step_build.json",
+    "plan/CLAUDE_CODE_10_STEP_BUILD.md",
+    "contracts/input.schema.json",
+    "contracts/reader.schema.json",
+    "contracts/failure.schema.json",
+    "contracts/verified.schema.json",
+    "contracts/reminders.schema.json",
+    "contracts/freeze.sha256.json",
+    "governance/policy.json",
+    "scripts/check_governance.py",
+    "scripts/generate_fixtures.py",
+    "fixtures/manifest.sha256.json",
+    "sprites/reader/README.md",
+    "sprites/core/README.md",
+    "sprites/notifier/README.md"
+  ],
+  "contract_ownership": {
+    "input": {"producer": "core", "consumer": "reader", "note": "Controller (core) initiates Reader I/O."},
+    "reader": {"producer": "reader", "consumer": "core", "note": "Reader returns extracted text only, never raw bytes."},
+    "failure": {"producer": "reader", "consumer": "core", "note": "Failure results block verification."},
+    "verified": {"producer": "core", "consumer": "core", "note": "Core owns verified records."},
+    "reminders": {"producer": "core", "consumer": "notifier", "note": "Notifier receives only eligible reminder data."}
+  },
+  "sprites": {
+    "reader": {
+      "forbidden_imports": ["socket", "ssl", "http", "urllib", "urllib3", "requests", "httpx", "aiohttp", "smtplib", "imaplib", "ftplib", "boxsdk", "box_sdk_gen", "google", "googleapiclient", "fastapi", "sqlite3"]
+    },
+    "core": {
+      "forbidden_imports": ["fitz", "pymupdf", "pypdf", "PyPDF2", "pdfminer", "pdfplumber", "pytesseract", "PIL", "smtplib", "googleapiclient"]
+    },
+    "notifier": {
+      "forbidden_imports": ["fitz", "pymupdf", "pypdf", "PyPDF2", "pdfminer", "pdfplumber", "pytesseract", "PIL", "google.genai", "google.generativeai", "vertexai"]
+    }
+  },
+  "global_forbidden_imports": ["stripe", "paypalrestsdk", "braintree", "square", "plaid"],
+  "scan_skip_dirs": [".git", ".venv", "venv", "__pycache__", ".pytest_cache", "node_modules"]
+}

@@ -1,0 +1,10 @@
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL CONTRACT
+Company: Grove Pixel Demo Ltd.
+Document type: Subscription terms.
+Subscription ID: GROVE-WEEKDAYS-07.
+This subscription renews automatically every calendar month on day 18.
+The next renewal date is 2027-01-18.
+Cancellation notice must be received 5 weekdays before the renewal date.
+For this contract, weekdays mean Monday through Friday, excluding only Saturdays and Sundays; holidays are not excluded.
+Count backward starting on the day before renewal, counting a day only if it is Monday through Friday.
+No cancellation cutoff time or time zone is specified.

@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "job": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_-]{1,63}$"
+    },
+    "original_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reason": {
+      "enum": [
+        "blank",
+        "unsupported",
+        "corrupt",
+        "low_confidence",
+        "timeout",
+        "resource_limit",
+        "active_content",
+        "reset_failed"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "job",
+    "original_sha256",
+    "reason"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cancelby:wire:failure:1"
+}

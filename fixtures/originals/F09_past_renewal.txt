@@ -1,0 +1,9 @@
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL CONTRACT
+Company: Indigo Crest Demo Ltd.
+Document type: Subscription terms.
+Subscription ID: INDIGO-ROLL-09.
+The recorded renewal anchor is 2026-10-31.
+This subscription renews automatically every calendar month using day 31 of the original anchor; in a shorter month use its last day, without changing the original anchor.
+Cancellation notice must be received 10 calendar days before the renewal date.
+For this demonstration contract, subtract 10 days from the renewal date; do not count the renewal date as a notice day.
+No cancellation cutoff time or time zone is specified.

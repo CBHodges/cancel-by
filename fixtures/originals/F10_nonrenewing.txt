@@ -1,0 +1,6 @@
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL CONTRACT
+Company: Juniper Tide Demo Ltd.
+Document type: Fixed-term contract.
+Subscription ID: JUNIPER-FIXED-10.
+This contract expires on 2027-06-30 and does not renew automatically.
+No cancellation notice is required to prevent renewal because there is no automatic renewal.

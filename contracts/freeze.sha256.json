@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "status": "frozen",
+  "source": {
+    "path": "plan/CancelBy.R3.json",
+    "pointer": "/contracts",
+    "sha256": "9d3e365b7bd21fc0b17e1bd5d06a55a442cdf7e4aea02e4bbcba4bf921fa5e0a"
+  },
+  "contracts": {
+    "input": {
+      "file": "contracts/input.schema.json",
+      "$id": "urn:cancelby:wire:input:1",
+      "sha256": "6e51026ad876adbdb1de24f3f36688bb505b06864f29201a1f1766ca85b759d1",
+      "canonical_sha256": "3512c1da45527b6d951776e364ec96ef1084b2b8acab179f22af8fbcc93f9f17"
+    },
+    "reader": {
+      "file": "contracts/reader.schema.json",
+      "$id": "urn:cancelby:wire:reader:1",
+      "sha256": "eb0936cf1abdf489bb2c74500caf21a3ddd4bc4275e7fb2e5f07a97e928164ac",
+      "canonical_sha256": "ffe91df9d4035bd80150c798ef703f6a02452b76814ef85e057aa56e5cb3a24e"
+    },
+    "failure": {
+      "file": "contracts/failure.schema.json",
+      "$id": "urn:cancelby:wire:failure:1",
+      "sha256": "84e966a18759f029d230cc4a691d65ffcf07b42fa6e35d81d52a37da7ce13e1e",
+      "canonical_sha256": "4ac442afd8f9600e8789e8b3dfbbe5002cf3513554c2b51b9ae13ee640d46997"
+    },
+    "verified": {
+      "file": "contracts/verified.schema.json",
+      "$id": "urn:cancelby:wire:verified:1",
+      "sha256": "15bd3c21f363b09ac21b7cac3cc940869d95d2c2bbc16766f144fd662622e645",
+      "canonical_sha256": "9c570abb7f63f8ba13c530e291ed32ae59cf019a6e1b96e68b67675ca87467ad"
+    },
+    "reminders": {
+      "file": "contracts/reminders.schema.json",
+      "$id": "urn:cancelby:wire:reminders:1",
+      "sha256": "159d5bacc683df3047146eb182ca8ce4b52b44dd1293a209c7175d7659964915",
+      "canonical_sha256": "d37362198c9ae5879cf291c75a0bad4f9d0ddd4cba807bb9bd2a613ad24e1235"
+    }
+  }
+}

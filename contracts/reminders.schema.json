@@ -1,0 +1,77 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "job": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_-]{1,63}$"
+    },
+    "logical_day": {
+      "type": "string",
+      "format": "date"
+    },
+    "state_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,63}$"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "decision": {
+            "enum": [
+              "not_decided",
+              "plan_to_cancel",
+              "keep"
+            ]
+          },
+          "operation": {
+            "enum": [
+              "evaluate",
+              "deactivate"
+            ]
+          },
+          "record_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "cutoff": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "item",
+          "deadline",
+          "decision",
+          "operation",
+          "record_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "version",
+    "job",
+    "logical_day",
+    "state_revision",
+    "items"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cancelby:wire:reminders:1"
+}

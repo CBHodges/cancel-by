@@ -1,0 +1,9 @@
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL CONTRACT
+Company: Summit Harbor Demo Ltd.
+Document type: Annual contract.
+Subscription ID: SUMMIT-WALK-01.
+This contract renews automatically each year.
+The next renewal date is 2027-06-30.
+Cancellation notice must be received 30 calendar days before the renewal date.
+For this demonstration contract, subtract 30 days from the renewal date; do not count the renewal date as a notice day.
+No cancellation cutoff time or time zone is specified.

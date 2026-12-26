@@ -1,0 +1,7 @@
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL CONTRACT
+Company: Kestrel Beam Demo Ltd.
+Document type: Subscription terms.
+Subscription ID: KESTREL-MISSING-11.
+This subscription renews automatically every calendar month on day 1.
+The next renewal date is 2027-02-01.
+These terms do not specify any cancellation notice period, cancellation deadline, cutoff time, or time zone.

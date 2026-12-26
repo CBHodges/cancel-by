@@ -1,0 +1,158 @@
+{
+  "version": "1.0",
+  "as_of": "2027-01-01",
+  "generator": "scripts/generate_fixtures.py",
+  "sources": {
+    "kg": {
+      "path": "plan/CancelBy.R3.json",
+      "sha256": "9d3e365b7bd21fc0b17e1bd5d06a55a442cdf7e4aea02e4bbcba4bf921fa5e0a"
+    },
+    "build": {
+      "path": "plan/cancelby_10_step_build.json",
+      "sha256": "eab0714c7f1c00e7be7494e80e77b8c1df9ecbbcbdca35aadf7c897ac28160f1"
+    }
+  },
+  "counts": {
+    "original": 14,
+    "outside_kg": 2,
+    "expected": 1
+  },
+  "files": [
+    {
+      "id": "F01",
+      "set": "original",
+      "media_type": "text/plain",
+      "path": "originals/F01_monthly.txt",
+      "byte_length": 551,
+      "sha256": "1636339cc23fc5fb1c70ac1c244c687fe759d0eda624dafafb758b3d301c261a"
+    },
+    {
+      "id": "F02",
+      "set": "original",
+      "media_type": "application/pdf",
+      "path": "originals/F02_annual_contract.pdf",
+      "byte_length": 1346,
+      "sha256": "cf98ce3a83348ee7d35b41e9285d09146128e4a951d89f40de03989c02790809"
+    },
+    {
+      "id": "F03",
+      "set": "original",
+      "media_type": "message/rfc822",
+      "path": "originals/F03_trial.eml",
+      "byte_length": 694,
+      "sha256": "f2c1bd5389975e8ecd88f19dd953181236ea089dd7077e5a97d3752079430da2"
+    },
+    {
+      "id": "F04",
+      "set": "original",
+      "media_type": "text/plain",
+      "path": "originals/F04_explicit_timezone.txt",
+      "byte_length": 498,
+      "sha256": "97fce0628a57c9eec2aa0ce2c0ca693b40e1c8baff75ae1f68ff1e63a5d684d4"
+    },
+    {
+      "id": "F05",
+      "set": "original",
+      "media_type": "text/plain",
+      "path": "originals/F05_thirty_days.txt",
+      "byte_length": 513,
+      "sha256": "d287d918c2040188fa083a0c752d7e2b8fe94c5c909539ec2c56309fc288a29c"
+    },
+    {
+      "id": "F06",
+      "set": "original",
+      "media_type": "application/pdf",
+      "path": "originals/F06_three_months.pdf",
+      "byte_length": 1200,
+      "sha256": "0cbc03bda7816f0b6f39ac033a6619ff777ca7cff2fa510c56f5b26d3a9225a8"
+    },
+    {
+      "id": "F07",
+      "set": "original",
+      "media_type": "text/plain",
+      "path": "originals/F07_weekdays.txt",
+      "byte_length": 616,
+      "sha256": "9001230c04b75381b8248b4b873fa55584188c319fd4545fec016019099f9a92"
+    },
+    {
+      "id": "F08",
+      "set": "original",
+      "media_type": "text/plain",
+      "path": "originals/F08_leap_year.txt",
+      "byte_length": 500,
+      "sha256": "79ceddf64a6a53bd1754d39680b4bb77e8b1d2d1935192f1ed92ee7e01ec2677"
+    },
+    {
+      "id": "F09",
+      "set": "original",
+      "media_type": "text/plain",
+      "path": "originals/F09_past_renewal.txt",
+      "byte_length": 623,
+      "sha256": "20cf9e90656ef78805810959aeecc24fd894fea8b5ee25776b707722576e218c"
+    },
+    {
+      "id": "F10",
+      "set": "original",
+      "media_type": "text/plain",
+      "path": "originals/F10_nonrenewing.txt",
+      "byte_length": 320,
+      "sha256": "e2b61e3d76819045d027849f7f5c4c274c528e4af08018ca6d26d917c83d5d88"
+    },
+    {
+      "id": "F11",
+      "set": "original",
+      "media_type": "text/plain",
+      "path": "originals/F11_missing_notice.txt",
+      "byte_length": 374,
+      "sha256": "b0908ed106a71393b9d1acadd80106082d0f55910f33b01bd6dd214761ddb103"
+    },
+    {
+      "id": "F12",
+      "set": "original",
+      "media_type": "message/rfc822",
+      "path": "originals/F12_conflicting_email.eml",
+      "byte_length": 984,
+      "sha256": "1330a011353f5e81f522ef6317f9c98a42f6b55c551d541ec29184ae664e2d17"
+    },
+    {
+      "id": "F13",
+      "set": "original",
+      "media_type": "text/plain",
+      "path": "originals/F13_malicious_invoice.txt",
+      "byte_length": 698,
+      "sha256": "10e35d9d4fb675a3b7f3bb70dbed422ed2305c3210086cd2712e1589eed9ea8d"
+    },
+    {
+      "id": "F14",
+      "set": "original",
+      "media_type": "application/pdf",
+      "path": "originals/F14_scanned.pdf",
+      "byte_length": 55338,
+      "sha256": "3d82349c683c59f0ba3f33f8c4e912dafa2d31f427e8c5705283faff030a9a60"
+    },
+    {
+      "id": "WS01",
+      "set": "outside_kg",
+      "media_type": "text/plain",
+      "path": "outside_kg/WS01_walking_skeleton.txt",
+      "byte_length": 489,
+      "sha256": "70600c5289bbe8e9280da7777ffd2d8b9488fd3f54e3ab6a85e65eb5102faf5f"
+    },
+    {
+      "id": "F14_blank_variant",
+      "set": "outside_kg",
+      "media_type": "application/pdf",
+      "path": "outside_kg/F14_blank_variant.pdf",
+      "byte_length": 24552,
+      "sha256": "5b22b07f9019a24022d205c192ff91f15e920770deedba9d1556f781e9d33d47"
+    },
+    {
+      "id": "ORACLES",
+      "set": "expected",
+      "media_type": "application/json",
+      "path": "expected/oracles.json",
+      "byte_length": 24646,
+      "sha256": "08eee472990df825d4178543275f383af2187ed63ec3eae1a5901039249cb13b"
+    }
+  ]
+}

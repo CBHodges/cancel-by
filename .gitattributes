@@ -1,0 +1,10 @@
+# Normalize ordinary text to LF in the repository and in every checkout (overrides core.autocrlf).
+* text=auto eol=lf
+
+# Byte-exact artifacts: frozen SHA-256 hashes depend on these bytes, so never convert line endings.
+# (Emails keep their CRLF serialization; PDFs are binary.)
+plan/** -text
+contracts/** -text
+fixtures/** -text
+*.eml -text
+*.pdf binary

@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "job": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_-]{1,63}$"
+    },
+    "original_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "media": {
+      "enum": [
+        "text/plain",
+        "message/rfc822",
+        "application/pdf",
+        "image/png",
+        "image/jpeg"
+      ]
+    },
+    "byte_length": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10485760
+    }
+  },
+  "required": [
+    "version",
+    "job",
+    "original_sha256",
+    "media",
+    "byte_length"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cancelby:wire:input:1"
+}

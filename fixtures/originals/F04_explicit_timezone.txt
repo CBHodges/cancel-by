@@ -1,0 +1,9 @@
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL CONTRACT
+Company: Dune Orbit Demo Ltd.
+Document type: Subscription terms.
+Subscription ID: DUNE-EXPLICIT-04.
+This subscription renews automatically each month.
+The next renewal date is 2027-02-01.
+Cancellation notice must be received no later than 2027-01-08 at 00:30 Asia/Tokyo (UTC+09:00).
+The stated cutoff instant is inclusive; receipt at that instant is permitted.
+The explicit cutoff above is the governing cancellation deadline for this renewal.
