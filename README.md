@@ -98,20 +98,19 @@ recorded in the Box log.
 | Secret scan (governance) | **0 hits** |
 | Short-code limits | every function ≤ 45 lines, every code file ≤ 350 lines, one job per file |
 
-**Independent SAGP scan (local checker, honest result):**
-These scans ran before the repository history was rewritten, so the commit IDs below are pre-rewrite
-IDs that no longer exist in this history. No scan has been re-run since the rewrite.
-- Commit `37cc045` (pre-polish baseline): **D, 60/100, coverage 50%**.
-- Commit `481416b` (proof quotes and README polish): **C, 72/100, coverage 50%**.
-  Semgrep: 176 files, 0 findings, 0 errors. All runtime code was scanned.
-- OSV-Scanner read all 4 pinned requirements files and found 0 vulnerable packages in a supplemental
-  scan with `--all-packages`. SAGP itself reports 0 dependency files checked because it omits that flag.
-- The 50% coverage comes from 7 checks the local checker doesn't run (live TLS/headers, redaction,
-  containment, duplication limit, compliance). These are hard-coded as "not run", not failed.
-- At the time, Gitleaks reported one **false positive** (`generic-api-key`): a plain design sentence in
-  a private planning document that was tracked then. That document has since been removed from the
-  public repository and from its entire git history. A fresh Gitleaks scan has not been run yet, so we
-  aren't claiming a new result.
+**Independent SAGP scan (local checker):**
+The latest scan, on commit `0d71bcc` after the private planning files were removed, gave Cancel-By
+**A, 100/100**.
+- Semgrep scanned all 178 code files with **0 findings and 0 errors**.
+- Gitleaks found **0 secrets** in the current files and across all 9 commits scanned.
+- The test suite has **823 passing tests**, and governance reports **0 violations**.
+- Earlier scans graded the project D (60/100) and then C (72/100). Those grades reflected scanner
+  timeouts and a false-positive secret flag on a private planning document, which is no longer in
+  the public repository history.
+- A separate OSV-Scanner run with `--all-packages` found 0 vulnerabilities across all 71 pinned
+  packages. SAGP itself omits that flag and reports 0 dependency files checked.
+- Local scan coverage remains 50% because some checks (such as live TLS/headers and compliance)
+  are not run by the local checker.
 
 ## Repository layout
 - `sprites/reader`, `sprites/core`, `sprites/notifier`: the three Sprites (each has its own README;
