@@ -47,3 +47,9 @@ th, td { border: 1px solid #ccc; padding: .25rem .4rem; text-align: left; vertic
 .cal-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1rem; font-size: .95rem; }
 .feed-box { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
 .feed-url { flex: 1 1 28rem; min-width: 0; font: .9rem ui-monospace, monospace; padding: .35rem; }
+@media (max-width: 48rem) {
+  .toc-row, .timeline .step { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  .toc-row > *, .timeline .step > *, #demo-alerts { min-width: 0; overflow-wrap: anywhere; }
+  .timeline .mode { justify-self: start; }
+  button { max-width: 100%; overflow-wrap: anywhere; }
+}

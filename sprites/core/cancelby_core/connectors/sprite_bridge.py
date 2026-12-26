@@ -60,7 +60,8 @@ def pieces(encoded):
 def chunked(encoded):
     """Transfer a large job in batches; the controller restores the reader after every job."""
     folder = shell("umask 077; mktemp -d /tmp/cancelby-transfer.XXXXXX").strip()
-    if not folder.startswith("/tmp/cancelby-transfer.") or "/" in folder[len("/tmp/"):]:
+    # The remote reader creates a unique, private directory with mktemp -d.
+    if not folder.startswith("/tmp/cancelby-transfer.") or "/" in folder[len("/tmp/"):]:  # nosec B108
         raise RuntimeError("reader returned an invalid transfer directory")
     try:
         for start in range(0, len(encoded), CHUNK):

@@ -21,6 +21,7 @@
   "private_paths": ["plan/"],
   "ownership": {
     ".gitattributes": "GoALC",
+    ".github/": "GoALC",
     ".gitignore": "GoALC",
     "CLAUDE.md": "GoALC",
     "requirements-dev.txt": "GoALC",

@@ -16,7 +16,7 @@ class Extraction:
     engine: str
     pages: int = 1
     ocr_invocations: int = 0
-    confidence: float = None
+    confidence: float | None = None
     flags: list = field(default_factory=list)
 
 

@@ -4,7 +4,7 @@ import sys
 
 BLOCKED_PREFIXES = ("socket.", "urllib.", "http.", "ftplib.", "smtplib.", "imaplib.", "poplib.", "nntplib.",
                     "telnetlib.", "webbrowser.")
-_installed = []
+_installed: list[bool] = []
 
 
 def audit_hook(event, args):
