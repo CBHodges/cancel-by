@@ -39,13 +39,13 @@ class AgentMailClient:
     def __init__(self, base_url=None, client=None, timeout=30.0, env=None, runner=None):
         self.explicit = base_url
         self._client, self.timeout, self.env, self.runner = client, timeout, env, runner
-        self._base, self._checked = None, 0.0
+        self._base, self._checked = None, None
 
     def base_url(self):
         """Gateway base URL, or '' when the connector is not attached (discovery retried each minute)."""
         if self.explicit is not None:
             return self.explicit.rstrip("/")
-        if self._base is None and time.monotonic() - self._checked >= REDISCOVER_SECONDS:
+        if self._base is None and (self._checked is None or time.monotonic() - self._checked >= REDISCOVER_SECONDS):
             self._checked = time.monotonic()
             self._base = gateway.discover("agentmail", self.env, self.runner)
         return self._base or ""

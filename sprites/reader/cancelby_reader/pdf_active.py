@@ -7,7 +7,6 @@ ACTIVE_NAMES = frozenset({"JavaScript", "JS", "OpenAction", "AA", "Launch", "Emb
                           "RichMedia", "XFA", "SubmitForm", "ImportData"})
 _NAME = re.compile(rb"/([^\s/<>\[\]()%{}]+)")
 _HEX = re.compile(rb"#([0-9A-Fa-f]{2})")
-_STREAM = re.compile(rb"stream\r?\n(.*?)endstream", re.DOTALL)
 MAX_INFLATED_BYTES = 20 * 1024 * 1024
 
 
@@ -17,12 +16,34 @@ def _names(data):
         yield raw.decode("latin-1")
 
 
+def _streams(data):
+    """Yield PDF stream bodies using a linear scan."""
+    pos = 0
+    while True:
+        start = data.find(b"stream", pos)
+        if start < 0:
+            return
+        body = start + len(b"stream")
+        if data.startswith(b"\r\n", body):
+            body += 2
+        elif data.startswith(b"\n", body):
+            body += 1
+        else:
+            pos = start + 1
+            continue
+        end = data.find(b"endstream", body)
+        if end < 0:
+            return
+        yield data[body:end]
+        pos = end + len(b"endstream")
+
+
 def _inflated_streams(data):
     budget = MAX_INFLATED_BYTES
-    for match in _STREAM.finditer(data):
+    for stream in _streams(data):
         try:
             inflater = zlib.decompressobj()
-            chunk = inflater.decompress(match.group(1), budget)
+            chunk = inflater.decompress(stream, budget)
         except zlib.error:
             continue
         budget -= len(chunk)
