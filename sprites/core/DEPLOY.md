@@ -94,3 +94,13 @@ gives 2027-05-31.
   doesn't need to sleep itself.
 
 Optional env files: `~/.cancelby/core.env` and `~/.cancelby/notifier.env` (chmod 600, outside the repo).
+
+## Sprites 2 live reader bridge
+Sprites 2 `sprite-env sprite exec` wraps output in JSON and does not forward stdin.
+Set these in the live core environment (the deployed core uses /app, with /home/sprite/cancelby linked to /app):
+- CANCELBY_READER_EXEC=["/app/.venv-core/bin/python","-B","/app/sprites/core/cancelby_core/connectors/sprite_bridge.py"]
+- CANCELBY_READER_FINGERPRINT_CMD=["/app/.venv-core/bin/python","-B","/app/sprites/core/cancelby_core/connectors/sprite_bridge.py","--fingerprint"]
+
+Grant core access with:
+- fly sprites grants create -o <org> cancelby-core-reader-exec --source cancelby-core --target cancelby-reader/sprite.exec
+- fly sprites grants create -o <org> cancelby-core-reader-restore --source cancelby-core --target cancelby-reader/sprite.restore

@@ -17,6 +17,7 @@ def _render(request, name, context):
     return request.app.state.templates.TemplateResponse(request, name, context)
 
 
+@router.get("/health")
 @router.get("/healthz")
 def health():
     """Liveness probe (no data)."""
