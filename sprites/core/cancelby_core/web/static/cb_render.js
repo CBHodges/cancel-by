@@ -24,15 +24,24 @@ function resetSpriteCounts() {
   });
 }
 
-function renderEvent(list, ev) {
-  const sprite = spriteFor(ev.step);
-  const li = el("li", "step " + ev.status + " sprite-" + sprite);
+function renderStepHead(ev, sprite) {
   const head = el("span", "step-head");
   head.appendChild(el("span", "title", ev.detail.title || ev.step));
   head.appendChild(el("span", "sprite-chip", "cancelby-" + sprite));
-  li.appendChild(head);
-  li.appendChild(el("span", "mode " + ev.mode, ev.mode));
-  li.appendChild(el("span", "status", ev.status));
+  const labels = el("span", "step-labels");
+  labels.appendChild(el("span", "mode " + ev.mode, ev.mode));
+  const label = (value) => String(value ?? "").trim().toLowerCase();
+  if (label(ev.status) !== label(ev.mode)) {
+    labels.appendChild(el("span", "status", ev.status));
+  }
+  head.appendChild(labels);
+  return head;
+}
+
+function renderEvent(list, ev) {
+  const sprite = spriteFor(ev.step);
+  const li = el("li", "step " + ev.status + " sprite-" + sprite);
+  li.appendChild(renderStepHead(ev, sprite));
   if (ev.step === "checkpoint_wipe" && ev.detail.restored === true) {
     li.appendChild(el("span", "checkpoint", "Clean checkpoint restored"));
   }

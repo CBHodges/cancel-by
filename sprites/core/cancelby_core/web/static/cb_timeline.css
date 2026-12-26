@@ -24,11 +24,13 @@
 .rail-node.ran { background: #fff; border-color: var(--brand-line); box-shadow: 0 0 0 3px rgba(16, 185, 129, .08); }
 
 /* Agent Timeline */
-.timeline { list-style: none; margin: 1rem 0 0; padding: .25rem 0; max-height: 34rem; overflow-y: auto;
+.timeline { position: relative; isolation: isolate; list-style: none; margin: 1rem 0 0; padding: .25rem 0;
+            min-width: 0; max-width: 100%; max-height: 34rem; overflow-x: hidden; overflow-y: auto;
             overscroll-behavior: contain; }
-.timeline .step { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
-                  gap: .2rem .5rem; align-items: center; padding: .6rem .75rem .6rem 2rem;
-                  border-bottom: 1px solid var(--border); }
+.timeline .step { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr);
+                  grid-auto-rows: auto; gap: .3rem; align-items: start; min-width: 0; height: auto;
+                  padding: .6rem .75rem .6rem 2rem; overflow: clip; border-bottom: 1px solid var(--border); }
+.timeline .step > * { position: static; grid-column: 1; min-width: 0; max-width: 100%; }
 .timeline .step:last-child { border-bottom: 0; }
 .timeline .step::before { content: ""; position: absolute; left: .7rem; top: 0; bottom: 0; width: 1px;
                           background: var(--border); }
@@ -36,10 +38,14 @@
                          border-radius: 50%; background: #fff; border: 2px solid var(--brand); }
 .timeline .step.sprite-reader::after { border-color: #3b82f6; }
 .timeline .step.sprite-notifier::after { border-color: #d97706; }
-.step-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; }
+.step-head { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .4rem; min-width: 0; }
+.step-head > * { position: static; flex: 0 1 auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .step .title { font-weight: 600; font-size: .875rem; color: var(--ink); }
-.sprite-chip { font: 500 .6875rem/1.5 var(--mono); color: var(--muted); background: var(--slate-soft);
-               border: 1px solid var(--border); border-radius: 5px; padding: 0 .35rem; }
+.sprite-chip { display: inline-block; font: 500 .6875rem/1.5 var(--mono); color: var(--muted); background: var(--slate-soft);
+               border: 1px solid var(--border); border-radius: 5px; padding: 0 .35rem; white-space: normal; }
+.step-head .step-labels { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .4rem;
+                          margin-left: auto; }
+.step-labels > * { position: static; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .step .status { font-size: .75rem; font-weight: 650; color: var(--brand-deep); text-transform: lowercase; }
 .step.failed .status, .step.rejected .status, .step.not_connected .status { color: var(--crimson); font-weight: 700; }
 .step.duplicate .status, .step.simulated .status { color: var(--amber); }
