@@ -8,3 +8,6 @@ __pycache__/
 logs/
 node_modules/
 var/
+
+# Private planning material (knowledge graph and build plan). Never track or commit it.
+plan/

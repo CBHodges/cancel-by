@@ -3,13 +3,9 @@
   "as_of": "2027-01-01",
   "generator": "scripts/generate_fixtures.py",
   "sources": {
-    "kg": {
-      "path": "plan/CancelBy.R3.json",
-      "sha256": "9d3e365b7bd21fc0b17e1bd5d06a55a442cdf7e4aea02e4bbcba4bf921fa5e0a"
-    },
-    "build": {
-      "path": "plan/cancelby_10_step_build.json",
-      "sha256": "eab0714c7f1c00e7be7494e80e77b8c1df9ecbbcbdca35aadf7c897ac28160f1"
+    "spec": {
+      "path": "spec/public_spec.json",
+      "sha256": "0be61b1a1fa129edff10dc9dc5b4a928349e27b3f8ecf9c71dad952102d43132"
     }
   },
   "counts": {

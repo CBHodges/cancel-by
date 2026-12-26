@@ -1,4 +1,4 @@
-"""JSON Schema validation: the controlling spec against its schema and the frozen wire contracts."""
+"""JSON Schema validation: the public spec against its schema and the frozen wire contracts."""
 
 import copy
 import json
@@ -8,8 +8,8 @@ from pathlib import Path
 
 import jsonschema
 
-SPEC_PATH = "plan/CancelBy.R3.json"
-SPEC_SCHEMA_PATH = "plan/CancelBy.R3.schema.json"
+SPEC_PATH = "spec/public_spec.json"
+SPEC_SCHEMA_PATH = "spec/public_spec.schema.json"
 CONTRACT_NAMES = ("input", "reader", "failure", "verified", "reminders")
 
 
@@ -22,7 +22,7 @@ def _load_json(path, findings):
 
 
 def validate_spec(root):
-    """Validate plan/CancelBy.R3.json against plan/CancelBy.R3.schema.json."""
+    """Validate spec/public_spec.json against spec/public_spec.schema.json."""
     findings = []
     schema = _load_json(Path(root) / SPEC_SCHEMA_PATH, findings)
     spec = _load_json(Path(root) / SPEC_PATH, findings)
@@ -81,7 +81,7 @@ def _check_one_contract(root, name, spec_contracts, findings):
     except jsonschema.SchemaError as exc:
         findings.append(("schema", rel, f"invalid JSON Schema: {exc.message[:200]}"))
     if spec_contracts is not None and schema != spec_contracts.get(name):
-        findings.append(("schema", rel, "contract differs from plan/CancelBy.R3.json /contracts"))
+        findings.append(("schema", rel, f"contract differs from {SPEC_PATH} /contracts"))
 
 
 def validate_contracts(root):

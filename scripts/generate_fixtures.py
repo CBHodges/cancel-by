@@ -1,7 +1,7 @@
 """Deterministic fixture generator: F01-F14, WS01, F14 blank variant, oracles and SHA-256 manifest.
 
 Usage:
-    python scripts/generate_fixtures.py            # write fixtures/ from the plan files
+    python scripts/generate_fixtures.py            # write fixtures/ from the public spec
     python scripts/generate_fixtures.py --check    # verify fixtures/ matches a fresh generation
 """
 
@@ -12,18 +12,15 @@ from pathlib import Path
 
 from fixture_build import build_outputs, load_definitions
 from fixture_manifest import MANIFEST_NAME, build_manifest, manifest_bytes
-
-KG_PATH = "plan/CancelBy.R3.json"
-BUILD_PATH = "plan/cancelby_10_step_build.json"
+from fixture_spec import SPEC_PATH
 
 
 def generate(root):
     """Return {relative path: bytes} for the complete fixtures directory, manifest included."""
     root = Path(root)
-    definitions = load_definitions(root / KG_PATH, root / BUILD_PATH)
+    definitions = load_definitions(root / SPEC_PATH)
     outputs = build_outputs(definitions)
-    sources = {"kg": (KG_PATH, (root / KG_PATH).read_bytes()),
-               "build": (BUILD_PATH, (root / BUILD_PATH).read_bytes())}
+    sources = {"spec": (SPEC_PATH, (root / SPEC_PATH).read_bytes())}
     outputs[MANIFEST_NAME] = manifest_bytes(build_manifest(definitions, outputs, sources))
     return outputs
 

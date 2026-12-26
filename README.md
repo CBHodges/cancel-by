@@ -94,30 +94,33 @@ recorded in the Box log.
 | Check | Result |
 |---|---|
 | Test suite (`pytest`) | **823 passed, 0 failed, 0 errors** |
-| Governance (`scripts/check_governance.py`) | **PASS: 0 violations** (schema 0, freeze 0, short-code 0, secret 0, layout 0) across 226 governed files |
+| Governance (`scripts/check_governance.py`) | **PASS: 0 violations** (schema 0, freeze 0, short-code 0, secret 0, layout 0) across 224 governed files |
 | Secret scan (governance) | **0 hits** |
 | Short-code limits | every function ≤ 45 lines, every code file ≤ 350 lines, one job per file |
 
 **Independent SAGP scan (local checker, honest result):**
+These scans ran before the repository history was rewritten, so the commit IDs below are pre-rewrite
+IDs that no longer exist in this history. No scan has been re-run since the rewrite.
 - Commit `37cc045` (pre-polish baseline): **D, 60/100, coverage 50%**.
 - Commit `481416b` (proof quotes and README polish): **C, 72/100, coverage 50%**.
-  Semgrep: 176 files, 0 findings, 0 errors. The non-runtime `plan/` design documents are excluded
-  from Semgrep only; all runtime code is scanned, and Gitleaks still scans `plan/`.
+  Semgrep: 176 files, 0 findings, 0 errors. All runtime code was scanned.
 - OSV-Scanner read all 4 pinned requirements files and found 0 vulnerable packages in a supplemental
   scan with `--all-packages`. SAGP itself reports 0 dependency files checked because it omits that flag.
 - The 50% coverage comes from 7 checks the local checker doesn't run (live TLS/headers, redaction,
   containment, duplication limit, compliance). These are hard-coded as "not run", not failed.
-- One remaining **false positive**: Gitleaks `generic-api-key` matches a plain design sentence
-  ("…JSON error envelope with code, message, field_errors, request_id…") in the frozen controlling spec
-  `plan/CancelBy.R3.json`. That file is hash-frozen and can't be edited. The finding is in the initial
-  commit, so clearing it from the history scan would need a history rewrite, which we have not done.
+- At the time, Gitleaks reported one **false positive** (`generic-api-key`): a plain design sentence in
+  a private planning document that was tracked then. That document has since been removed from the
+  public repository and from its entire git history. A fresh Gitleaks scan has not been run yet, so we
+  aren't claiming a new result.
 
 ## Repository layout
 - `sprites/reader`, `sprites/core`, `sprites/notifier`: the three Sprites (each has its own README;
   deployment steps are in `sprites/core/DEPLOY.md`).
 - `contracts/`: frozen wire contracts between Sprites. `fixtures/`: synthetic documents + oracles.
 - `governance/`, `scripts/check_governance.py`: automated short-code, secret and ownership gate.
-- `plan/`: the frozen build specification (design data, not runtime code).
+- `spec/`: the hash-frozen public specification (`public_spec.json` plus its JSON Schema), which is
+  the single source for `contracts/` and `fixtures/`. It contains design data, not runtime code.
+  Private planning material is git-ignored and blocked by the governance gate.
 
 ```
 python -m pytest -q

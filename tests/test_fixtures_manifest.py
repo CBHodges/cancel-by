@@ -31,17 +31,18 @@ def _bytes(root, item):
     return (root / "fixtures" / item["path"]).read_bytes()
 
 
+def _spec_entry(spec, fixture_id):
+    """Fixture entry from the public spec: counted originals or the outside set."""
+    return spec["fixtures"].get(fixture_id) or spec["fixtures_outside_counted_set"][fixture_id]
+
+
 def _spec_text(spec, fixture_id):
-    """Independent extraction: document text between the text header and the oracle."""
-    description = spec["fixtures"][fixture_id]["description"]
-    start = description.index("):\n") + 3 if fixture_id == "F14" else description.index("document text:\n") + 15
-    return description[start:description.index("\n\nExpected fixed-as-of oracle")]
+    """Document text exactly as the public spec defines it."""
+    return _spec_entry(spec, fixture_id)["text"]
 
 
 def _spec_oracle(spec, fixture_id):
-    description = spec["fixtures"][fixture_id]["description"]
-    marker = description.index("Expected fixed-as-of oracle")
-    return json.JSONDecoder().raw_decode(description, description.index("{", marker))[0]
+    return _spec_entry(spec, fixture_id)["oracle"]
 
 
 def test_generation_is_deterministic_and_matches_disk(root, tmp_path):
@@ -78,8 +79,9 @@ def test_variants_are_outside_the_counted_set(manifest, by_id):
 
 @pytest.mark.parametrize("fixture_id", ORIGINAL_IDS)
 def test_original_filename_matches_spec_definition(spec, by_id, fixture_id):
-    description = spec["fixtures"][fixture_id]["description"]
-    assert f"definition, {by_id[fixture_id]['path'].split('/')[-1]};" in description
+    entry = _spec_entry(spec, fixture_id)
+    assert by_id[fixture_id]["path"] == f"originals/{entry['file']}"
+    assert entry["file"].startswith(fixture_id + "_") and entry["media_type"] == by_id[fixture_id]["media_type"]
 
 
 def test_manifest_hashes_and_lengths(root, manifest):
@@ -90,6 +92,7 @@ def test_manifest_hashes_and_lengths(root, manifest):
 
 
 def test_manifest_records_source_hashes(root, manifest):
+    assert [s["path"] for s in manifest["sources"].values()] == ["spec/public_spec.json"]
     for source in manifest["sources"].values():
         assert hashlib.sha256((root / source["path"]).read_bytes()).hexdigest() == source["sha256"]
 
@@ -110,9 +113,8 @@ def test_plain_text_bytes_are_exact(root, spec, by_id, fixture_id):
     assert _bytes(root, item) == _spec_text(spec, fixture_id).encode("utf-8")
 
 
-def test_ws01_bytes_are_exact(root, by_id):
-    build = json.loads((root / "plan" / "cancelby_10_step_build.json").read_text(encoding="utf-8"))
-    assert _bytes(root, by_id["WS01"]) == build["fixtures_outside_kg"]["WS01"]["text"].encode("utf-8")
+def test_ws01_bytes_are_exact(root, spec, by_id):
+    assert _bytes(root, by_id["WS01"]) == _spec_text(spec, "WS01").encode("utf-8")
 
 
 @pytest.mark.parametrize("fixture_id", ["F03", "F12"])
@@ -158,12 +160,12 @@ def test_blank_variant_is_unreadable_blank_raster(root, by_id):
 
 def test_oracles_are_independent_copies_of_spec(root, spec):
     oracles = json.loads((root / "fixtures" / "expected" / "oracles.json").read_text(encoding="utf-8"))
-    build = json.loads((root / "plan" / "cancelby_10_step_build.json").read_text(encoding="utf-8"))["fixtures_outside_kg"]
     for fixture_id in ORIGINAL_IDS:
         assert oracles["fixtures"][fixture_id]["oracle"] == _spec_oracle(spec, fixture_id)
         assert oracles["fixtures"][fixture_id]["as_of"] == "2027-01-01"
-    assert oracles["fixtures"]["WS01"]["oracle"] == build["WS01"]["expected"]
-    assert oracles["fixtures"]["F14_blank_variant"]["oracle"] == build["F14_blank_variant"]["expected"]
+    for fixture_id in ("WS01", "F14_blank_variant"):
+        assert oracles["fixtures"][fixture_id]["oracle"] == _spec_oracle(spec, fixture_id)
+    assert set(oracles["fixtures"]) == set(ORIGINAL_IDS) | {"WS01", "F14_blank_variant"}
 
 
 def test_walking_skeleton_and_blank_expectations(root):
@@ -207,7 +209,7 @@ def test_manifest_detects_changes(root, tmp_path, change):
 
 def test_gitattributes_preserve_fixture_bytes(root):
     paths = ["fixtures/originals/F03_trial.eml", "fixtures/originals/F14_scanned.pdf",
-             "fixtures/originals/F01_monthly.txt", "contracts/input.schema.json"]
+             "fixtures/originals/F01_monthly.txt", "contracts/input.schema.json", "spec/public_spec.json"]
     result = subprocess.run(["git", "check-attr", "text", "--"] + paths, cwd=root,
                             capture_output=True, text=True, check=True)
     assert all(line.endswith(": text: unset") for line in result.stdout.splitlines())

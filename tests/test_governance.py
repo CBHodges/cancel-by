@@ -59,12 +59,12 @@ def test_cli_fails_without_policy(tmp_path):
 
 # --- (a) schema validation -------------------------------------------------------------------
 
-def test_controlling_spec_validates_against_its_schema(root):
+def test_public_spec_validates_against_its_schema(root):
     assert gov_schema.validate_spec(root) == []
 
 
 def test_schema_violation_in_spec_is_detected(repo_copy):
-    path = repo_copy / "plan" / "CancelBy.R3.json"
+    path = repo_copy / "spec" / "public_spec.json"
     spec = json.loads(path.read_text(encoding="utf-8"))
     spec["revision"] = "three"
     spec["fixtures"]["F15"] = spec["fixtures"]["F01"]
@@ -72,7 +72,7 @@ def test_schema_violation_in_spec_is_detected(repo_copy):
     findings = gov_schema.validate_spec(repo_copy)
     assert any("#/revision" in loc for _, loc, _ in findings)
     assert any("#/fixtures" in loc for _, loc, _ in findings)
-    assert any(loc == "plan/CancelBy.R3.json" for _, loc, _ in gov_freeze.check_plan(repo_copy, _policy(repo_copy)))
+    assert any(loc == "spec/public_spec.json" for _, loc, _ in gov_freeze.check_spec(repo_copy, _policy(repo_copy)))
 
 
 def test_unreadable_contract_json_is_reported(repo_copy):
@@ -148,7 +148,8 @@ def test_syntax_error_is_a_violation(policy):
 
 
 def test_spec_data_files_are_exempt_from_line_limits(policy):
-    assert not gov_shortcode.is_code_file("plan/CancelBy.R3.json", policy)
+    assert not gov_shortcode.is_code_file("spec/public_spec.json", policy)
+    assert not gov_shortcode.is_code_file("spec/public_spec.schema.json", policy)
     assert gov_shortcode.is_code_file("scripts/check_governance.py", policy)
 
 
@@ -200,15 +201,28 @@ def test_hostile_fixture_text_is_not_a_secret(root):
 
 # --- (d) ownership and layout ----------------------------------------------------------------
 
+def _git(root, *args):
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+
+
 def test_every_repository_file_has_an_owner(root, policy):
     files = gov_files.repo_files(root)
     assert gov_layout.check_paths(root, files, policy) == []
+    assert gov_layout.check_private(root, files, policy) == []
+    # Private planning files are git-ignored, untracked and absent from every reachable commit.
+    assert _git(root, "check-ignore", "-q", "plan/CancelBy.R3.json").returncode == 0
+    assert _git(root, "ls-files", "--", "plan").stdout == ""
+    assert _git(root, "rev-list", "--all", "--", "plan").stdout == ""
     assert gov_layout.check_contract_ownership(policy) == []
     assert gov_layout.check_pins(root) == []
 
 
 def test_unapproved_and_missing_paths_detected(repo_copy, policy):
     (repo_copy / "random_tool.py").write_text('"""X."""\n', encoding="utf-8")
+    (repo_copy / "plan").mkdir()
+    (repo_copy / "plan" / "CancelBy.R3.json").write_text("{}\n", encoding="utf-8")  # synthetic stand-in
+    ignore = repo_copy / ".gitignore"
+    ignore.write_text(ignore.read_text(encoding="utf-8").replace("plan/\n", ""), encoding="utf-8")
     (repo_copy / "sprites" / "scheduler").mkdir()
     (repo_copy / "sprites" / "scheduler" / "job.py").write_text('"""X."""\n', encoding="utf-8")
     (repo_copy / "scripts" / "check_governance.py").unlink()
@@ -216,6 +230,12 @@ def test_unapproved_and_missing_paths_detected(repo_copy, policy):
     assert ("layout", "random_tool.py", "unapproved path (no owner in governance/policy.json)") in findings
     assert any(loc == "sprites/scheduler/job.py" for _, loc, _ in findings)
     assert ("layout", "scripts/check_governance.py", "required path is missing") in findings
+    assert ("layout", "plan/CancelBy.R3.json", "unapproved path (no owner in governance/policy.json)") in findings
+    private = gov_layout.check_private(repo_copy, gov_files.walk_files(repo_copy), policy)
+    assert ("layout", "plan/CancelBy.R3.json", "private planning file must not be tracked or committed") in private
+    assert ("layout", ".gitignore", "private path plan/ must be ignored") in private
+    assert _run_cli(repo_copy).returncode == 1
+
 
 
 @pytest.mark.parametrize("sprite,source,hit", [

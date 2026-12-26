@@ -47,9 +47,9 @@ def oracle_record(definition):
     return record
 
 
-def load_definitions(kg_path, build_path):
-    """All fixture definitions: the 14 counted originals first, then outside-KG fixtures."""
-    return load_originals(kg_path) + load_outside(build_path)
+def load_definitions(spec_path):
+    """All fixture definitions: the 14 counted originals first, then the outside-set fixtures."""
+    return load_originals(spec_path) + load_outside(spec_path)
 
 
 def build_outputs(definitions):

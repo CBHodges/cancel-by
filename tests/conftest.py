@@ -23,8 +23,8 @@ def root():
 
 @pytest.fixture(scope="session")
 def spec():
-    """Parsed controlling spec (read-only)."""
-    return json.loads((ROOT / "plan" / "CancelBy.R3.json").read_text(encoding="utf-8"))
+    """Parsed public specification (read-only)."""
+    return json.loads((ROOT / "spec" / "public_spec.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="session")
@@ -33,7 +33,7 @@ def policy():
     return json.loads((ROOT / "governance" / "policy.json").read_text(encoding="utf-8"))
 
 
-def copy_repo(target, parts=("plan", "contracts", "fixtures", "governance", "scripts", "sprites")):
+def copy_repo(target, parts=("spec", "contracts", "fixtures", "governance", "scripts", "sprites")):
     """Copy selected repository parts (plus root files) into target for tamper tests."""
     for name in parts:
         shutil.copytree(ROOT / name, target / name, ignore=shutil.ignore_patterns("__pycache__"))

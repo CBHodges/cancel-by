@@ -1,7 +1,7 @@
 # Gate G1 approval record: contract and governance freeze
 
-Spec gate: `gates.G1` in `plan/CancelBy.R3.json` (tests T_CONTRACT, T_GOV, T_MANIFEST).
-The spec status of G1 stays `pending`. This record does not mark the gate passed.
+Gate G1 is covered by tests T_CONTRACT, T_GOV and T_MANIFEST. The source is the public spec,
+`spec/public_spec.json`. The status of G1 stays `pending`. This record does not mark the gate passed.
 
 ## Local evidence (produced in this repository)
 - Versioned schemas: `contracts/*.schema.json`, extracted unchanged from `/contracts`, with byte and
@@ -20,5 +20,5 @@ The spec status of G1 stays `pending`. This record does not mark the gate passed
 | Upload of the 14 originals to the empty demo Box folder | pending: Box account not connected |
 | Box-side hash/MIME/ID comparison against the manifest | pending: Box account not connected |
 | Independent reviewer (Reviewer R) read-only check of this commit | pending |
-| F15 clean-scan fixture (build JSON step 3; OCR exactness checked at Step 4) | not generated in G1 |
+| F15 clean-scan fixture (synthetic text; OCR exactness checked at test time in `tests/g2`) | not generated in G1 |
 | Runtime T_CONTRACT semantics (stale records, forged job IDs, unauthenticated callers) | schema level only; runtime enforcement lands with the Sprite implementations |

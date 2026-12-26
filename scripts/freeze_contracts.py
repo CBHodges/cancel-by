@@ -1,4 +1,4 @@
-"""Extract the five wire contracts from plan/CancelBy.R3.json into contracts/ and record freeze hashes.
+"""Extract the five wire contracts from spec/public_spec.json into contracts/ and record freeze hashes.
 
 Usage:
     python scripts/freeze_contracts.py           # write contracts/*.schema.json + freeze record
@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-SPEC_PATH = "plan/CancelBy.R3.json"
+SPEC_PATH = "spec/public_spec.json"
 CONTRACT_NAMES = ("input", "reader", "failure", "verified", "reminders")
 FREEZE_NAME = "freeze.sha256.json"
 

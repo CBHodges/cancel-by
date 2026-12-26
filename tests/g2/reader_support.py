@@ -8,7 +8,7 @@ import jsonschema
 
 import fixture_pdf
 import fixture_raster
-from g2_support import ROOT, contract_schema
+from g2_support import contract_schema
 from cancelby_reader.service import read_document
 
 MEDIA = {".txt": "text/plain", ".eml": "message/rfc822", ".pdf": "application/pdf"}
@@ -21,6 +21,18 @@ F14_LINES = [
     "The next renewal date is 2027-04-30.",
     "Cancellation notice must be received 30 calendar days before the renewal date.",
     "For this demonstration contract, subtract 30 days from the renewal date; do not count the renewal date as a notice day.",
+]
+F15_LINES = [  # synthetic clean-scan text written for this suite (mixed case, digits and punctuation)
+    "SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL CONTRACT",
+    "Company: Quartz Harbor Demo Ltd.",
+    "Document type: Subscription terms.",
+    "Subscription ID: QUARTZ-CLEAN-15.",
+    "This subscription renews automatically every calendar month on day 1.",
+    "The next renewal date is 2027-03-31.",
+    "Cancellation notice must be received 7 calendar days before the renewal date.",
+    "For this demonstration contract, subtract 7 days from the renewal date; do not count the renewal date as a notice day.",
+    "Questions: write to the billing desk, quoting reference QH-2027-0458; fax 555-0199.",
+    "Pack size xyz, weight 6 kg, volume 9 L; every value above is invented.",
 ]
 
 
@@ -75,6 +87,5 @@ def empty_pdf():
 
 
 def f15_text():
-    """F15 clean-scan text from the supplementary build JSON (read-only)."""
-    build = json.loads((ROOT / "plan" / "cancelby_10_step_build.json").read_text(encoding="utf-8"))
-    return build["fixtures_outside_kg"]["F15"]["text"]
+    """Synthetic F15 clean-scan text (generated at test time, never stored in fixtures/)."""
+    return "\n".join(F15_LINES)

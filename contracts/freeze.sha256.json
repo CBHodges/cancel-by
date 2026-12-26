@@ -2,9 +2,9 @@
   "version": "1.0",
   "status": "frozen",
   "source": {
-    "path": "plan/CancelBy.R3.json",
+    "path": "spec/public_spec.json",
     "pointer": "/contracts",
-    "sha256": "9d3e365b7bd21fc0b17e1bd5d06a55a442cdf7e4aea02e4bbcba4bf921fa5e0a"
+    "sha256": "0be61b1a1fa129edff10dc9dc5b4a928349e27b3f8ecf9c71dad952102d43132"
   },
   "contracts": {
     "input": {

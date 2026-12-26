@@ -11,17 +11,14 @@
   "one_job_rule": "Every Python file needs a module docstring naming its single job and at most max_top_level_definitions top-level functions/classes. In test_*.py files, pytest cases (test_* functions, Test* classes) are cases of the file's one job and are not counted; helpers are.",
   "code_extensions": [".py", ".js", ".ts", ".sh", ".ps1", ".html", ".css", ".sql", ".toml", ".cfg", ".ini", ".yml", ".yaml"],
   "line_limit_exempt": [
-    "plan/CancelBy.R3.json",
-    "plan/CancelBy.R3.schema.json",
-    "plan/cancelby_10_step_build.json",
-    "plan/CLAUDE_CODE_10_STEP_BUILD.md"
+    "spec/public_spec.json",
+    "spec/public_spec.schema.json"
   ],
-  "frozen_plan": {
-    "plan/CLAUDE_CODE_10_STEP_BUILD.md": "ac6203d00ff1e9e82e512e7d70ae15cad08507c44ab45e43b4b26061223333c3",
-    "plan/CancelBy.R3.json": "9d3e365b7bd21fc0b17e1bd5d06a55a442cdf7e4aea02e4bbcba4bf921fa5e0a",
-    "plan/CancelBy.R3.schema.json": "917cff5a51eed5696293c7e36e2651daec5fa40a86487a6b2e1453eabb823104",
-    "plan/cancelby_10_step_build.json": "eab0714c7f1c00e7be7494e80e77b8c1df9ecbbcbdca35aadf7c897ac28160f1"
+  "frozen_spec": {
+    "spec/public_spec.json": "0be61b1a1fa129edff10dc9dc5b4a928349e27b3f8ecf9c71dad952102d43132",
+    "spec/public_spec.schema.json": "16391d4cef28ad795dc7836c824219b357f735b787323e3ed4b97212a22b3a91"
   },
+  "private_paths": ["plan/"],
   "ownership": {
     ".gitattributes": "GoALC",
     ".gitignore": "GoALC",
@@ -30,7 +27,7 @@
     ".semgrepignore": "GoALC",
     "README.md": "GoALC",
     "docs/": "GoALC",
-    "plan/": "GoALC",
+    "spec/": "GoALC",
     "contracts/": "GoALC",
     "governance/": "independent review",
     "scripts/": "GoALC",
@@ -45,10 +42,8 @@
     ".gitignore",
     "CLAUDE.md",
     "requirements-dev.txt",
-    "plan/CancelBy.R3.json",
-    "plan/CancelBy.R3.schema.json",
-    "plan/cancelby_10_step_build.json",
-    "plan/CLAUDE_CODE_10_STEP_BUILD.md",
+    "spec/public_spec.json",
+    "spec/public_spec.schema.json",
     "contracts/input.schema.json",
     "contracts/reader.schema.json",
     "contracts/failure.schema.json",

@@ -28,7 +28,7 @@ def test_exactly_five_contracts_frozen(root):
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_contract_equals_controlling_spec(root, spec, name):
+def test_contract_equals_public_spec(root, spec, name):
     assert _load(root, name) == spec["contracts"][name]
 
 
@@ -45,9 +45,9 @@ def test_contract_bytes_match_freeze_record(root, name):
 
 def test_freeze_record_tracks_source_spec(root):
     freeze = json.loads((root / "contracts" / "freeze.sha256.json").read_text(encoding="utf-8"))
-    spec_hash = hashlib.sha256((root / "plan" / "CancelBy.R3.json").read_bytes()).hexdigest()
+    spec_hash = hashlib.sha256((root / "spec" / "public_spec.json").read_bytes()).hexdigest()
     assert freeze["status"] == "frozen"
-    assert freeze["source"] == {"path": "plan/CancelBy.R3.json", "pointer": "/contracts", "sha256": spec_hash}
+    assert freeze["source"] == {"path": "spec/public_spec.json", "pointer": "/contracts", "sha256": spec_hash}
 
 
 def test_fresh_extraction_matches_committed_files(root):
@@ -132,7 +132,7 @@ def test_changed_contract_is_detected(repo_copy):
     freeze_hits = gov_freeze.check_contracts(repo_copy)
     schema_hits = gov_schema.validate_contracts(repo_copy)
     assert any("reminders.schema.json" in loc for _, loc, _ in freeze_hits)
-    assert any("differs from plan" in msg for _, _, msg in schema_hits)
+    assert any("differs from spec/public_spec.json" in msg for _, _, msg in schema_hits)
 
 
 def test_reformatted_contract_bytes_are_detected(repo_copy):

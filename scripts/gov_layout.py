@@ -1,4 +1,4 @@
-"""Ownership and file-layout check: approved paths, required files, Sprite import boundaries, pins."""
+"""Ownership and file-layout check: approved and private paths, required files, Sprite import boundaries, pins."""
 
 import ast
 from pathlib import Path, PurePosixPath
@@ -23,6 +23,23 @@ def check_paths(root, files, policy):
     for rel in policy["required_paths"]:
         if rel not in present and not (Path(root) / rel).is_file():
             findings.append(("layout", rel, "required path is missing"))
+    return findings
+
+
+def _ignored_lines(root):
+    path = Path(root) / ".gitignore"
+    return set(path.read_text(encoding="utf-8").splitlines()) if path.is_file() else set()
+
+
+def check_private(root, files, policy):
+    """Private planning paths must be git-ignored and no file under them may be governed or tracked."""
+    findings = []
+    ignored = _ignored_lines(root)
+    for prefix in policy.get("private_paths", []):
+        if prefix not in ignored and "/" + prefix not in ignored:
+            findings.append(("layout", ".gitignore", f"private path {prefix} must be ignored"))
+        findings += [("layout", rel, "private planning file must not be tracked or committed")
+                     for rel in files if rel.startswith(prefix)]
     return findings
 
 
@@ -89,5 +106,5 @@ def check_pins(root):
 
 def run(root, files, policy):
     """All layout findings for a repository root."""
-    return (check_paths(root, files, policy) + check_contract_ownership(policy)
+    return (check_paths(root, files, policy) + check_private(root, files, policy) + check_contract_ownership(policy)
             + check_imports(root, files, policy) + check_pins(root))

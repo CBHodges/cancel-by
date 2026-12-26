@@ -1,4 +1,4 @@
-"""Freeze integrity: plan file hashes, contract freeze record and the fixtures SHA-256 manifest."""
+"""Freeze integrity: public spec file hashes, contract freeze record and the fixtures SHA-256 manifest."""
 
 import hashlib
 import json
@@ -14,15 +14,15 @@ def _sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def check_plan(root, policy):
-    """Controlling plan files must match their frozen hashes exactly."""
+def check_spec(root, policy):
+    """Public spec files must match their frozen hashes exactly."""
     findings = []
-    for rel, expected in sorted(policy["frozen_plan"].items()):
+    for rel, expected in sorted(policy["frozen_spec"].items()):
         path = Path(root) / rel
         if not path.is_file():
-            findings.append(("freeze", rel, "frozen plan file is missing"))
+            findings.append(("freeze", rel, "frozen spec file is missing"))
         elif _sha256(path) != expected:
-            findings.append(("freeze", rel, "frozen plan file changed (hash mismatch)"))
+            findings.append(("freeze", rel, "frozen spec file changed (hash mismatch)"))
     return findings
 
 
@@ -67,4 +67,4 @@ def check_fixtures(root):
 
 def run(root, policy):
     """All freeze findings for a repository root."""
-    return check_plan(root, policy) + check_contracts(root) + check_fixtures(root)
+    return check_spec(root, policy) + check_contracts(root) + check_fixtures(root)

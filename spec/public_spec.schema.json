@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cancelby:public-spec:1",
+  "title": "Cancel-By public build specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "revision", "description", "as_of", "contracts", "fixtures", "fixtures_outside_counted_set"],
+  "properties": {
+    "title": {"const": "Cancel-By public build specification"},
+    "revision": {"const": "public-1"},
+    "description": {"type": "string", "minLength": 1},
+    "as_of": {"type": "string", "format": "date"},
+    "contracts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "reader", "failure", "verified", "reminders"],
+      "properties": {
+        "input": {"$ref": "#/$defs/contract"},
+        "reader": {"$ref": "#/$defs/contract"},
+        "failure": {"$ref": "#/$defs/contract"},
+        "verified": {"$ref": "#/$defs/contract"},
+        "reminders": {"$ref": "#/$defs/contract"}
+      }
+    },
+    "fixtures": {
+      "type": "object",
+      "propertyNames": {"pattern": "^F(0[1-9]|1[0-4])$"},
+      "minProperties": 14,
+      "maxProperties": 14,
+      "additionalProperties": {"$ref": "#/$defs/fixture"}
+    },
+    "fixtures_outside_counted_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["WS01", "F14_blank_variant"],
+      "properties": {
+        "WS01": {"$ref": "#/$defs/fixture"},
+        "F14_blank_variant": {"$ref": "#/$defs/fixture"}
+      }
+    }
+  },
+  "$defs": {
+    "contract": {
+      "type": "object",
+      "required": ["$schema", "$id", "type"],
+      "properties": {
+        "$schema": {"const": "https://json-schema.org/draft/2020-12/schema"},
+        "$id": {"type": "string", "pattern": "^urn:cancelby:wire:[a-z]+:1$"}
+      }
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "kind", "media_type", "oracle"],
+      "properties": {
+        "file": {"type": "string", "pattern": "^(F(0[1-9]|1[0-4])|WS01)_[A-Za-z0-9_]+\\.(txt|eml|pdf)$"},
+        "kind": {"enum": ["text", "email", "text_pdf", "image_pdf", "blank_pdf"]},
+        "media_type": {"enum": ["text/plain", "message/rfc822", "application/pdf"]},
+        "text": {"type": "string", "minLength": 1},
+        "as_of": {"type": "string", "format": "date"},
+        "oracle_label": {"type": "string", "minLength": 1},
+        "purpose": {"type": "string", "minLength": 1},
+        "oracle": {"type": "object", "minProperties": 1}
+      },
+      "if": {"properties": {"kind": {"const": "blank_pdf"}}},
+      "then": {"not": {"required": ["text"]}},
+      "else": {"required": ["text"]}
+    }
+  }
+}
