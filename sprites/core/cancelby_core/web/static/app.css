@@ -23,6 +23,15 @@ button:focus, a:focus, input:focus { outline: 3px solid #f0b400; outline-offset:
 .green .badge { color: var(--green); }
 .gray .badge { color: var(--gray); }
 .uncertainty { font-style: italic; }
+.proof { grid-column: 1 / -1; margin: .25rem 0 0; padding: .5rem .75rem; background: #f3f8f4;
+         border: 1px solid #b9d7c2; border-radius: 4px; }
+.proof-label { display: block; font-size: .8rem; font-weight: 700; text-transform: uppercase; color: var(--green); }
+.proof-item { margin: .35rem 0 0; }
+.proof-quote { margin: 0; padding: .1rem .6rem; border-left: 4px solid var(--green); background: #fff;
+               font-family: Georgia, "Times New Roman", serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+.proof-quote::before { content: "\201C"; }
+.proof-quote::after { content: "\201D"; }
+.proof-field { font-size: .8rem; color: var(--gray); padding-left: .6rem; }
 .timeline { list-style: none; padding: 0; counter-reset: step; }
 .timeline .step { display: grid; grid-template-columns: 12rem 7rem 7rem 1fr; gap: .5rem; padding: .4rem;
                   border-bottom: 1px solid #ddd; }

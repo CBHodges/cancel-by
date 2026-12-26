@@ -1,6 +1,6 @@
 """Derived state: recompute item results, Table of Contents, reminder projection, OCR review and Box export."""
 
-from ..analysis import reminders, status
+from ..analysis import proof, reminders, status
 from ..analysis.item_result import evaluate_all
 from ..engine.outcome import ENGINE_VERSION
 from ..engine.terms import EngineOptions
@@ -53,11 +53,14 @@ def recompute(agent, tl=None):
 
 
 def table_of_contents(agent):
-    """Green/gray Table of Contents rows for every item."""
-    rows = []
+    """Green/gray Table of Contents rows for every item, with exact verified proof quotes when proven."""
+    rows, docs = [], {d["item"]: d for d in _docs(agent)}
     for item in agent.items.items():
         decision, version = agent.items.decision(item["id"])
-        rows.append(status.toc_entry(item, decision, version))
+        row = status.toc_entry(item, decision, version)
+        doc = docs.get(item["id"])
+        row["proof_quotes"] = proof.proof_quotes(item["result"], doc["claims"] if doc else [])
+        rows.append(row)
     return rows
 
 

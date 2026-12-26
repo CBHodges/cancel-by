@@ -1,0 +1,26 @@
+# Semgrep ignore list for Cancel-By.
+#
+# The first block repeats Semgrep's built-in default list (used only when this file is absent),
+# so adding this file does not widen what is skipped for runtime code.
+.git/
+node_modules/
+build/
+dist/
+vendor/
+.env/
+.venv/
+.tox/
+*.min.js
+.npm/
+.yarn/
+test/
+tests/
+*_test.go
+.semgrep
+.semgrep_logs/
+
+# plan/ holds the frozen build specification (a 25k-line knowledge graph and its JSON Schema).
+# It is design data, not code: nothing in it is executed, served or deployed by any Sprite.
+# The JSON rules that timed out on it target Firebase/Vercel config files, which this repo has none of.
+# All runtime code (sprites/, scripts/) stays fully scanned. Gitleaks still scans plan/.
+plan/
