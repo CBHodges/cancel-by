@@ -5,7 +5,7 @@ last day you can cancel, and it only acts on dates it can prove with an exact qu
 
 ### ▶ [Judge Demo — no login](https://cancelby-core-camak.sprites.app/demo)
 
-Click a scenario and watch the agent run its 8 steps live. You'll see the green/gray Table of Contents,
+Click a scenario and watch the agent work through its live timeline. You'll see the green/gray Table of Contents,
 each proven deadline with its verified proof quotes, and an honest "Couldn't find it" for anything
 it can't prove.
 
@@ -100,8 +100,11 @@ recorded in the Box log.
 
 **Independent SAGP scan (local checker, honest result):**
 - Commit `37cc045` (pre-polish baseline): **D, 60/100, coverage 50%**.
-- This polish (measured on a throwaway local commit of these exact changes, before the final commit):
-  **C, 72/100, coverage 50%**. Semgrep: 176 files, 0 findings, 0 errors. OSV: 0 vulnerable packages.
+- Commit `481416b` (proof quotes and README polish): **C, 72/100, coverage 50%**.
+  Semgrep: 176 files, 0 findings, 0 errors. The non-runtime `plan/` design documents are excluded
+  from Semgrep only; all runtime code is scanned, and Gitleaks still scans `plan/`.
+- OSV-Scanner read all 4 pinned requirements files and found 0 vulnerable packages in a supplemental
+  scan with `--all-packages`. SAGP itself reports 0 dependency files checked because it omits that flag.
 - The 50% coverage comes from 7 checks the local checker doesn't run (live TLS/headers, redaction,
   containment, duplication limit, compliance). These are hard-coded as "not run", not failed.
 - One remaining **false positive**: Gitleaks `generic-api-key` matches a plain design sentence
