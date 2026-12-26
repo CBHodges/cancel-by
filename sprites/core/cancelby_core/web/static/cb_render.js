@@ -5,12 +5,37 @@
 const TIMELINE_FACTS = ["file", "method", "engine", "reason", "candidates", "verified", "rejected", "as_of",
                         "name", "note", "emails_previewed", "events_previewed", "subject", "attachments",
                         "skipped", "body", "messages"];
+const STEP_SPRITE = { quarantine_read: "reader", checkpoint_wipe: "reader", alert: "notifier" };
+
+function spriteFor(step) { return STEP_SPRITE[step] || "core"; }
+
+function countSprite(sprite) {
+  const node = document.querySelector('[data-sprite-count="' + sprite + '"]');
+  if (!node) { return; }
+  const n = Number(node.dataset.n || 0) + 1;
+  node.dataset.n = String(n);
+  node.textContent = n + (n === 1 ? " step" : " steps") + " in this run";
+  node.closest(".rail-node").classList.add("ran");
+}
+
+function resetSpriteCounts() {
+  document.querySelectorAll("[data-sprite-count]").forEach((node) => {
+    node.dataset.n = "0"; node.textContent = ""; node.closest(".rail-node").classList.remove("ran");
+  });
+}
 
 function renderEvent(list, ev) {
-  const li = el("li", "step " + ev.status);
-  li.appendChild(el("span", "title", ev.detail.title || ev.step));
+  const sprite = spriteFor(ev.step);
+  const li = el("li", "step " + ev.status + " sprite-" + sprite);
+  const head = el("span", "step-head");
+  head.appendChild(el("span", "title", ev.detail.title || ev.step));
+  head.appendChild(el("span", "sprite-chip", "cancelby-" + sprite));
+  li.appendChild(head);
   li.appendChild(el("span", "mode " + ev.mode, ev.mode));
   li.appendChild(el("span", "status", ev.status));
+  if (ev.step === "checkpoint_wipe" && ev.detail.restored === true) {
+    li.appendChild(el("span", "checkpoint", "Clean checkpoint restored"));
+  }
   const facts = [];
   TIMELINE_FACTS.forEach((k) => {
     if (ev.detail[k] !== undefined && ev.detail[k] !== null) { facts.push(k + ": " + ev.detail[k]); }
@@ -18,13 +43,16 @@ function renderEvent(list, ev) {
   if (ev.detail.files) { facts.push("files: " + ev.detail.files.join(", ")); }
   li.appendChild(el("span", "facts", facts.join(" · ")));
   list.appendChild(li);
+  countSprite(sprite);
 }
 
 // Only quotes the server marked as verified proof are shown, exactly as extracted; rows without proof
 // keep their honest uncertainty text ("Couldn't find it", confirmation needed) and show no quote.
-function renderProof(quotes) {
+function renderProof(quotes, source) {
   const box = el("div", "proof");
-  box.appendChild(el("span", "proof-label", "Proof — exact quotes from the document"));
+  const label = el("span", "proof-label", "Proof — exact quotes from the document");
+  if (source) { label.appendChild(el("span", "src-tag", source)); }
+  box.appendChild(label);
   quotes.forEach((q) => {
     const fig = el("figure", "proof-item");
     fig.appendChild(el("blockquote", "proof-quote", q.quote));
@@ -34,23 +62,51 @@ function renderProof(quotes) {
   return box;
 }
 
-function deadlineText(row) {
-  if (!row.date) { return "No deadline selected"; }
-  const days = row.days_remaining !== null && row.days_remaining !== undefined ? " (" + row.days_remaining + " days)" : "";
-  return "Cancel by " + row.date + days;
+function urgency(days) {
+  if (days === null || days === undefined) { return "none"; }
+  if (days < 0) { return "past"; }
+  if (days <= 7) { return "urgent"; }
+  return days <= 30 ? "soon" : "later";
+}
+
+function daysText(days) {
+  if (days < 0) { return days === -1 ? "1 day ago" : -days + " days ago"; }
+  if (days === 0) { return "today"; }
+  return days === 1 ? "1 day left" : days + " days left";
+}
+
+function deadlineNode(row) {
+  const days = row.days_remaining;
+  const box = el("div", "deadline due-" + urgency(days));
+  if (!row.date) { box.appendChild(el("span", "due-none", "No deadline selected")); return box; }
+  box.appendChild(el("span", "due-date num", "Cancel by " + row.date));
+  if (days !== null && days !== undefined) { box.appendChild(el("span", "due-days num", daysText(days))); }
+  return box;
+}
+
+function tocRow(row, quotes) {
+  const li = el("li", "toc-row " + row.color);
+  const main = el("div", "toc-main");
+  main.appendChild(el("strong", "toc-company", row.company));
+  const meta = el("span", "toc-meta");
+  if (row.source_fixture) { meta.appendChild(el("span", "src-tag", row.source_fixture)); }
+  meta.appendChild(el("span", "decision", row.decision_label));
+  main.appendChild(meta);
+  const status = el("div", "toc-status");
+  const badge = el("span", "badge badge-" + row.color, row.color === "green" ? "Verified" : "Open");
+  badge.setAttribute("aria-label", "Status " + row.color);
+  status.appendChild(badge);
+  status.appendChild(el("span", "uncertainty " + (quotes.length ? "is-proven" : "is-gap"), row.uncertainty));
+  [main, status, deadlineNode(row)].forEach((node) => li.appendChild(node));
+  return li;
 }
 
 function renderToc(list, rows) {
   list.textContent = "";
   rows.forEach((row) => {
-    const li = el("li", "toc-row " + row.color);
-    li.appendChild(el("strong", "", row.company));
-    li.appendChild(el("span", "badge", row.color));
-    li.appendChild(el("span", "decision", row.decision_label));
-    li.appendChild(el("span", "uncertainty", row.uncertainty));
-    li.appendChild(el("span", "deadline", deadlineText(row)));
     const quotes = Array.isArray(row.proof_quotes) ? row.proof_quotes : [];
-    if (quotes.length) { li.appendChild(renderProof(quotes)); }
+    const li = tocRow(row, quotes);
+    if (quotes.length) { li.appendChild(renderProof(quotes, row.source_fixture)); }
     list.appendChild(li);
   });
 }

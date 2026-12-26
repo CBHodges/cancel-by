@@ -1,4 +1,4 @@
-// Cancel-By public judge demo: start a sandboxed scenario and poll its live Agent Timeline.
+// Cancel-By public judge demo: start a sandboxed scenario, poll its live Agent Timeline and summarize the result.
 "use strict";
 
 function renderAlerts(previews) {
@@ -7,6 +7,29 @@ function renderAlerts(previews) {
   previews.forEach((a) => alerts.appendChild(el("li", "", a.item + ": deadline " + a.deadline + " (" +
     a.days_remaining + " days) · email " + (a.email ? "would be sent (simulated)" : "not due") +
     " · calendar " + a.calendar_event + " (simulated)")));
+}
+
+// KPI strip: counts derived only from the finished run's Table of Contents rows (null clears to a dash).
+function renderKpis(rows) {
+  const has = Array.isArray(rows);
+  const list = has ? rows : [];
+  const upcoming = list.filter((r) => r.date && typeof r.days_remaining === "number" && r.days_remaining >= 0);
+  const urgent = upcoming.filter((r) => r.days_remaining <= 7).length;
+  const proven = list.filter((r) => Array.isArray(r.proof_quotes) && r.proof_quotes.length);
+  const quotes = proven.reduce((n, r) => n + r.proof_quotes.length, 0);
+  say("kpi-upcoming", has ? String(upcoming.length) : "—");
+  say("kpi-proof", has ? String(quotes) : "—");
+  say("kpi-gaps", has ? String(list.length - proven.length) : "—");
+  say("kpi-upcoming-note", !has ? "Run a scenario to see results"
+    : (urgent ? urgent + " within 7 days" : "None within 7 days"));
+  say("kpi-proof-note", has ? "Across " + proven.length + " of " + list.length + " documents"
+    : "Exact text, character-verified");
+}
+
+function markScenario(scenario) {
+  document.querySelectorAll("[data-scenario]").forEach((b) => {
+    b.setAttribute("aria-pressed", b.dataset.scenario === scenario ? "true" : "false");
+  });
 }
 
 async function pollDemo(runId, after) {
@@ -19,10 +42,14 @@ async function pollDemo(runId, after) {
   say("demo-status", view.error ? "Run failed: " + view.error : "Done. " + view.note);
   renderToc(document.getElementById("demo-toc"), view.items);
   renderAlerts(view.alert_preview);
+  renderKpis(view.error ? null : view.items);
 }
 
 async function startDemo(scenario) {
   document.getElementById("timeline").textContent = "";
+  resetSpriteCounts();
+  renderKpis(null);
+  markScenario(scenario);
   say("demo-status", "Running " + scenario + "…");
   try {
     const res = await fetch("/demo/api/runs", { method: "POST", headers: { "Content-Type": "application/json" },

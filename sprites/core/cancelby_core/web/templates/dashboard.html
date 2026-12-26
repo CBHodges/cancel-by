@@ -1,65 +1,78 @@
 {% extends "base.html" %}
+{% set page_class = "dashboard" %}
+{% block eyebrow %}<p class="eyebrow">Owner workspace{% if status.simulated_clock %} · <span class="chip chip-amber">Simulated clock</span>{% endif %}</p>{% endblock %}
+{% block lead %}<p class="lead">Every subscription you’ve shared, with its cancel-by date and the exact words that prove it.</p>{% endblock %}
 {% block content %}
+{% set k = kpis %}{% include "_kpis.html" %}
+
 <section class="strip" aria-label="System status">
-  <p><strong>Last successful morning run:</strong>
-    {% if status.last_successful_run %}{{ status.last_successful_run.logical_date }}
+  <dl class="status-grid">
+    <div><dt>Last successful morning run</dt>
+      <dd class="num">{% if status.last_successful_run %}{{ status.last_successful_run.logical_date }}
       ({{ status.last_successful_run.trigger }}, finished {{ status.last_successful_run.finished_at }})
-    {% else %}none recorded yet{% endif %}</p>
-  <p><strong>As of:</strong> {{ status.as_of }}{% if status.simulated_clock %} (simulated clock){% endif %}
-    · <strong>Mode:</strong> {{ status.mode }}
-    · Box: {{ status.box_mode }} · Reader: {{ status.reader_mode }} · Extraction: {{ status.extractor_mode }}</p>
-  <p><strong>Feature flags:</strong>
-    {% for name, on in status.flags.items() %}{{ name }}: {% if on %}on{% else %}off / not connected{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      {% else %}none recorded yet{% endif %}</dd></div>
+    <div><dt>As of</dt><dd class="num">{{ status.as_of }}{% if status.simulated_clock %} (simulated clock){% endif %}</dd></div>
+    <div><dt>Connections</dt>
+      <dd><span class="chip chip-slate">Mode: {{ status.mode }}</span> <span class="chip chip-slate">Box: {{ status.box_mode }}</span>
+        <span class="chip chip-slate">Reader: {{ status.reader_mode }}</span> <span class="chip chip-slate">Extraction: {{ status.extractor_mode }}</span></dd></div>
+    <div><dt>Feature flags</dt>
+      <dd>{% for name, on in status.flags.items() %}<span class="chip {{ 'chip-emerald' if on else 'chip-slate' }}">{{ name }}: {% if on %}on{% else %}off / not connected{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</dd></div>
+  </dl>
 </section>
 
-<section aria-labelledby="toc-h">
-  <h2 id="toc-h">Table of Contents</h2>
-  <p class="legend">Green = decision recorded and deadline verified. Gray = undecided, assumed, unresolved or "Couldn't find it".</p>
+<section class="card" aria-labelledby="toc-h">
+  <div class="card-head">
+    <h2 id="toc-h">Your deadlines</h2>
+    <p class="legend"><span class="badge badge-green">Verified</span> decision recorded and deadline verified
+      <span class="badge badge-gray">Open</span> undecided, assumed, unresolved or "Couldn't find it"</p>
+  </div>
   {% if rows %}
   <ul class="toc">
-    {% for row in rows %}
-    <li class="toc-row {{ row.color }}">
-      <a href="/items/{{ row.item }}">{{ row.company }}</a>
-      <span class="badge" aria-label="Status {{ row.color }}">{{ row.color }}</span>
-      <span class="decision">{{ row.decision_label }}</span>
-      <span class="uncertainty">{{ row.uncertainty }}</span>
-      <span class="deadline">{% if row.date %}Cancel by {{ row.date }}{% if row.days_remaining is not none %} ({{ row.days_remaining }} days){% endif %}{% else %}No deadline selected{% endif %}</span>
-      {% if row.calendar %}{% set cal = row.calendar %}{% set company = row.company %}{% include "_calendar_links.html" %}{% endif %}
-    </li>
-    {% endfor %}
+    {% for row in rows %}{% include "_toc_row.html" %}{% endfor %}
   </ul>
   {% else %}
-  <p>No documents yet. Upload one or run a Box sync.</p>
+  <div class="empty-state"><p><strong>No documents yet.</strong> Upload one or run a Box sync.</p></div>
   {% endif %}
 </section>
 
-<section id="calendar" aria-labelledby="calendar-h" class="card">
-  <h2 id="calendar-h">Calendar subscription</h2>
-  <p>Paste this private URL once into Google Calendar: <strong>Other calendars &rarr; + &rarr; From URL</strong>.
-     Every verified cancel-by deadline then appears on your calendar automatically, with reminders 3 days and
-     1 day before. Items marked Keep, unresolved items and scans awaiting your confirmation are left out.</p>
-  <label for="feed-url">Calendar Subscription URL (keep it private: anyone with it can read your deadlines)</label>
-  <div class="feed-box">
-    <input id="feed-url" class="feed-url" type="text" readonly value="{{ feed_url }}" spellcheck="false" autocomplete="off">
-    <button type="button" data-action="copy-feed">Copy</button>
-    <button type="button" data-action="rotate-feed">Reset link</button>
+<div class="owner-grid">
+  <section id="upload" aria-labelledby="upload-h" class="card">
+    <h2 id="upload-h">Add documents</h2>
+    <div class="dropzone">
+      <svg class="dz-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <label for="upload-file">Upload a document or saved email (max 10 MiB; .eml, .txt, .pdf, .png, .jpg).
+        Email attachments (PDF, PNG, JPEG, TXT) and the email body are each read in the quarantine.</label>
+      <input id="upload-file" type="file" accept=".eml,.txt,.pdf,.png,.jpg,.jpeg,message/rfc822">
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" data-action="upload">Upload</button>
+      <button type="button" class="btn" data-action="box-sync">Run Box sync now</button>
+      <button type="button" class="btn" data-action="inbox-sync">Sync Inbox</button>
+    </div>
+    <p id="owner-status" class="run-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="calendar" aria-labelledby="calendar-h" class="card">
+    <h2 id="calendar-h">Calendar subscription</h2>
+    <p class="card-sub">Paste this private URL once into Google Calendar: <strong>Other calendars &rarr; + &rarr; From URL</strong>.
+       Every verified cancel-by deadline then appears on your calendar automatically, with reminders 3 days and
+       1 day before. Items marked Keep, unresolved items and scans awaiting your confirmation are left out.</p>
+    <label class="field-label" for="feed-url">Calendar Subscription URL <span class="muted">(keep it private: anyone with it can read your deadlines)</span></label>
+    <div class="feed-box">
+      <input id="feed-url" class="feed-url" type="text" readonly value="{{ feed_url }}" spellcheck="false" autocomplete="off">
+      <button type="button" class="btn btn-primary" data-action="copy-feed">Copy</button>
+      <button type="button" class="btn btn-ghost" data-action="rotate-feed">Reset link</button>
+    </div>
+    <p id="calendar-status" class="run-status" role="status" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="timeline-h">
+  <div class="card-head">
+    <h2 id="timeline-h">Agent Timeline</h2>
+    <p class="card-sub">Latest run. Every step states whether it ran live, locally or simulated.</p>
   </div>
-  <p id="calendar-status" role="status" aria-live="polite"></p>
-</section>
-
-<section id="upload" aria-labelledby="upload-h" class="card">
-  <h2 id="upload-h">Add documents</h2>
-  <label for="upload-file">Upload a document or saved email (max 10 MiB; .eml, .txt, .pdf, .png, .jpg).
-    Email attachments (PDF, PNG, JPEG, TXT) and the email body are each read in the quarantine.</label>
-  <input id="upload-file" type="file" accept=".eml,.txt,.pdf,.png,.jpg,.jpeg,message/rfc822">
-  <button type="button" data-action="upload">Upload</button>
-  <button type="button" data-action="box-sync">Run Box sync now</button>
-  <button type="button" data-action="inbox-sync">Sync Inbox</button>
-  <p id="owner-status" role="status" aria-live="polite"></p>
-</section>
-
-<section aria-labelledby="timeline-h">
-  <h2 id="timeline-h">Agent Timeline</h2>
-  <ol id="timeline" class="timeline" data-source="/api/timeline" aria-live="polite"></ol>
+  {% include "_sprite_rail.html" %}
+  <ol id="timeline" class="timeline" data-source="/api/timeline" aria-live="polite" data-empty="No agent runs recorded yet."></ol>
 </section>
 {% endblock %}

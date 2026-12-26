@@ -1,0 +1,23 @@
+<ol class="sprite-rail" aria-label="Three-Sprite pipeline">
+  <li class="rail-node" data-sprite="reader">
+    <span class="rail-step" aria-hidden="true">1</span>
+    <span class="rail-body"><span class="rail-name">cancelby-reader</span>
+      <span class="rail-desc">Air-gapped OCR/PDF quarantine · no internet, no keys</span>
+      <span class="rail-tags"><span class="chip chip-slate">Restores checkpoint after every file</span>
+        <span class="rail-count" data-sprite-count="reader"></span></span></span>
+  </li>
+  <li class="rail-node" data-sprite="core">
+    <span class="rail-step" aria-hidden="true">2</span>
+    <span class="rail-body"><span class="rail-name">cancelby-core</span>
+      <span class="rail-desc">Exact quote verifier · 12 date rules · green/gray contents</span>
+      <span class="rail-tags"><span class="chip chip-slate">Proof, not guesses</span>
+        <span class="rail-count" data-sprite-count="core"></span></span></span>
+  </li>
+  <li class="rail-node" data-sprite="notifier">
+    <span class="rail-step" aria-hidden="true">3</span>
+    <span class="rail-body"><span class="rail-name">cancelby-notifier</span>
+      <span class="rail-desc">8:00 AM ET morning check · Gmail &amp; Calendar</span>
+      <span class="rail-tags"><span class="chip chip-slate">Duplicate-safe run keys</span>
+        <span class="rail-count" data-sprite-count="notifier"></span></span></span>
+  </li>
+</ol>

@@ -1,65 +1,81 @@
 {% extends "base.html" %}
+{% set page_class = "item" %}
+{% block eyebrow %}<p class="eyebrow"><a class="back" href="/">&larr; Table of Contents</a></p>{% endblock %}
 {% block content %}
-<section class="card axes {{ d.color }}" aria-label="Status">
-  <p><span class="badge">{{ d.color }}</span> <strong>Decision:</strong> {{ d.decision_label }}
-     · <strong>Evidence:</strong> {{ d.result.evidence }} · <strong>Deadline:</strong> {{ d.result.deadline }}</p>
-  <p class="uncertainty">{{ d.uncertainty }}</p>
-  <p><strong>Cancel by:</strong> {% if d.result.date %}{{ d.result.date }}{% else %}not selected{% endif %}
-    {% if d.result.fields.utc_instant %} (instant {{ d.result.fields.utc_instant }}; shown in New York as
-      {{ d.result.fields.display_date }} {{ d.result.fields.display_time }}){% endif %}</p>
-  {% if d.result.label %}<p class="label">{{ d.result.label }}</p>{% endif %}
-  <p>{{ d.result.explanation }}</p>
+<section class="card item-hero axes {{ d.color }}" aria-label="Status">
+  <div class="hero-main">
+    <p class="hero-badges"><span class="badge badge-{{ d.color }}" aria-label="Status {{ d.color }}">{{ "Verified" if d.color == "green" else "Open" }}</span>
+      <span class="chip chip-slate"><strong>Decision:</strong>&nbsp;{{ d.decision_label }}</span>
+      <span class="chip {{ 'chip-emerald' if d.result.evidence == 'verified' else 'chip-slate' }}"><strong>Evidence:</strong>&nbsp;{{ d.result.evidence }}</span>
+      <span class="chip chip-slate"><strong>Deadline:</strong>&nbsp;{{ d.result.deadline }}</span></p>
+    <p class="uncertainty">{{ d.uncertainty }}</p>
+    {% if d.result.label %}<p class="label">{{ d.result.label }}</p>{% endif %}
+    <p class="explain">{{ d.result.explanation }}</p>
+  </div>
+  <div class="hero-date">
+    <p class="hero-date-label">Cancel by</p>
+    <p class="hero-date-value num">{% if d.result.date %}{{ d.result.date }}{% else %}not selected{% endif %}</p>
+    {% if d.result.fields.utc_instant %}<p class="hero-date-note num">(instant {{ d.result.fields.utc_instant }}; shown in New York as
+      {{ d.result.fields.display_date }} {{ d.result.fields.display_time }})</p>{% endif %}
+    {% if d.calendar %}{% set cal = d.calendar %}{% set company = d.company %}{% include "_calendar_links.html" %}{% endif %}
+  </div>
   <p class="meta">Rules: {{ d.result.rule_ids | join(", ") or "none" }} · Source: {{ d.method or "unread" }}
      ({{ d.engine or "no engine" }}) · Seen {{ d.occurrences }} time(s)</p>
-  {% if d.calendar %}{% set cal = d.calendar %}{% set company = d.company %}{% include "_calendar_links.html" %}{% endif %}
 </section>
 
 <section class="card" aria-labelledby="decide-h">
-  <h2 id="decide-h">Your decision</h2>
-  <div role="group" aria-label="Decision" data-item="{{ d.item }}" data-version="{{ d.decision_version }}">
-    <button type="button" data-decision="keep">Keep</button>
-    <button type="button" data-decision="plan_to_cancel">Plan to cancel</button>
-    <button type="button" data-decision="not_decided">Not decided</button>
+  <div class="card-head"><h2 id="decide-h">Your decision</h2>
+    <p class="note">Plan to cancel records intent only; Cancel-By never cancels or pays anything.</p></div>
+  <div class="segmented seg-compact" role="group" aria-label="Decision" data-item="{{ d.item }}" data-version="{{ d.decision_version }}">
+    <button type="button" class="seg" data-decision="keep" aria-pressed="{{ 'true' if d.decision == 'keep' else 'false' }}">Keep</button>
+    <button type="button" class="seg" data-decision="plan_to_cancel" aria-pressed="{{ 'true' if d.decision == 'plan_to_cancel' else 'false' }}">Plan to cancel</button>
+    <button type="button" class="seg" data-decision="not_decided" aria-pressed="{{ 'true' if d.decision == 'not_decided' else 'false' }}">Not decided</button>
   </div>
-  <p class="note">Plan to cancel records intent only; Cancel-By never cancels or pays anything.</p>
-  <p id="owner-status" role="status" aria-live="polite"></p>
-  {% if d.history %}<ol class="history">{% for h in d.history %}<li>v{{ h.version }} {{ h.decision }} ({{ h.at }})</li>{% endfor %}</ol>{% endif %}
+  <p id="owner-status" class="run-status" role="status" aria-live="polite"></p>
+  {% if d.history %}<ol class="history">{% for h in d.history %}<li><span class="num">v{{ h.version }}</span> {{ h.decision }} <span class="muted num">({{ h.at }})</span></li>{% endfor %}</ol>{% endif %}
 </section>
 
 {% if d.method in ("ocr", "mixed") %}
-<section class="card" aria-labelledby="review-h">
+<section class="card card-warn" aria-labelledby="review-h">
   <h2 id="review-h">Scanned terms: human confirmation</h2>
   <p>Compare the highlighted OCR text with the page image before any date is calculated.
      Confirmation is bound to artifact <code>{{ d.artifact_sha256 }}</code>.</p>
-  <button type="button" data-review="confirm" data-item="{{ d.item }}" data-sha="{{ d.artifact_sha256 }}">I compared it with the page: confirm</button>
-  <button type="button" data-review="revoke" data-item="{{ d.item }}" data-sha="{{ d.artifact_sha256 }}">Revoke confirmation</button>
+  <div class="actions">
+    <button type="button" class="btn btn-primary" data-review="confirm" data-item="{{ d.item }}" data-sha="{{ d.artifact_sha256 }}">I compared it with the page: confirm</button>
+    <button type="button" class="btn" data-review="revoke" data-item="{{ d.item }}" data-sha="{{ d.artifact_sha256 }}">Revoke confirmation</button>
+  </div>
 </section>
 {% endif %}
 
 <section class="card" aria-labelledby="text-h">
-  <h2 id="text-h">Document text with verified quotes</h2>
+  <div class="card-head"><h2 id="text-h">Document text with verified quotes</h2>
+    <p class="card-sub"><mark class="mark-key">Highlighted</mark> text is an exact, character-verified quote.</p></div>
   <pre class="doc">{% for s in d.segments %}{% if s.highlight %}<mark title="{{ s.field }}">{{ s.text }}</mark>{% else %}{{ s.text }}{% endif %}{% endfor %}</pre>
 </section>
 
 <section class="card" aria-labelledby="claims-h">
   <h2 id="claims-h">Claims</h2>
+  <div class="table-wrap">
   <table>
     <thead><tr><th scope="col">Field</th><th scope="col">Status</th><th scope="col">Quote</th><th scope="col">Offsets (code points / UTF-16)</th></tr></thead>
     <tbody>
       {% for c in d.claims %}
-      <tr><td>{{ c.field }}</td><td>{{ c.status }}{% if c.error %} ({{ c.error }}){% endif %}</td><td>{{ c.quote }}</td>
-          <td>{% if c.start is not none %}{{ c.start }}–{{ c.end }} / {{ c.utf16_start }}–{{ c.utf16_end }}{% endif %}</td></tr>
+      <tr><td>{{ c.field }}</td><td><span class="chip {{ 'chip-emerald' if c.status == 'verified' else 'chip-slate' }}">{{ c.status }}</span>{% if c.error %} ({{ c.error }}){% endif %}</td><td class="q">{{ c.quote }}</td>
+          <td class="num">{% if c.start is not none %}{{ c.start }}–{{ c.end }} / {{ c.utf16_start }}–{{ c.utf16_end }}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
 </section>
 
 <section class="card" aria-labelledby="manual-h">
   <h2 id="manual-h">Values entered by you</h2>
-  <p>Manual values are labelled "entered by you" and never become documentary evidence.</p>
-  <ul>{% for v in d.user_values %}<li>{{ v.field }}: {{ v.value }} <em>({{ v.source_label }})</em></li>{% endfor %}</ul>
-  <label for="uv-field">Field</label> <input id="uv-field" value="note">
-  <label for="uv-value">Value</label> <input id="uv-value">
-  <button type="button" data-action="user-value" data-item="{{ d.item }}">Save</button>
+  <p class="card-sub">Manual values are labelled "entered by you" and never become documentary evidence.</p>
+  {% if d.user_values %}<ul class="user-values">{% for v in d.user_values %}<li>{{ v.field }}: {{ v.value }} <em>({{ v.source_label }})</em></li>{% endfor %}</ul>{% endif %}
+  <div class="form-row">
+    <div class="field"><label for="uv-field">Field</label> <input id="uv-field" value="note"></div>
+    <div class="field"><label for="uv-value">Value</label> <input id="uv-value"></div>
+    <button type="button" class="btn btn-primary" data-action="user-value" data-item="{{ d.item }}">Save</button>
+  </div>
 </section>
 {% endblock %}

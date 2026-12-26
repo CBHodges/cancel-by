@@ -7,34 +7,57 @@
   <title>{{ title }} · Cancel-By</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/cb_components.css">
+  <link rel="stylesheet" href="/static/cb_timeline.css">
+  <link rel="stylesheet" href="/static/cb_pages.css">
   <script src="/static/cb_dom.js" defer></script>
   <script src="/static/cb_render.js" defer></script>
   <script src="/static/cb_demo.js" defer></script>
   <script src="/static/cb_owner.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
-<body>
+<body class="page-{{ page_class | default('default') }}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site">
-    <p class="brand"><a href="/">Cancel-By</a></p>
-    <nav aria-label="Main">
-      <ul>
-        {% if session %}
-        <li><a href="/">Dashboard</a></li>
-        <li><a href="/#upload">Upload</a></li>
-        <li><a href="/demo">Judge demo</a></li>
-        <li><button type="button" data-action="logout">Log out</button></li>
-        {% else %}
-        <li><a href="/demo">Judge demo</a></li>
-        <li><a href="/login">Owner login</a></li>
-        {% endif %}
-      </ul>
-    </nav>
-    <p class="auth-state" aria-live="polite">{% if session %}Signed in as owner{% else %}Not signed in{% endif %}</p>
+    <div class="site-inner">
+      <a class="brand" href="/" aria-label="Cancel-By home">
+        {% include "_brand_mark.html" %}
+        <span class="brand-text"><span class="brand-name">Cancel-By</span>
+          <span class="brand-sub">Proof-backed cancellation deadlines</span></span>
+      </a>
+      <p class="sec-pill" title="cancelby-reader reads every file with no internet and no keys, then restores a clean checkpoint">
+        <svg class="sec-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5 2.75 3.5v4.1c0 3.2 2.2 5.7 5.25 6.9 3.05-1.2 5.25-3.7 5.25-6.9V3.5L8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m5.6 8 1.7 1.7 3.2-3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>3-Sprite isolation</span><span class="sec-detail">· air-gapped reader</span>
+      </p>
+      <nav aria-label="Main">
+        <ul>
+          {% if session %}
+          <li><a href="/">Dashboard</a></li>
+          <li><a href="/#upload">Upload</a></li>
+          <li><a href="/demo">Judge demo</a></li>
+          <li><button type="button" class="btn btn-ghost btn-sm" data-action="logout">Log out</button></li>
+          {% else %}
+          <li><a href="/demo">Judge demo</a></li>
+          <li><a href="/login">Owner login</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+      <p class="auth-state" aria-live="polite"><span class="auth-dot{% if session %} on{% endif %}" aria-hidden="true"></span><span class="auth-text">{% if session %}Signed in as owner{% else %}Not signed in{% endif %}</span></p>
+    </div>
   </header>
   <main id="main" tabindex="-1">
-    <h1>{{ title }}</h1>
+    {% block pagehead %}
+    <div class="page-head">
+      {% block eyebrow %}{% endblock %}
+      <h1>{{ title }}</h1>
+      {% block lead %}{% endblock %}
+    </div>
+    {% endblock %}
     {% block content %}{% endblock %}
   </main>
+  <footer class="site-foot">
+    <p><strong>Cancel-By</strong> · Proof, not guesses. Every deadline cites an exact quote from your document.</p>
+    <p>Cancel-By records your intent only; it never cancels or pays anything for you.</p>
+  </footer>
 </body>
 </html>

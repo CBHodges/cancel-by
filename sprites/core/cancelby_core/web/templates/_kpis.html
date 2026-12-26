@@ -1,0 +1,22 @@
+<section class="kpis" aria-label="Summary">
+  <div class="kpi">
+    <p class="kpi-label">Upcoming deadlines</p>
+    <p class="kpi-value" id="kpi-upcoming">{{ k.upcoming if k else "—" }}</p>
+    <p class="kpi-note" id="kpi-upcoming-note">{% if k %}{% if k.urgent %}<span class="kpi-urgent">{{ k.urgent }} within 7 days</span>{% else %}None within 7 days{% endif %}{% else %}Run a scenario to see results{% endif %}</p>
+  </div>
+  <div class="kpi kpi-proof">
+    <p class="kpi-label">Verified proof quotes</p>
+    <p class="kpi-value" id="kpi-proof">{{ k.proof_quotes if k else "—" }}</p>
+    <p class="kpi-note" id="kpi-proof-note">{% if k %}Across {{ k.proven_rows }} of {{ k.documents }} documents{% else %}Exact text, character-verified{% endif %}</p>
+  </div>
+  <div class="kpi kpi-gap">
+    <p class="kpi-label">Honest gaps</p>
+    <p class="kpi-value" id="kpi-gaps">{{ k.gaps if k else "—" }}</p>
+    <p class="kpi-note">No proof shown means no guess made</p>
+  </div>
+  <div class="kpi">
+    <p class="kpi-label">Sprites in pipeline</p>
+    <p class="kpi-value">3</p>
+    <p class="kpi-note">reader → core → notifier</p>
+  </div>
+</section>

@@ -1,13 +1,28 @@
 {% extends "base.html" %}
+{% set page_class = "login" %}
+{% block pagehead %}{% endblock %}
 {% block content %}
-{% if configured %}
-<form id="login-form" class="card">
-  <label for="password">Owner password</label>
-  <input id="password" name="password" type="password" autocomplete="current-password" required>
-  <button type="submit">Sign in</button>
-  <p id="login-status" role="status" aria-live="polite"></p>
-</form>
-{% else %}
-<p class="card">Owner login is not configured on this server. The <a href="/demo">public judge demo</a> needs no login.</p>
-{% endif %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="auth-head">
+      {% set mark_id = "cb-mark-login" %}{% include "_brand_mark.html" %}
+      <h1>{{ title }}</h1>
+      <p class="card-sub">Sign in to your private Cancel-By workspace.</p>
+    </div>
+    {% if configured %}
+    <form id="login-form">
+      <label class="field-label" for="password">Owner password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      <p id="login-status" class="run-status" role="status" aria-live="polite"></p>
+    </form>
+    {% else %}
+    <p class="notice">Owner login is not configured on this server. The <a href="/demo">public judge demo</a> needs no login.</p>
+    {% endif %}
+  </div>
+  <a class="auth-alt" href="/demo">
+    <span class="auth-alt-title">Judging Cancel-By?</span>
+    <span class="auth-alt-body">Open the public judge demo: no login, synthetic documents, a sandbox per run. &rarr;</span>
+  </a>
+</div>
 {% endblock %}

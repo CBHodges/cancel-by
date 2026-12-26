@@ -1,0 +1,23 @@
+{% set days = row.days_remaining %}
+{% if days is none %}{% set urgency = "none" %}{% elif days < 0 %}{% set urgency = "past" %}{% elif days <= 7 %}{% set urgency = "urgent" %}{% elif days <= 30 %}{% set urgency = "soon" %}{% else %}{% set urgency = "later" %}{% endif %}
+<li class="toc-row {{ row.color }}">
+  <div class="toc-main">
+    <a class="toc-company" href="/items/{{ row.item }}">{{ row.company }}</a>
+    <span class="toc-meta">{% if row.source_fixture %}<span class="src-tag">{{ row.source_fixture }}</span>{% endif %}
+      <span class="decision">{{ row.decision_label }}</span></span>
+  </div>
+  <div class="toc-status">
+    <span class="badge badge-{{ row.color }}" aria-label="Status {{ row.color }}">{{ "Verified" if row.color == "green" else "Open" }}</span>
+    <span class="uncertainty {{ 'is-proven' if row.proof_quotes else 'is-gap' }}">{{ row.uncertainty }}</span>
+  </div>
+  <div class="deadline due-{{ urgency }}">{% if row.date %}<span class="due-date num">Cancel by {{ row.date }}</span>{% if days is not none %}<span class="due-days num">{% if days == -1 %}1 day ago{% elif days < 0 %}{{ -days }} days ago{% elif days == 0 %}today{% elif days == 1 %}1 day left{% else %}{{ days }} days left{% endif %}</span>{% endif %}{% else %}<span class="due-none">No deadline selected</span>{% endif %}</div>
+  {% if row.proof_quotes %}
+  <details class="proof">
+    <summary class="proof-label">Proof — exact quotes from the document <span class="proof-count">{{ row.proof_quotes | length }} verified</span>{% if row.source_fixture %} <span class="src-tag">{{ row.source_fixture }}</span>{% endif %}</summary>
+    {% for q in row.proof_quotes %}
+    <figure class="proof-item"><blockquote class="proof-quote">{{ q.quote }}</blockquote><figcaption class="proof-field">{{ (q.field or "") | replace("_", " ") }}</figcaption></figure>
+    {% endfor %}
+  </details>
+  {% endif %}
+  {% if row.calendar %}{% set cal = row.calendar %}{% set company = row.company %}{% include "_calendar_links.html" %}{% endif %}
+</li>

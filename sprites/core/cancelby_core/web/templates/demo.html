@@ -1,28 +1,57 @@
 {% extends "base.html" %}
+{% set page_class = "demo" %}
+{% block eyebrow %}<p class="eyebrow"><span class="chip chip-emerald">Public · no login</span> Synthetic documents · simulated clock</p>{% endblock %}
+{% block lead %}<p class="lead">Watch the autonomous agent read subscription documents, compute every cancel-by deadline
+  and prove each one with an exact quote from the source. When it can’t prove something, it says so.</p>{% endblock %}
 {% block content %}
-<section class="card" aria-labelledby="about-h">
-  <h2 id="about-h">Watch the autonomous agent work</h2>
-  <p>No login needed. Each run uses synthetic documents in an isolated sandbox with a simulated clock.
+<section class="card scenario-card" aria-labelledby="about-h">
+  <div class="card-head">
+    <h2 id="about-h">Watch the autonomous agent work</h2>
+    <p class="card-sub">Pick a scenario. Each run gets its own sandbox.</p>
+  </div>
+  <div class="segmented" role="group" aria-label="Demo scenarios">
+    {% for key, spec in scenarios.items() %}
+    <button type="button" class="seg" data-scenario="{{ key }}" aria-pressed="false">
+      <span class="seg-title">{{ spec.title }}</span>
+      <span class="seg-meta">as of <span class="num">{{ spec.as_of }}</span> · {{ spec.files | length }} document{{ "s" if spec.files | length != 1 }}</span>
+    </button>
+    {% endfor %}
+  </div>
+  <p id="demo-status" class="run-status" role="status" aria-live="polite"></p>
+  <p class="fine">No login needed. Each run uses synthetic documents in an isolated sandbox with a simulated clock.
      Steps marked <span class="mode simulated">simulated</span> stand in for live Box, Gemini, Gmail and Calendar;
      steps marked <span class="mode local">local</span> run the real quarantine reader process on this server.
      The public demo never sends email, creates calendar events or writes outside its sandbox.</p>
-  <div role="group" aria-label="Demo scenarios">
-    {% for key, spec in scenarios.items() %}
-    <button type="button" data-scenario="{{ key }}">{{ spec.title }} (as of {{ spec.as_of }})</button>
-    {% endfor %}
+</section>
+
+{% set k = None %}{% include "_kpis.html" %}
+
+<section class="card" aria-labelledby="pipe-h">
+  <div class="card-head">
+    <h2 id="pipe-h">How every run executes</h2>
+    <p class="card-sub">Three isolated Sprites. Step counts appear as this run’s timeline arrives.</p>
   </div>
-  <p id="demo-status" role="status" aria-live="polite"></p>
+  {% include "_sprite_rail.html" %}
 </section>
 
-<section aria-labelledby="tl-h">
-  <h2 id="tl-h">Agent Timeline</h2>
-  <ol id="timeline" class="timeline" aria-live="polite"></ol>
-</section>
+<div class="demo-grid">
+  <section class="card" aria-labelledby="res-h">
+    <div class="card-head">
+      <h2 id="res-h">Table of Contents</h2>
+      <p class="legend"><span class="badge badge-green">Verified</span> decided and proven
+        <span class="badge badge-gray">Open</span> undecided, assumed or not found</p>
+    </div>
+    <ul id="demo-toc" class="toc" data-empty="Choose a scenario above to run the agent. Results appear here."></ul>
+    <h3 class="sub-h">Morning check preview</h3>
+    <ul id="demo-alerts" class="alerts" data-empty="The 8:00 AM ET notifier preview appears after a run."></ul>
+  </section>
 
-<section aria-labelledby="res-h">
-  <h2 id="res-h">Table of Contents</h2>
-  <ul id="demo-toc" class="toc"></ul>
-  <h3>Morning check preview</h3>
-  <ul id="demo-alerts"></ul>
-</section>
+  <section class="card" aria-labelledby="tl-h">
+    <div class="card-head">
+      <h2 id="tl-h">Agent Timeline</h2>
+      <p class="card-sub">Every step states whether it ran live, locally or simulated.</p>
+    </div>
+    <ol id="timeline" class="timeline" aria-live="polite" data-empty="Steps stream here as the agent runs."></ol>
+  </section>
+</div>
 {% endblock %}
