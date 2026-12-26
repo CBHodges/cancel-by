@@ -1,0 +1,41 @@
+"""Public no-login judge demo routes: page, start a scenario, poll its live Agent Timeline."""
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
+
+from .demo import SCENARIOS
+
+router = APIRouter()
+
+
+class DemoStart(BaseModel):
+    scenario: str = Field(pattern=r"^[a-z_]{1,40}$")
+
+
+@router.get("/demo", response_class=HTMLResponse)
+def demo_page(request: Request):
+    """Judge demo page with one-click scenario buttons and the live Agent Timeline."""
+    return request.app.state.templates.TemplateResponse(
+        request, "demo.html", {"scenarios": SCENARIOS, "title": "Judge demo"})
+
+
+@router.post("/demo/api/runs")
+def start(body: DemoStart, request: Request):
+    """Start a sandboxed demo run (no login; never touches owner data or external services)."""
+    try:
+        run_id = request.app.state.demo.start(body.scenario)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="unknown scenario") from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    return {"run_id": run_id}
+
+
+@router.get("/demo/api/runs/{run_id}")
+def poll(run_id: str, request: Request, after: int = 0):
+    """Timeline events since `after` plus the Table of Contents once the run is done."""
+    view = request.app.state.demo.view(run_id, after)
+    if view is None:
+        raise HTTPException(status_code=404, detail="unknown run")
+    return view

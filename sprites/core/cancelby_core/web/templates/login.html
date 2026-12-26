@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+{% if configured %}
+<form id="login-form" class="card">
+  <label for="password">Owner password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button type="submit">Sign in</button>
+  <p id="login-status" role="status" aria-live="polite"></p>
+</form>
+{% else %}
+<p class="card">Owner login is not configured on this server. The <a href="/demo">public judge demo</a> needs no login.</p>
+{% endif %}
+{% endblock %}

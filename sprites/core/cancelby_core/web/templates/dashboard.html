@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="strip" aria-label="System status">
+  <p><strong>Last successful morning run:</strong>
+    {% if status.last_successful_run %}{{ status.last_successful_run.logical_date }}
+      ({{ status.last_successful_run.trigger }}, finished {{ status.last_successful_run.finished_at }})
+    {% else %}none recorded yet{% endif %}</p>
+  <p><strong>As of:</strong> {{ status.as_of }}{% if status.simulated_clock %} (simulated clock){% endif %}
+    · <strong>Mode:</strong> {{ status.mode }}
+    · Box: {{ status.box_mode }} · Reader: {{ status.reader_mode }} · Extraction: {{ status.extractor_mode }}</p>
+  <p><strong>Feature flags:</strong>
+    {% for name, on in status.flags.items() %}{{ name }}: {% if on %}on{% else %}off / not connected{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</section>
+
+<section aria-labelledby="toc-h">
+  <h2 id="toc-h">Table of Contents</h2>
+  <p class="legend">Green = decision recorded and deadline verified. Gray = undecided, assumed, unresolved or "Couldn't find it".</p>
+  {% if rows %}
+  <ul class="toc">
+    {% for row in rows %}
+    <li class="toc-row {{ row.color }}">
+      <a href="/items/{{ row.item }}">{{ row.company }}</a>
+      <span class="badge" aria-label="Status {{ row.color }}">{{ row.color }}</span>
+      <span class="decision">{{ row.decision_label }}</span>
+      <span class="uncertainty">{{ row.uncertainty }}</span>
+      <span class="deadline">{% if row.date %}Cancel by {{ row.date }}{% if row.days_remaining is not none %} ({{ row.days_remaining }} days){% endif %}{% else %}No deadline selected{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No documents yet. Upload one or run a Box sync.</p>
+  {% endif %}
+</section>
+
+<section id="upload" aria-labelledby="upload-h" class="card">
+  <h2 id="upload-h">Add documents</h2>
+  <label for="upload-file">Upload a document (max 10 MiB; .txt, .eml, .pdf, .png, .jpg)</label>
+  <input id="upload-file" type="file">
+  <button type="button" data-action="upload">Upload</button>
+  <button type="button" data-action="box-sync">Run Box sync now</button>
+  <p id="owner-status" role="status" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="timeline-h">
+  <h2 id="timeline-h">Agent Timeline</h2>
+  <ol id="timeline" class="timeline" data-source="/api/timeline" aria-live="polite"></ol>
+</section>
+{% endblock %}

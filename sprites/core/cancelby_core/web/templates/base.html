@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if session %}<meta name="csrf-token" content="{{ session.csrf }}">{% endif %}
+  <title>{{ title }} · Cancel-By</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <p class="brand"><a href="/">Cancel-By</a></p>
+    <nav aria-label="Main">
+      <ul>
+        {% if session %}
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/#upload">Upload</a></li>
+        <li><a href="/demo">Judge demo</a></li>
+        <li><button type="button" data-action="logout">Log out</button></li>
+        {% else %}
+        <li><a href="/demo">Judge demo</a></li>
+        <li><a href="/login">Owner login</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+    <p class="auth-state" aria-live="polite">{% if session %}Signed in as owner{% else %}Not signed in{% endif %}</p>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>{{ title }}</h1>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

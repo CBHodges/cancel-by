@@ -1,0 +1,2 @@
+# cancelby-reader runtime pins (offline; no network, connector or key libraries).
+pypdf==7.4.2

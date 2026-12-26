@@ -1,0 +1,9 @@
+{
+  "name": "morning-check",
+  "schedule": "0 8 * * *",
+  "timezone": "America/New_York",
+  "action": "exec",
+  "command": ["python", "-m", "cancelby_notifier", "run", "--trigger", "schedule", "--woken-by-schedule"],
+  "sleep_if_woken": true,
+  "status": "defined locally; not yet created on a live Sprite"
+}

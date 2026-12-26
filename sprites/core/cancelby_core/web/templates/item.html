@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card axes {{ d.color }}" aria-label="Status">
+  <p><span class="badge">{{ d.color }}</span> <strong>Decision:</strong> {{ d.decision_label }}
+     · <strong>Evidence:</strong> {{ d.result.evidence }} · <strong>Deadline:</strong> {{ d.result.deadline }}</p>
+  <p class="uncertainty">{{ d.uncertainty }}</p>
+  <p><strong>Cancel by:</strong> {% if d.result.date %}{{ d.result.date }}{% else %}not selected{% endif %}
+    {% if d.result.fields.utc_instant %} (instant {{ d.result.fields.utc_instant }}; shown in New York as
+      {{ d.result.fields.display_date }} {{ d.result.fields.display_time }}){% endif %}</p>
+  {% if d.result.label %}<p class="label">{{ d.result.label }}</p>{% endif %}
+  <p>{{ d.result.explanation }}</p>
+  <p class="meta">Rules: {{ d.result.rule_ids | join(", ") or "none" }} · Source: {{ d.method or "unread" }}
+     ({{ d.engine or "no engine" }}) · Seen {{ d.occurrences }} time(s)</p>
+</section>
+
+<section class="card" aria-labelledby="decide-h">
+  <h2 id="decide-h">Your decision</h2>
+  <div role="group" aria-label="Decision" data-item="{{ d.item }}" data-version="{{ d.decision_version }}">
+    <button type="button" data-decision="keep">Keep</button>
+    <button type="button" data-decision="plan_to_cancel">Plan to cancel</button>
+    <button type="button" data-decision="not_decided">Not decided</button>
+  </div>
+  <p class="note">Plan to cancel records intent only; Cancel-By never cancels or pays anything.</p>
+  <p id="owner-status" role="status" aria-live="polite"></p>
+  {% if d.history %}<ol class="history">{% for h in d.history %}<li>v{{ h.version }} {{ h.decision }} ({{ h.at }})</li>{% endfor %}</ol>{% endif %}
+</section>
+
+{% if d.method in ("ocr", "mixed") %}
+<section class="card" aria-labelledby="review-h">
+  <h2 id="review-h">Scanned terms: human confirmation</h2>
+  <p>Compare the highlighted OCR text with the page image before any date is calculated.
+     Confirmation is bound to artifact <code>{{ d.artifact_sha256 }}</code>.</p>
+  <button type="button" data-review="confirm" data-item="{{ d.item }}" data-sha="{{ d.artifact_sha256 }}">I compared it with the page: confirm</button>
+  <button type="button" data-review="revoke" data-item="{{ d.item }}" data-sha="{{ d.artifact_sha256 }}">Revoke confirmation</button>
+</section>
+{% endif %}
+
+<section class="card" aria-labelledby="text-h">
+  <h2 id="text-h">Document text with verified quotes</h2>
+  <pre class="doc">{% for s in d.segments %}{% if s.highlight %}<mark title="{{ s.field }}">{{ s.text }}</mark>{% else %}{{ s.text }}{% endif %}{% endfor %}</pre>
+</section>
+
+<section class="card" aria-labelledby="claims-h">
+  <h2 id="claims-h">Claims</h2>
+  <table>
+    <thead><tr><th scope="col">Field</th><th scope="col">Status</th><th scope="col">Quote</th><th scope="col">Offsets (code points / UTF-16)</th></tr></thead>
+    <tbody>
+      {% for c in d.claims %}
+      <tr><td>{{ c.field }}</td><td>{{ c.status }}{% if c.error %} ({{ c.error }}){% endif %}</td><td>{{ c.quote }}</td>
+          <td>{% if c.start is not none %}{{ c.start }}–{{ c.end }} / {{ c.utf16_start }}–{{ c.utf16_end }}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card" aria-labelledby="manual-h">
+  <h2 id="manual-h">Values entered by you</h2>
+  <p>Manual values are labelled "entered by you" and never become documentary evidence.</p>
+  <ul>{% for v in d.user_values %}<li>{{ v.field }}: {{ v.value }} <em>({{ v.source_label }})</em></li>{% endfor %}</ul>
+  <label for="uv-field">Field</label> <input id="uv-field" value="note">
+  <label for="uv-value">Value</label> <input id="uv-value">
+  <button type="button" data-action="user-value" data-item="{{ d.item }}">Save</button>
+</section>
+{% endblock %}
