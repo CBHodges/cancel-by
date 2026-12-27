@@ -111,3 +111,30 @@ def test_live_connection_ids_use_discovered_internal_gateways(monkeypatch):
     assert partners.default_pinecone(settings, env=env).base_url == "http://override.test"
     env["SPRITES_GATEWAY_URL"] = "http://custom.test"
     assert partners.default_deepgram(settings, env=env).base_url == "http://custom.test/v1/gateway/deepgram/d1"
+
+
+def test_earliest_deadline_orders_live_matches_and_cites_relevant_quote(tmp_path):
+    http, _, _ = _gateway()
+    client, app, _ = build(tmp_path)
+    app.state.pinecone = PineconeConnector(BASE, index="cancelby-clauses", client=http)
+    data = client.post("/api/demo/contracts/ask",
+                       json={"question": "Which contract has the earliest cancellation deadline?", "top_k": 2}).json()
+    assert data["mode"] == "live_pinecone"
+    assert [m["cancel_by"] for m in data["matches"]] == ["2027-01-08", "2027-01-09"]
+    assert data["matches"][0]["vendor"] == "Dune Orbit Demo Ltd."
+    assert "2027-01-08" in data["matches"][0]["quote"]
+
+
+def test_documents_retry_transient_failure_once():
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        if len(calls) == 1:
+            return httpx.Response(503, json={})
+        return httpx.Response(200, json={"matches": [dict(RECORD, _id="PRIVATE-1", _score=0.7)]})
+
+    connector = PineconeConnector(BASE, index="cancelby-clauses",
+                                  client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert connector.search("notice")[0]["item_id"] == "PRIVATE-1"
+    assert len(calls) == 2

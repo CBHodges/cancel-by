@@ -1,12 +1,16 @@
 """Public demo search over synthetic contracts in an isolated Pinecone namespace."""
 
 import hashlib
+import logging
 import threading
 import time
 from collections import deque
 
-from ..connectors import pinecone_fallback
+from ..connectors import pinecone_answers, pinecone_fallback
 from ..connectors.pinecone_connector import LIVE, LOCAL, ndjson
+
+
+LOG = logging.getLogger(__name__)
 
 
 class DemoSearch:
@@ -56,13 +60,14 @@ class DemoSearch:
 
     @staticmethod
     def _search(pinecone, question, top_k, namespace, current):
-        found = pinecone.search(question, top_k, namespace=namespace)
+        found = pinecone.search(question, pinecone_answers.search_limit(question, list(current.values()), top_k),
+                                namespace=namespace)
         matches = []
         for match in found:
             record = current.get(str(match.get("item_id")))
             if record is not None:
                 matches.append(pinecone_fallback.match_view(record, match["score"]))
-        return matches
+        return pinecone_answers.refine(question, matches, list(current.values()), top_k)
 
     def ask(self, pinecone, question, records, top_k=5):
         """Answer from the isolated live demo corpus, or locally when Pinecone is unavailable."""
@@ -75,7 +80,8 @@ class DemoSearch:
                 if pinecone.documents_api and records:
                     matches = self._live(pinecone, question, records, top_k)
                     mode = LIVE
-        except Exception:  # noqa: BLE001 - public demo remains available during connector failures
+        except Exception as exc:  # noqa: BLE001 - public demo remains available during connector failures
+            LOG.warning("Pinecone demo search failed: %s", type(exc).__name__)
             matches = None
         if matches is None:
             matches = pinecone_fallback.search(question, records, top_k)

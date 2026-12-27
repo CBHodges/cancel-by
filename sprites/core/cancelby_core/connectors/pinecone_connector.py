@@ -6,12 +6,13 @@ URL answers come from the deterministic local fallback in pinecone_fallback.
 
 import hashlib
 import json
+import logging
 import threading
 from urllib.parse import quote
 
 import httpx
 
-from . import gateway, pinecone_fallback
+from . import gateway, pinecone_answers, pinecone_fallback
 
 API_VERSION = "2025-01"
 DOCUMENTS_VERSION = "2026-10"
@@ -19,6 +20,7 @@ DOCUMENT_INDEXES = {"cancelby-clauses"}
 BATCH_SIZE = 96
 FIELDS = ["text", "item_id", "vendor", "cancel_by", "renewal_date", "quote", "status"]
 LIVE, LOCAL = "live_pinecone", "local_fallback"
+LOG = logging.getLogger(__name__)
 
 
 def ndjson(records):
@@ -93,7 +95,14 @@ class PineconeConnector:
         ns = self.namespace if namespace is None else namespace
         url = (f"{self.base_url}/indexes/{quote(self.index, safe='')}/namespaces/"
                f"{quote(ns, safe='')}/documents/{action}")
-        response = self._send(url, json.dumps(payload).encode("utf-8"), "application/json", DOCUMENTS_VERSION)
+        content = json.dumps(payload).encode("utf-8")
+        try:
+            response = self._send(url, content, "application/json", DOCUMENTS_VERSION)
+        except httpx.TransportError:
+            response = self._send(url, content, "application/json", DOCUMENTS_VERSION)
+        else:
+            if response.status_code == 429 or response.status_code >= 500:
+                response = self._send(url, content, "application/json", DOCUMENTS_VERSION)
         response.raise_for_status()
         return response
 
@@ -168,8 +177,13 @@ class PineconeConnector:
             try:
                 if self.documents_api:
                     self.ensure_indexed(records)
-                matches, mode = self.search(question, top_k), LIVE
-            except Exception:  # noqa: BLE001 - a gateway failure degrades to the deterministic fallback
+                    limit = pinecone_answers.search_limit(question, records, top_k)
+                    matches = pinecone_answers.refine(question, self.search(question, limit), records, top_k)
+                else:
+                    matches = self.search(question, top_k)
+                mode = LIVE
+            except Exception as exc:  # noqa: BLE001 - a gateway failure degrades to the deterministic fallback
+                LOG.warning("Pinecone search failed: %s", type(exc).__name__)
                 matches = None
         if matches is None:
             matches = pinecone_fallback.search(question, records, top_k)
