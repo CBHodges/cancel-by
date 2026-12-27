@@ -1,10 +1,12 @@
 """Synthetic Smart Agent showcase payload for /demo (zero real data, zero external calls)."""
 
+import copy
+
 from ..analysis.doc_guard import classify_document
 
 SYNTHETIC_RECEIPT = (
-    "Receipt #INV-4092\n"
-    "Northwind Office Supplies — One-time purchase\n"
+    "Receipt #sample-receipt\n"
+    "Sample Office Supplies — One-time purchase\n"
     "Subtotal: $1,150.00 | Tax Total: $100.00 | Amount Paid: $1,250.00\n"
     "Paid in full. Thank you for your payment."
 )
@@ -46,15 +48,15 @@ def payload():
     """Return synthetic multi-deadline, conditional-question, non-contract guard and OCR highlights."""
     guard = classify_document(SYNTHETIC_RECEIPT)
     return {
-        "contract_title": "Northwind Cloud Services — Master Subscription Agreement (Synthetic)",
-        "deadlines": list(DEADLINES),
-        "conditional_question": dict(CONDITIONAL_QUESTION),
+        "contract_title": "Sample Cloud Services — Master Subscription Agreement (Synthetic)",
+        "deadlines": copy.deepcopy(DEADLINES),
+        "conditional_question": copy.deepcopy(CONDITIONAL_QUESTION),
         "non_contract_guard": {
-            "sample_name": "Receipt #INV-4092 (Synthetic)",
+            "sample_name": "Receipt #sample-receipt (Synthetic)",
             "doc_type": guard["doc_type"],
             "is_non_contract": guard["is_non_contract"],
             "signals": guard["signals"],
             "outcome": "Filtered out as non-contract — 0 false renewal deadlines created.",
         },
-        "reader_ocr": dict(READER_OCR),
+        "reader_ocr": copy.deepcopy(READER_OCR),
     }

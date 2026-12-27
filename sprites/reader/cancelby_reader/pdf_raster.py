@@ -30,15 +30,17 @@ def render_page_png(content, page_number, workdir, runner=None):
         done = run(cmd, capture_output=True, timeout=SUBPROCESS_TIMEOUT_SECONDS, check=False)
         if done.returncode != 0:
             raise ReaderFailure("low_confidence", "pdftoppm could not render page", ocr_invocations=1)
-        matches = sorted(workdir.glob(f"raster_p{page_number}*.png"))
+        matches = sorted(workdir.glob(f"{prefix.name}-*.png"))
         if not matches:
             raise ReaderFailure("low_confidence", "pdftoppm produced no page image", ocr_invocations=1)
         return matches[0].read_bytes()
     except subprocess.TimeoutExpired as exc:
         raise ReaderFailure("timeout", "pdftoppm timed out", ocr_invocations=1) from exc
+    except OSError as exc:
+        raise ReaderFailure("unsupported", "pdftoppm could not start", ocr_invocations=1) from exc
     finally:
         source.unlink(missing_ok=True)
-        for png in workdir.glob(f"raster_p{page_number}*.png"):
+        for png in workdir.glob(f"{prefix.name}-*.png"):
             png.unlink(missing_ok=True)
 
 

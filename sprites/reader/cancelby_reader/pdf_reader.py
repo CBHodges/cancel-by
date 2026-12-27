@@ -52,9 +52,9 @@ def _pdftotext(content, workdir):
                       pages=len(pages))
 
 
-def _ocr_once(bitmap, workdir):
+def _guarded(engine_call, *args):
     try:
-        return ocr.run_page(bitmap, workdir)
+        return engine_call(*args)
     except ReaderFailure:
         raise
     except Exception as exc:  # an engine defect must never fall through to another parser
@@ -66,7 +66,7 @@ def _raster_fallback(content, number, ocr_enabled, workdir, state):
         state["image_only_pages"] += 1
         return None
     state["ocr_invocations"] += 1
-    page_text, sub_spans, engine, confidence = pdf_raster.ocr_pdf_page(content, number, workdir)
+    page_text, sub_spans, engine, confidence = _guarded(pdf_raster.ocr_pdf_page, content, number, workdir)
     state["engines"].add(engine)
     state["confidence"] = confidence
     state["methods"].add("ocr")
@@ -93,7 +93,7 @@ def _page_part(content, number, page, ocr_enabled, workdir, state):
     texts, sub_spans, offset = [], [], 0
     for bitmap in inked:
         state["ocr_invocations"] += 1
-        page_text, spans, engine, confidence = _ocr_once(bitmap, workdir)
+        page_text, spans, engine, confidence = _guarded(ocr.run_page, bitmap, workdir)
         state["engines"].add(engine)
         state["confidence"] = confidence
         if texts:

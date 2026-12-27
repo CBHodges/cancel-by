@@ -1,5 +1,6 @@
 """Offline image preprocessing: HEIC/HEIF decode, OSD auto-rotation and contrast cleanup (stdlib + CLI)."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -9,7 +10,9 @@ from .limits import SUBPROCESS_TIMEOUT_SECONDS
 from .safe_files import write_private
 
 HEIF_BRANDS = (b"heic", b"heix", b"hevc", b"hevx", b"mif1", b"msf1", b"avif")
-ROTATE_RE = re.compile(r"Rotate:\s*(0|90|180|270)")
+ROTATE_RE = re.compile(r"Rotate:\s*(0|90|180|270)\b")
+OSD_TIMEOUT_SECONDS = min(15.0, SUBPROCESS_TIMEOUT_SECONDS)
+CLEANUP_ARGS = ("-auto-orient", "-colorspace", "Gray", "-auto-level", "-sharpen", "0x1")
 
 
 def is_heif_bytes(content):
@@ -20,32 +23,46 @@ def is_heif_bytes(content):
     return any(brand in head[8:32] for brand in HEIF_BRANDS)
 
 
+def _coder(content):
+    """Explicit ImageMagick coder for verified PNG/JPEG magic bytes, else None (never sniff)."""
+    head = bytes(content[:8])
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if head.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    return None
+
+
+def _run_cli(cmd, dst, runner, timeout=SUBPROCESS_TIMEOUT_SECONDS):
+    """Run one bounded offline CLI step and return dst bytes on success, else None; dst never lingers."""
+    run = runner or subprocess.run
+    try:
+        done = run(cmd, capture_output=True, timeout=timeout, check=False)
+        return dst.read_bytes() if done.returncode == 0 and dst.exists() else None
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    finally:
+        dst.unlink(missing_ok=True)
+
+
 def _decode_heif_cli(content, workdir, runner=None):
     tool = shutil.which("heif-convert")
     if tool is None:
         return None
     src, dst = workdir / "input.heic", workdir / "decoded.png"
     write_private(src, content)
-    run = runner or subprocess.run
     try:
-        done = run([tool, str(src), str(dst)], capture_output=True,
-                   timeout=SUBPROCESS_TIMEOUT_SECONDS, check=False)
-        if done.returncode == 0 and dst.exists():
-            return dst.read_bytes()
-    except (subprocess.TimeoutExpired, OSError):
-        return None
+        return _run_cli([tool, str(src), str(dst)], dst, runner)
     finally:
         src.unlink(missing_ok=True)
-        dst.unlink(missing_ok=True)
-    return None
 
 
 def decode_heif_to_png(content, workdir, runner=None):
     """Decode HEIC/HEIF photo bytes to PNG via offline heif-convert; fail explicitly if unavailable."""
     decoded = _decode_heif_cli(content, workdir, runner=runner)
-    if decoded is not None:
-        return decoded
-    raise ReaderFailure("unsupported", "HEIC/HEIF photo decoding requires heif-convert")
+    if decoded is None or _coder(decoded) != "png":
+        raise ReaderFailure("unsupported", "HEIC/HEIF photo decoding requires heif-convert")
+    return decoded
 
 
 def detect_osd_rotation(path, runner=None):
@@ -55,7 +72,7 @@ def detect_osd_rotation(path, runner=None):
     run = runner or subprocess.run
     try:
         done = run(["tesseract", str(path), "stdout", "--psm", "0"], capture_output=True,
-                   timeout=min(15.0, SUBPROCESS_TIMEOUT_SECONDS), check=False)
+                   timeout=OSD_TIMEOUT_SECONDS, check=False)
     except (subprocess.TimeoutExpired, OSError):
         return 0
     combined = (done.stdout or b"") + b"\n" + (done.stderr or b"")
@@ -63,39 +80,48 @@ def detect_osd_rotation(path, runner=None):
     return int(match.group(1)) if match else 0
 
 
-def _enhance_cli(src, rotation, workdir, runner=None):
-    tool = shutil.which("magick") or shutil.which("convert")
-    if tool is None:
-        return None
-    dst = workdir / "cleaned.png"
-    cmd = [tool, str(src), "-auto-orient"]
-    if rotation in (90, 180, 270):
-        cmd += ["-rotate", str(rotation)]
-    cmd += ["-colorspace", "Gray", "-auto-level", "-sharpen", "0x1", str(dst)]
-    run = runner or subprocess.run
+def _magick_tool():
+    """ImageMagick binary; legacy `convert` only off Windows, where it names a disk utility."""
+    if shutil.which("magick"):
+        return shutil.which("magick")
+    return None if os.name == "nt" else shutil.which("convert")
+
+
+def _magick_step(tool, src, coder, args, dst, runner):
+    return _run_cli([tool, f"{coder}:{src}", *args, f"png:{dst}"], dst, runner)
+
+
+def _clean_and_rotate(tool, raw, coder, workdir, runner):
+    """EXIF-orient + grayscale/contrast cleanup first, then OSD on the upright pixels, then rotate."""
+    probe = workdir / f"osd_probe.{coder}"
+    write_private(probe, raw)
     try:
-        done = run(cmd, capture_output=True, timeout=SUBPROCESS_TIMEOUT_SECONDS, check=False)
-        if done.returncode == 0 and dst.exists():
-            return dst.read_bytes()
-    except (subprocess.TimeoutExpired, OSError):
-        return None
+        cleaned = _magick_step(tool, probe, coder, CLEANUP_ARGS, workdir / "cleaned.png", runner)
     finally:
-        dst.unlink(missing_ok=True)
-    return None
+        probe.unlink(missing_ok=True)
+    if cleaned is None:
+        return None
+    probe = workdir / "osd_probe.png"
+    write_private(probe, cleaned)
+    try:
+        rotation = detect_osd_rotation(probe, runner=runner)
+        if rotation:
+            rotated = _magick_step(tool, probe, "png", ("-rotate", str(rotation)),
+                                   workdir / "rotated.png", runner)
+            cleaned = rotated or cleaned
+    finally:
+        probe.unlink(missing_ok=True)
+    return cleaned
 
 
 def prepare_image(content, suffix, workdir, runner=None):
-    """Decode HEIF if needed, detect OSD rotation and enhance contrast via offline CLI tools."""
+    """Decode HEIF if needed, then auto-orient, enhance and OSD-rotate via offline CLI tools."""
     heif = is_heif_bytes(content)
     raw = decode_heif_to_png(content, workdir, runner=runner) if heif else bytes(content)
     active_suffix = ".png" if heif else suffix
-    probe = workdir / f"osd_probe{active_suffix}"
-    write_private(probe, raw)
-    try:
-        rotation = detect_osd_rotation(probe, runner=runner)
-        cleaned = _enhance_cli(probe, rotation, workdir, runner=runner)
-    finally:
-        probe.unlink(missing_ok=True)
-    if cleaned is not None:
-        return cleaned, ".png"
-    return raw, active_suffix
+    tool = _magick_tool()
+    coder = _coder(raw)
+    if tool is None or coder is None:
+        return raw, active_suffix
+    cleaned = _clean_and_rotate(tool, raw, coder, workdir, runner)
+    return (cleaned, ".png") if cleaned is not None else (raw, active_suffix)

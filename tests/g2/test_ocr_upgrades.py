@@ -1,6 +1,7 @@
 """Synthetic unit tests for offline OCR upgrades: HEIC detection, OSD auto-rotation and mixed-PDF rasterization."""
 
 import subprocess
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -97,3 +98,50 @@ def test_pdf_reader_uses_raster_fallback_on_color_scanned_page(tmp_path, monkeyp
     assert "Scanned page 2 notice 30 days." in ext.text
     assert ext.method == "mixed"
     assert ext.ocr_invocations == 1
+
+
+def test_prepare_image_never_hands_unverified_bytes_to_imagemagick(tmp_path, monkeypatch):
+    monkeypatch.setattr(ocr_preprocess.shutil, "which", lambda name: "/usr/bin/magick" if name == "magick" else None)
+
+    def refuse(cmd, **_kw):
+        raise AssertionError(f"no CLI call expected for unverified bytes: {cmd}")
+
+    svg = b"<svg><text>not a raster image</text></svg>"
+    assert ocr_preprocess.prepare_image(svg, ".png", tmp_path, runner=refuse) == (svg, ".png")
+
+
+def test_prepare_image_orients_and_cleans_before_osd_then_rotates(tmp_path, monkeypatch):
+    monkeypatch.setattr(ocr_preprocess.shutil, "which", lambda name: "/usr/bin/magick" if name == "magick" else None)
+    order = []
+
+    def fake_runner(cmd, **_kw):
+        if cmd[0] == "tesseract":
+            order.append("osd")
+            return SimpleNamespace(returncode=0, stdout=b"Rotate: 270\n", stderr=b"")
+        order.append("rotate" if "-rotate" in cmd else "clean")
+        assert cmd[1].startswith(("jpeg:", "png:")) and cmd[-1].startswith("png:")
+        Path(cmd[-1][len("png:"):]).write_bytes(b"\x89PNG" + order[-1].encode())
+        return SimpleNamespace(returncode=0, stdout=b"", stderr=b"")
+
+    out, suffix = ocr_preprocess.prepare_image(b"\xff\xd8\xff\xe0" + b"\x00" * 16, ".jpg", tmp_path, runner=fake_runner)
+    assert order == ["clean", "osd", "rotate"]
+    assert (out, suffix) == (b"\x89PNGrotate", ".png")
+    assert not list(tmp_path.iterdir())
+
+
+def test_pdf_reader_raster_engine_defect_never_falls_back_to_pdftotext(tmp_path, monkeypatch):
+    class FakeReader:
+        pages = [SimpleNamespace(extract_text=lambda: "")]
+
+    def broken_page(*_args):
+        raise OSError("pdftoppm vanished")
+
+    monkeypatch.setattr(pdf_reader, "active_content_flags", lambda _c: [])
+    monkeypatch.setattr(pdf_reader, "_open", lambda _c: FakeReader())
+    monkeypatch.setattr(pdf_reader, "page_bitmaps", lambda _p: (_ for _ in ()).throw(ReaderFailure("unsupported", "color")))
+    monkeypatch.setattr(pdf_raster, "available", lambda: True)
+    monkeypatch.setattr(pdf_raster, "ocr_pdf_page", broken_page)
+    monkeypatch.setattr(pdf_reader, "_pdftotext", lambda *_a: pytest.fail("must not fall through to pdftotext"))
+    with pytest.raises(ReaderFailure) as exc:
+        pdf_reader.extract(b"%PDF-1.4 synthetic", ocr_enabled=True, workdir=tmp_path)
+    assert exc.value.reason == "low_confidence" and exc.value.ocr_invocations == 1

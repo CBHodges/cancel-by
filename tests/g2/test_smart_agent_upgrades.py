@@ -1,16 +1,20 @@
 """Synthetic unit tests for the non-contract guard and Smart Agent /demo showcase."""
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from cancelby_core.analysis.doc_guard import classify_document
 from cancelby_core.settings import CoreSettings
 from cancelby_core.web.app import create_app
 
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
+
 
 def test_doc_guard_blocks_obvious_payment_receipt():
     receipt = (
-        "Receipt #INV-8821\n"
-        "Acme Office Supply - One-time purchase\n"
+        "Receipt #sample-receipt\n"
+        "Sample Office Supply - One-time purchase\n"
         "Subtotal: $420.00 | Tax Total: $30.00 | Amount Paid: $450.00\n"
         "Paid in full. Thank you for your payment."
     )
@@ -21,16 +25,16 @@ def test_doc_guard_blocks_obvious_payment_receipt():
 
 
 def test_doc_guard_allows_subscription_contract_and_verified_claims():
-    contract = "Invoice #9001: Annual subscription auto-renews unless canceled with 30 days notice."
+    contract = "Invoice #sample-invoice: Annual subscription auto-renews unless canceled with 30 days notice."
     assert classify_document(contract)["is_non_contract"] is False
-    claimed = classify_document("Receipt #INV-8821 Paid in full.", verified_claims=[{"status": "verified"}])
+    claimed = classify_document("Receipt #sample-receipt Paid in full.", verified_claims=[{"status": "verified"}])
     assert claimed["is_non_contract"] is False
-    hostile = classify_document("Receipt #INV-8821 Paid in full.", injection_flags=["override"])
+    hostile = classify_document("Receipt #sample-receipt Paid in full.", injection_flags=["override"])
     assert hostile["is_non_contract"] is False
 
 
 def test_smart_agent_demo_endpoint_and_page(tmp_path):
-    settings = CoreSettings(data_dir=tmp_path, fixtures_dir=r"C:\dev\cancelby\fixtures")
+    settings = CoreSettings(data_dir=tmp_path, fixtures_dir=FIXTURES)
     client = TestClient(create_app(settings=settings))
 
     api = client.get("/api/demo/smart-agent")
@@ -45,6 +49,7 @@ def test_smart_agent_demo_endpoint_and_page(tmp_path):
 
     page = client.get("/demo")
     assert page.status_code == 200
+    assert page.text.count('id="smart-agent"') == 1
     assert "Smart Agent Capabilities" in page.text
     assert "Two Deadlines Caught on One Contract" in page.text
     assert "Targeted Confirmation Question" in page.text
