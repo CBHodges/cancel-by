@@ -22,6 +22,26 @@ def local_base(provider, env=None):
     return gateway.from_connection_id(provider, env) or ""
 
 
+def _matching_connection(provider, conn_id):
+    """Discovered internal URL for the exact provider and connection id."""
+    text = gateway._run_list(None)
+    try:
+        data = json.loads(text) if text else {}
+    except (TypeError, ValueError):
+        return None
+    connections = data.get("connections") if isinstance(data, dict) else None
+    if not isinstance(connections, list):
+        return None
+    for entry in connections:
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("provider") == provider and entry.get("id") == conn_id:
+            url = entry.get("gateway_base_url")
+            if isinstance(url, str) and url.startswith(("http://", "https://")):
+                return url.rstrip("/")
+    return None
+
+
 def live_base(provider, env=None):
     """Use the gateway URL discovered inside the Sprite for a configured connection id."""
     env = os.environ if env is None else env
@@ -34,20 +54,10 @@ def live_base(provider, env=None):
         return None
     if (env.get("SPRITES_GATEWAY_URL") or "").strip():
         return gateway.from_connection_id(provider, env)
-    if (env.get("CANCELBY_GATEWAY_DISCOVERY") or "on").strip().lower() in ("0", "off", "false", "no"):
+    discovery = (env.get("CANCELBY_GATEWAY_DISCOVERY") or "on").strip().lower()
+    if discovery in ("0", "off", "false", "no"):
         return None
-    text = gateway._run_list(None)
-    try:
-        data = json.loads(text) if text else {}
-    except (TypeError, ValueError):
-        return None
-    connections = data.get("connections") if isinstance(data, dict) else None
-    for entry in connections if isinstance(connections, list) else []:
-        if isinstance(entry, dict) and entry.get("provider") == provider and entry.get("id") == conn_id:
-            url = entry.get("gateway_base_url")
-            if isinstance(url, str) and url.startswith(("http://", "https://")):
-                return url.rstrip("/")
-    return None
+    return _matching_connection(provider, conn_id)
 
 
 def default_pinecone(settings, env=None):
