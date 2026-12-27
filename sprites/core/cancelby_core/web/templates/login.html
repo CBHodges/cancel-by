@@ -16,7 +16,14 @@
       <button type="submit" class="btn btn-primary btn-block">Sign in</button>
       <p id="login-status" class="run-status" role="status" aria-live="polite"></p>
     </form>
-    {% else %}
+    {% endif %}
+    {% if workos_enabled %}
+    <div class="auth-sso">
+      <p class="auth-or"><span>or</span></p>
+      <a class="btn btn-secondary btn-block" href="/auth/workos/login">Sign in with WorkOS (Google / Microsoft / SSO)</a>
+    </div>
+    {% endif %}
+    {% if not configured %}
     <p class="notice">Owner login is not configured on this server. The <a href="/demo">public judge demo</a> needs no login.</p>
     {% endif %}
   </div>

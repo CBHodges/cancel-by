@@ -67,6 +67,11 @@
   </section>
 </div>
 
+<div class="owner-grid">
+  {% set ask_url = "/api/contracts/ask" %}{% set ask_demo = False %}{% include "_ask_contracts.html" %}
+  {% set voice_upload = True %}{% set briefing_url = "/api/briefing/audio" %}{% include "_voice.html" %}
+</div>
+
 <section class="card" aria-labelledby="timeline-h">
   <div class="card-head">
     <h2 id="timeline-h">Agent Timeline</h2>

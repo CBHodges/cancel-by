@@ -1,0 +1,30 @@
+{% set ps = partner_status() %}
+{% if ps.deepgram_enabled %}
+{% set dg_live = ps.deepgram_mode == "live_deepgram" %}
+<section id="voice" class="card partner-card" aria-labelledby="voice-h">
+  <div class="card-head">
+    <h2 id="voice-h">{% if voice_upload %}Voice notes &amp; daily briefing{% else %}Spoken daily briefing{% endif %}</h2>
+    <span id="voice-badge" class="chip {{ 'chip-emerald' if dg_live else 'chip-slate' }}" data-live-label="Live Deepgram">{% if dg_live %}Live Deepgram{% else %}Local Fallback{% endif %}</span>
+  </div>
+  {% if voice_upload %}
+  <p class="card-sub">Record a voice note about a subscription. Deepgram Nova-3 transcribes it, then the agent proves
+     the exact spoken quote and computes the cancel-by date like any other document.</p>
+  <label class="field-label" for="voice-file">Voice note (max 10 MiB; .mp3, .wav, .m4a, .webm, .ogg)</label>
+  <input id="voice-file" type="file" accept=".mp3,.wav,.m4a,.webm,.ogg,audio/*">
+  <div class="actions">
+    <button type="button" class="btn btn-primary" data-partner="voice-upload">Upload voice note</button>
+  </div>
+  <p id="voice-status" class="run-status" role="status" aria-live="polite"></p>
+  <blockquote id="voice-transcript" class="voice-transcript" hidden></blockquote>
+  <p id="voice-deadline" class="voice-deadline" hidden></p>
+  {% endif %}
+  <div class="briefing" data-briefing-url="{{ briefing_url }}">
+    <p class="card-sub">Hear today’s upcoming cancel-by deadlines, spoken by Deepgram Aura-2.</p>
+    <div class="actions">
+      <button type="button" class="btn" data-partner="briefing">Play Daily Briefing</button>
+    </div>
+    <audio id="briefing-audio" class="briefing-audio" controls preload="none"></audio>
+    <p id="briefing-status" class="run-status" role="status" aria-live="polite"></p>
+  </div>
+</section>
+{% endif %}

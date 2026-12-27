@@ -1,0 +1,62 @@
+"""Optional WorkOS AuthKit sign-in: redirect to hosted login, verify state, then open a normal owner session."""
+
+import hmac
+import secrets
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import RedirectResponse
+
+from . import workos_auth
+from .auth import COOKIE
+
+router = APIRouter()
+STATE_COOKIE = "cb_workos_state"
+STATE_MAX_AGE = 600
+
+
+def _settings_or_404(request):
+    settings = request.app.state.settings
+    if not workos_auth.is_configured(settings):
+        raise HTTPException(status_code=404, detail="WorkOS sign-in is not enabled")
+    return settings
+
+
+@router.get("/auth/workos/login")
+def workos_login(request: Request):
+    """Start AuthKit sign-in with a fresh state value bound to a short-lived HttpOnly cookie."""
+    settings = _settings_or_404(request)
+    state = secrets.token_urlsafe(24)
+    redirect_uri = settings.workos_redirect_uri or str(request.url_for("workos_callback"))
+    response = RedirectResponse(workos_auth.build_authorize_url(settings, redirect_uri, state), status_code=302)
+    response.set_cookie(STATE_COOKIE, state, httponly=True, samesite="lax", secure=settings.secure_cookies,
+                        max_age=STATE_MAX_AGE)
+    return response
+
+
+def _verified_user(request, settings, code):
+    try:
+        user = workos_auth.exchange_code(settings, code, getattr(request.app.state, "workos_client", None))
+    except workos_auth.WorkOSAuthError as exc:
+        raise HTTPException(status_code=401, detail="WorkOS sign-in failed") from exc
+    email = str(user.get("email") or "").strip().lower()
+    if settings.workos_allowed_emails and email not in settings.workos_allowed_emails:
+        raise HTTPException(status_code=403, detail="this account is not allowed to sign in")
+    return user
+
+
+@router.get("/auth/workos/callback", name="workos_callback")
+def workos_callback(request: Request, code: str = "", state: str = ""):
+    """Check state, exchange the code, apply the email allowlist and create the owner session."""
+    settings = _settings_or_404(request)
+    expected = request.cookies.get(STATE_COOKIE, "")
+    if not state or not expected or not code:
+        raise HTTPException(status_code=400, detail="missing sign-in state or code")
+    if not hmac.compare_digest(state.encode("utf-8"), expected.encode("utf-8")):
+        raise HTTPException(status_code=403, detail="sign-in state mismatch")
+    _verified_user(request, settings, code)
+    token, _csrf = request.app.state.sessions.create()
+    response = RedirectResponse("/", status_code=303)
+    response.set_cookie(COOKIE, token, httponly=True, samesite="strict", secure=settings.secure_cookies,
+                        max_age=settings.session_ttl_seconds)
+    response.delete_cookie(STATE_COOKIE)
+    return response

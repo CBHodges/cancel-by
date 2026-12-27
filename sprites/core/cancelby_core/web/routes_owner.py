@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from ..pipeline import runs, state
 from ..settings import MAX_DOCUMENT_BYTES
 from ..storage.item_store import ConcurrencyError
-from . import views
+from . import contract_records, views
 from .auth import COOKIE, require_csrf, require_owner, verify_password
 from .client_ip import client_ip
 
@@ -124,6 +124,7 @@ async def upload(request: Request, session=Depends(require_csrf)):
         if len(body) > MAX_DOCUMENT_BYTES:
             raise HTTPException(status_code=413, detail="document exceeds 10 MiB")
     outcome, run_id = runs.upload(request.app.state.agent, bytes(body), request.headers.get("x-filename", ""))
+    contract_records.index_owner_items(request.app.state)  # best effort; never fails the upload
     return {"outcome": outcome, "run_id": run_id}
 
 
@@ -134,7 +135,9 @@ def box_sync(request: Request, wait: bool = True, session=Depends(require_csrf))
     if not wait:
         run_id, started = worker.start()
         return {"run_id": run_id, "started": started, "background": True}
-    return {"run_id": worker.run_now()}
+    run_id = worker.run_now()
+    contract_records.index_owner_items(request.app.state)  # best effort; never fails the sync
+    return {"run_id": run_id}
 
 
 @router.get("/api/timeline")

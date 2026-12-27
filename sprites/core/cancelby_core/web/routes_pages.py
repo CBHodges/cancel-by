@@ -5,6 +5,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from ..calendar_feed.feed_token import ensure_token
 from . import kpis, views
+from .workos_auth import is_configured
 from .auth import COOKIE
 from .feed_url import feed_url
 
@@ -30,7 +31,8 @@ def health():
 def login_page(request: Request):
     """Owner login form."""
     configured = bool(request.app.state.settings.owner_password_hash)
-    return _render(request, "login.html", {"title": "Owner login", "configured": configured, "session": None})
+    return _render(request, "login.html", {"title": "Owner login", "configured": configured, "session": None,
+                                           "workos_enabled": is_configured(request.app.state.settings)})
 
 
 @router.get("/", response_class=HTMLResponse)

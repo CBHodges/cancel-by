@@ -110,6 +110,13 @@ class DemoRuns:
                 "items": state.table_of_contents(run["agent"]) if done else [],
                 "alert_preview": run["preview"] if done else [], "note": NOTE}
 
+    def latest_done(self):
+        """(agent, as_of) of the most recent successfully finished run, or None."""
+        for run in reversed(list(self.runs.values())):
+            if run["done"].is_set() and not run["error"]:
+                return run["agent"], SCENARIOS[run["scenario"]]["as_of"]
+        return None
+
     def wait(self, run_id, timeout=120):
         """Block until a run finishes (used by tests and the CLI)."""
         run = self.runs[run_id]

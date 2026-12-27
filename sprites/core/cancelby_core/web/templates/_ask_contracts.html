@@ -1,0 +1,27 @@
+{% set ps = partner_status() %}
+{% if ps.pinecone_enabled %}
+{% set ask_live = ps.pinecone_mode == "live_pinecone" and not ask_demo %}
+<section id="ask" class="card partner-card" aria-labelledby="ask-h" data-ask-url="{{ ask_url }}">
+  <div class="card-head">
+    <h2 id="ask-h">Ask Your Contracts</h2>
+    <span id="ask-badge" class="chip {{ 'chip-emerald' if ask_live else 'chip-slate' }}" data-live-label="Live Pinecone Sprites Connector">{% if ask_live %}Live Pinecone Sprites Connector{% else %}Local Fallback{% endif %}</span>
+  </div>
+  <p class="card-sub">Ask in plain words. Every answer cites the contract, its cancel-by date and the exact quote behind it.</p>
+  <form id="ask-form" class="ask-form" novalidate>
+    <label class="field-label" for="ask-q">Your question</label>
+    <div class="ask-row">
+      <input id="ask-q" type="text" maxlength="500" autocomplete="off" spellcheck="true"
+             placeholder="Which subscriptions need 30 days notice?">
+      <button type="submit" class="btn btn-primary">Ask</button>
+    </div>
+  </form>
+  <div class="ask-examples" role="group" aria-label="Example questions">
+    {% for example in ["Which subscriptions need 30 days notice?", "When must I cancel Ember Vale?",
+                       "Which contracts renew on 2027-02-15?", "Is there a free trial?"] %}
+    <button type="button" class="btn btn-sm btn-ghost" data-ask-example="{{ example }}">{{ example }}</button>
+    {% endfor %}
+  </div>
+  <p id="ask-answer" class="run-status" role="status" aria-live="polite"></p>
+  <ol id="ask-results" class="ask-results"></ol>
+</section>
+{% endif %}

@@ -38,6 +38,16 @@ class CoreSettings:
     fixtures_dir: Path = field(default=REPO_ROOT / "fixtures")
     trusted_proxies: tuple = ()
     public_url: str | None = None
+    feature_pinecone: bool = True
+    pinecone_index: str = "cancelby-contracts"
+    pinecone_namespace: str = "contracts"
+    feature_deepgram: bool = True
+    deepgram_tts_model: str = "aura-2-thalia-en"
+    workos_client_id: str | None = None
+    workos_api_key: str | None = field(default=None, repr=False)
+    workos_redirect_uri: str | None = None
+    workos_allowed_emails: tuple[str, ...] = ()
+    feature_workos: bool = False
 
     @property
     def db_path(self):
@@ -47,7 +57,32 @@ class CoreSettings:
     @property
     def flags(self):
         """Feature flag view for the dashboard (Secondary features never block core gates)."""
-        return {"ocr": self.feature_ocr, "gmail": self.feature_gmail, "calendar": self.feature_calendar}
+        return {"ocr": self.feature_ocr, "gmail": self.feature_gmail, "calendar": self.feature_calendar,
+                "pinecone": self.feature_pinecone, "deepgram": self.feature_deepgram, "workos": self.feature_workos}
+
+
+def _text(env, *names, default=None):
+    for name in names:
+        value = (env.get(name) or "").strip()
+        if value:
+            return value
+    return default
+
+
+def partner_settings(env):
+    """Pinecone, Deepgram and WorkOS options (the WorkOS API key is held in memory, never logged)."""
+    client_id, api_key = _text(env, "WORKOS_CLIENT_ID"), _text(env, "WORKOS_API_KEY")
+    emails = tuple(e.strip().lower() for e in (env.get("WORKOS_ALLOWED_EMAILS") or "").split(",") if e.strip())
+    return {
+        "feature_pinecone": _flag(env, "FEATURE_PINECONE", True),
+        "pinecone_index": _text(env, "CANCELBY_PINECONE_INDEX", "PINECONE_INDEX", default="cancelby-contracts"),
+        "pinecone_namespace": _text(env, "CANCELBY_PINECONE_NAMESPACE", default="contracts"),
+        "feature_deepgram": _flag(env, "FEATURE_DEEPGRAM", True),
+        "deepgram_tts_model": _text(env, "CANCELBY_DEEPGRAM_TTS_MODEL", default="aura-2-thalia-en"),
+        "workos_client_id": client_id, "workos_api_key": api_key,
+        "workos_redirect_uri": _text(env, "WORKOS_REDIRECT_URI"), "workos_allowed_emails": emails,
+        "feature_workos": _flag(env, "FEATURE_WORKOS", bool(client_id and api_key)),
+    }
 
 
 def from_env(env=None):
@@ -68,4 +103,5 @@ def from_env(env=None):
         fixtures_dir=Path(env.get("CANCELBY_FIXTURES_DIR") or REPO_ROOT / "fixtures"),
         trusted_proxies=parse_trusted(env.get("CANCELBY_TRUSTED_PROXIES", "")),
         public_url=(env.get("CANCELBY_PUBLIC_URL") or "").strip() or None,
+        **partner_settings(env),
     )
