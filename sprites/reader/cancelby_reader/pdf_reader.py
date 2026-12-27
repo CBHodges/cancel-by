@@ -7,7 +7,7 @@ import subprocess
 
 import pypdf
 
-from . import ocr
+from . import ocr, pdf_raster
 from .errors import ReaderFailure
 from .safe_files import write_private
 from .extraction import Extraction, check_text, join_parts
@@ -61,13 +61,30 @@ def _ocr_once(bitmap, workdir):
         raise ReaderFailure("low_confidence", "OCR engine error", ocr_invocations=1) from exc
 
 
-def _page_part(number, page, ocr_enabled, workdir, state):
+def _raster_fallback(content, number, ocr_enabled, workdir, state):
+    if not ocr_enabled:
+        state["image_only_pages"] += 1
+        return None
+    state["ocr_invocations"] += 1
+    page_text, sub_spans, engine, confidence = pdf_raster.ocr_pdf_page(content, number, workdir)
+    state["engines"].add(engine)
+    state["confidence"] = confidence
+    state["methods"].add("ocr")
+    return (number, page_text, sub_spans)
+
+
+def _page_part(content, number, page, ocr_enabled, workdir, state):
     text = page.extract_text() or ""
     if text.strip():
         state["methods"].add("native")
         state["engines"].add(PYPDF_ENGINE)
         return (number, text, None)
-    inked = [bitmap for bitmap in page_bitmaps(page) if bitmap.has_ink()]
+    try:
+        inked = [bitmap for bitmap in page_bitmaps(page) if bitmap.has_ink()]
+    except ReaderFailure as failure:
+        if failure.reason == "unsupported" and (not ocr_enabled or pdf_raster.available()):
+            return _raster_fallback(content, number, ocr_enabled, workdir, state)
+        raise
     if not inked:
         return None
     if not ocr_enabled:
@@ -89,13 +106,13 @@ def _page_part(number, page, ocr_enabled, workdir, state):
     return (number, "".join(texts), sub_spans)
 
 
-def _collect(reader, ocr_enabled, workdir):
+def _collect(content, reader, ocr_enabled, workdir):
     state = {"methods": set(), "engines": set(), "ocr_invocations": 0, "image_only_pages": 0,
              "confidence": None}
     parts = []
     for number, page in enumerate(reader.pages, start=1):
         try:
-            part = _page_part(number, page, ocr_enabled, workdir, state)
+            part = _page_part(content, number, page, ocr_enabled, workdir, state)
         except ReaderFailure as failure:
             failure.ocr_invocations = max(failure.ocr_invocations, state["ocr_invocations"])
             raise
@@ -124,7 +141,7 @@ def extract(content, ocr_enabled, workdir):
         raise ReaderFailure("active_content", "PDF declares active content", flags=flags)
     try:
         reader = _open(content)
-        parts, state = _collect(reader, ocr_enabled, workdir)
+        parts, state = _collect(content, reader, ocr_enabled, workdir)
     except ReaderFailure:
         raise
     except Exception:  # pypdf raises many parser-specific types for malformed files

@@ -1,8 +1,8 @@
-"""Photo/scan (PNG, JPEG) extraction: offline tesseract only; otherwise an explicit failure."""
+"""Photo/scan (PNG, JPEG, HEIC/HEIF) extraction: offline preprocess + tesseract only."""
 
 import os
 
-from . import tesseract_ocr
+from . import ocr_preprocess, tesseract_ocr
 from .errors import ReaderFailure
 from .extraction import Extraction, check_text, join_parts
 from .ocr import ENGINE_ENV
@@ -16,7 +16,8 @@ def extract(content, media, ocr_enabled, workdir):
         raise ReaderFailure("unsupported", "image documents need OCR, which is disabled")
     if os.environ.get(ENGINE_ENV) != "tesseract" or not tesseract_ocr.available():
         raise ReaderFailure("unsupported", "no offline OCR engine for raw image files")
-    lines, _ = tesseract_ocr.recognize_file(content, SUFFIXES[media], workdir)
+    prepared, suffix = ocr_preprocess.prepare_image(content, SUFFIXES[media], workdir)
+    lines, _ = tesseract_ocr.recognize_file(prepared, suffix, workdir)
     text = "\n".join(line for line, _ in lines)
     joined, spans = join_parts([(1, check_text(text), None)])
     return Extraction(text=joined, spans=spans, method="ocr", engine=tesseract_ocr.ENGINE, pages=1,

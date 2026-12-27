@@ -10,6 +10,7 @@ import os
 from .connectors import gateway
 from .connectors.deepgram_connector import DeepgramConnector
 from .connectors.pinecone_connector import PineconeConnector
+from .web import workos_auth
 
 
 def local_base(provider, env=None):
@@ -77,4 +78,5 @@ def status(app_state):
     settings = app_state.settings
     return {"pinecone_enabled": bool(settings.feature_pinecone), "pinecone_mode": app_state.pinecone.mode,
             "pinecone_demo_live": bool(getattr(app_state.pinecone, "documents_api", False)),
-            "deepgram_enabled": bool(settings.feature_deepgram), "deepgram_mode": app_state.deepgram.mode}
+            "deepgram_enabled": bool(settings.feature_deepgram), "deepgram_mode": app_state.deepgram.mode,
+            "workos_enabled": bool(workos_auth.is_configured(settings))}

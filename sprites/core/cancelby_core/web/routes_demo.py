@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from . import smart_demo
 from .demo import SCENARIOS
 
 router = APIRouter()
@@ -17,7 +18,7 @@ class DemoStart(BaseModel):
 def demo_page(request: Request):
     """Judge demo page with one-click scenario buttons and the live Agent Timeline."""
     return request.app.state.templates.TemplateResponse(
-        request, "demo.html", {"scenarios": SCENARIOS, "title": "Judge demo"})
+        request, "demo.html", {"scenarios": SCENARIOS, "smart_demo": smart_demo.payload(), "title": "Judge demo"})
 
 
 @router.post("/demo/api/runs")
@@ -39,3 +40,9 @@ def poll(run_id: str, request: Request, after: int = 0):
     if view is None:
         raise HTTPException(status_code=404, detail="unknown run")
     return view
+
+
+@router.get("/api/demo/smart-agent")
+def smart_agent_showcase():
+    """Read-only synthetic showcase of multi-deadline detection, conditional questions and non-contract guard."""
+    return smart_demo.payload()

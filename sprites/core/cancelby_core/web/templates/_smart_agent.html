@@ -1,0 +1,46 @@
+{% set ps = partner_status() %}
+<section id="smart-agent" class="card partner-card" aria-labelledby="smart-h">
+  <div class="card-head">
+    <h2 id="smart-h">Smart Agent Capabilities</h2>
+    <span class="chip chip-emerald">100% synthetic · zero guessing</span>
+  </div>
+  <p class="card-sub">One contract can carry multiple deadlines, conditional clauses and messy scans. Cancel-By separates real obligations from receipts and asks instead of guessing.</p>
+  <div class="smart-grid">
+    <div class="smart-panel">
+      <h3>Two Deadlines Caught on One Contract</h3>
+      <p class="fine">{{ smart_demo.contract_title }}</p>
+      {% for dl in smart_demo.deadlines %}
+      <div class="ask-match">
+        <p class="ask-match-head"><strong>{{ dl.label }}</strong> <span class="badge badge-green">Cancel by {{ dl.cancel_by }}</span></p>
+        <blockquote class="ask-quote">{{ dl.quote }}</blockquote>
+      </div>
+      {% endfor %}
+      <div class="smart-q">
+        <p class="ask-match-head"><strong>Targeted Confirmation Question</strong> <span class="badge badge-gray">Needs answer</span></p>
+        <p class="fine">{{ smart_demo.conditional_question.question }}</p>
+        <blockquote class="ask-quote">{{ smart_demo.conditional_question.trigger_quote }}</blockquote>
+      </div>
+    </div>
+    <div class="smart-panel">
+      <h3>Non-Contract Guard &amp; Air-Gapped OCR</h3>
+      <div class="ask-match">
+        <p class="ask-match-head"><strong>{{ smart_demo.non_contract_guard.sample_name }}</strong> <span class="badge badge-gray">{{ smart_demo.non_contract_guard.doc_type }}</span></p>
+        <p class="fine">{{ smart_demo.non_contract_guard.outcome }}</p>
+      </div>
+      <div class="ask-match">
+        <p class="ask-match-head"><strong>Upgraded Local OCR</strong> <span class="chip chip-slate">Deny-all egress</span></p>
+        <ul class="fine">
+          {% for cap in smart_demo.reader_ocr.capabilities %}
+          <li>{{ cap }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="partner-strip" aria-label="Partner integrations">
+        <span class="chip chip-emerald">Box · Live Sprites Connector</span>
+        <span class="chip {{ 'chip-emerald' if ps.pinecone_mode == 'live_pinecone' else 'chip-slate' }}">Pinecone · {{ 'Live' if ps.pinecone_mode == 'live_pinecone' else 'Fallback' }}</span>
+        <span class="chip {{ 'chip-emerald' if ps.deepgram_mode == 'live_deepgram' else 'chip-slate' }}">Deepgram · {{ 'Live' if ps.deepgram_mode == 'live_deepgram' else 'Fallback' }}</span>
+        <span class="chip {{ 'chip-emerald' if ps.workos_enabled else 'chip-slate' }}">WorkOS AuthKit · {{ 'Live' if ps.workos_enabled else 'Ready for Key' }}</span>
+      </div>
+    </div>
+  </div>
+</section>
