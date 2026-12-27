@@ -4,10 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from . import contract_records
+from .demo_search import DemoSearch
 from .auth import require_csrf
 
 router = APIRouter()
 MAX_QUESTION = 500
+DEMO_SEARCH = DemoSearch()
 
 
 class AskIn(BaseModel):
@@ -39,8 +41,8 @@ def ask(body: AskIn, request: Request, session=Depends(require_csrf)):
 
 @router.post("/api/demo/contracts/ask")
 def demo_ask(body: AskIn, request: Request):
-    """Public judge-demo question over the latest demo run (or fixture corpus); always local, no login."""
+    """Public judge-demo question over synthetic demo contracts only; no login required."""
     pinecone = _enabled(request)
     question, top_k = _validated(body)
     records, _, _ = contract_records.demo_corpus(request.app.state)
-    return pinecone.ask(question, records, top_k, local_only=True)
+    return DEMO_SEARCH.ask(pinecone, question, records, top_k)

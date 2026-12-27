@@ -1,6 +1,6 @@
 {% set ps = partner_status() %}
 {% if ps.pinecone_enabled %}
-{% set ask_live = ps.pinecone_mode == "live_pinecone" and not ask_demo %}
+{% set ask_live = ps.pinecone_mode == "live_pinecone" and (not ask_demo or ps.pinecone_demo_live) %}
 <section id="ask" class="card partner-card" aria-labelledby="ask-h" data-ask-url="{{ ask_url }}">
   <div class="card-head">
     <h2 id="ask-h">Ask Your Contracts</h2>

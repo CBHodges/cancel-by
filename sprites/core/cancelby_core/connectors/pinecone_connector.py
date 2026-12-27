@@ -1,16 +1,22 @@
-"""Pinecone "Ask Your Contracts": integrated-embedding records upsert/search through the Sprites gateway.
+"""Pinecone "Ask Your Contracts": integrated-embedding documents and legacy records through the Sprites gateway.
 
 The gateway injects the Pinecone API key, so no credential lives in this process. Without a gateway
-URL (or for the public demo) answers come from the deterministic local fallback in pinecone_fallback.
+URL answers come from the deterministic local fallback in pinecone_fallback.
 """
 
+import hashlib
 import json
+import threading
+from urllib.parse import quote
 
 import httpx
 
 from . import gateway, pinecone_fallback
 
 API_VERSION = "2025-01"
+DOCUMENTS_VERSION = "2026-10"
+DOCUMENT_INDEXES = {"cancelby-clauses"}
+BATCH_SIZE = 96
 FIELDS = ["text", "item_id", "vendor", "cancel_by", "renewal_date", "quote", "status"]
 LIVE, LOCAL = "live_pinecone", "local_fallback"
 
@@ -29,8 +35,14 @@ def ndjson(records):
 
 
 def hits_to_matches(payload):
-    """Match views from a Pinecone records search reply."""
-    hits = ((payload or {}).get("result") or {}).get("hits") or []
+    """Match views from a Pinecone documents or legacy records search reply."""
+    payload = payload or {}
+    if "matches" in payload:
+        hits = [{"_id": doc.get("_id"), "_score": doc.get("_score"),
+                 "fields": {key: doc[key] for key in FIELDS if key in doc}}
+                for doc in payload.get("matches") or []]
+    else:
+        hits = (payload.get("result") or {}).get("hits") or []
     matches = []
     for hit in hits:
         fields = dict(hit.get("fields") or {})
@@ -39,12 +51,22 @@ def hits_to_matches(payload):
     return matches
 
 
+def needs_documents(response):
+    """Whether the Sprites gateway or Pinecone rejected the legacy records API."""
+    if response.status_code == 403:
+        return "endpoint is not supported by the Pinecone connector" in response.text
+    return response.status_code == 400 and "documents API" in response.text
+
+
 class PineconeConnector:
-    """Records API client bound to one gateway base URL; '' disables live calls (local fallback)."""
+    """Search client bound to one gateway base URL; '' disables live calls (local fallback)."""
 
     def __init__(self, base_url=None, index="cancelby-contracts", namespace="contracts", client=None, timeout=20.0):
         self.explicit, self.index, self.namespace = base_url, index, namespace
         self._client, self.timeout, self._base = client, timeout, None
+        self.documents_api = index in DOCUMENT_INDEXES
+        self._indexed: dict = {}
+        self._lock = threading.RLock()
 
     @property
     def base_url(self):
@@ -58,31 +80,79 @@ class PineconeConnector:
         """live_pinecone when a gateway is attached, else local_fallback."""
         return LIVE if self.base_url else LOCAL
 
-    def _post(self, action, content, content_type):
-        url = f"{self.base_url}/records/namespaces/{self.namespace}/{action}"
-        headers = {"X-Pinecone-Api-Version": API_VERSION, "Content-Type": content_type}
+    def _send(self, url, content, content_type, version):
+        headers = {"X-Pinecone-Api-Version": version, "Content-Type": content_type}
         client = self._client or httpx.Client(timeout=self.timeout)
         try:
-            response = client.post(url, content=content, headers=headers)
-            response.raise_for_status()
-            return response
+            return client.post(url, content=content, headers=headers)
         finally:
             if client is not self._client:
                 client.close()
+
+    def _documents(self, action, payload, namespace=None):
+        ns = self.namespace if namespace is None else namespace
+        url = (f"{self.base_url}/indexes/{quote(self.index, safe='')}/namespaces/"
+               f"{quote(ns, safe='')}/documents/{action}")
+        response = self._send(url, json.dumps(payload).encode("utf-8"), "application/json", DOCUMENTS_VERSION)
+        response.raise_for_status()
+        return response
+
+    def _legacy(self, action, content, content_type):
+        url = f"{self.base_url}/records/namespaces/{self.namespace}/{action}"
+        response = self._send(url, content, content_type, API_VERSION)
+        if needs_documents(response):
+            self.documents_api = True
+            return None
+        response.raise_for_status()
+        return response
+
+    def _upsert_documents(self, records, namespace=None):
+        unique = {}
+        for record in records:
+            doc = json.loads(ndjson([record]))
+            doc["text"] = doc["text"] or doc["_id"]
+            doc["title"] = str(record.get("vendor") or doc["_id"])
+            unique[doc["_id"]] = doc
+        docs = list(unique.values())
+        for start in range(0, len(docs), BATCH_SIZE):
+            self._documents("upsert", {"documents": docs[start:start + BATCH_SIZE]}, namespace)
 
     def upsert(self, records):
         """Upsert records into the namespace; returns how many were sent (0 when not attached)."""
         records = [r for r in records if r.get("item_id")]
         if not self.base_url or not records:
             return 0
-        self._post("upsert", ndjson(records).encode("utf-8"), "application/x-ndjson")
+        if not self.documents_api:
+            response = self._legacy("upsert", ndjson(records).encode("utf-8"), "application/x-ndjson")
+            if response is not None:
+                return len(records)
+        self._upsert_documents(records)
         return len(records)
 
-    def search(self, question, top_k=5):
+    def ensure_indexed(self, records, namespace=None):
+        """Index a document corpus once per change; return whether a new write occurred."""
+        records = [r for r in records if r.get("item_id")]
+        ns = self.namespace if namespace is None else namespace
+        digest = hashlib.sha256(ndjson(records).encode("utf-8")).hexdigest()
+        with self._lock:
+            if not records or self._indexed.get(ns) == digest:
+                return False
+            self._upsert_documents(records, ns)
+            if len(self._indexed) >= 32:
+                self._indexed.pop(next(iter(self._indexed)))
+            self._indexed[ns] = digest
+            return True
+
+    def search(self, question, top_k=5, namespace=None):
         """Semantic search through Pinecone hosted embeddings; returns match views."""
-        body = {"query": {"inputs": {"text": question}, "top_k": top_k}, "fields": FIELDS}
-        response = self._post("search", json.dumps(body).encode("utf-8"), "application/json")
-        return hits_to_matches(response.json())
+        if not self.documents_api:
+            body = {"query": {"inputs": {"text": question}, "top_k": top_k}, "fields": FIELDS}
+            response = self._legacy("search", json.dumps(body).encode("utf-8"), "application/json")
+            if response is not None:
+                return hits_to_matches(response.json())
+        body = {"top_k": top_k, "score_by": [{"type": "embed", "fields": ["text"], "query": question}],
+                "include_fields": FIELDS}
+        return hits_to_matches(self._documents("search", body, namespace).json())
 
     def index_records(self, records):
         """Best-effort indexing hook: never raises, so ingestion never fails when Pinecone is offline."""
@@ -96,6 +166,8 @@ class PineconeConnector:
         mode, matches = LOCAL, None
         if self.base_url and not local_only:
             try:
+                if self.documents_api:
+                    self.ensure_indexed(records)
                 matches, mode = self.search(question, top_k), LIVE
             except Exception:  # noqa: BLE001 - a gateway failure degrades to the deterministic fallback
                 matches = None
