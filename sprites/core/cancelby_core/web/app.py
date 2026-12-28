@@ -11,7 +11,7 @@ from ..calendar_feed.feed_token import ensure_token
 from ..services import build_agent, default_inbox
 from .. import partners
 from . import log_redact, routes_calendar, routes_demo, routes_inbox, routes_notifier, routes_owner, routes_pages
-from . import routes_deepgram, routes_pinecone, routes_workos
+from . import demo_samples, routes_deepgram, routes_pinecone, routes_workos
 from ..pipeline.sync_worker import SyncWorker
 from .auth import Sessions
 from .demo import DemoRuns
@@ -40,6 +40,7 @@ def create_app(settings=None, agent=None, demo=None, inbox=None, pinecone=None, 
     app.state.sync = SyncWorker(app.state.agent, app.state.inbox)
     app.state.sessions = Sessions(app.state.agent.ops, settings.session_ttl_seconds)
     app.state.demo = demo or DemoRuns(settings.fixtures_dir, Path(settings.data_dir) / "demo")
+    demo_samples.warm(settings.fixtures_dir)  # synthetic sample contracts, ready before the first /demo view
     app.state.pinecone = pinecone or partners.default_pinecone(settings)  # local fallback until a gateway is attached
     app.state.deepgram = deepgram or partners.default_deepgram(settings)
     app.state.templates = Jinja2Templates(directory=str(HERE / "templates"))

@@ -1,0 +1,72 @@
+{% set s = samples.summary %}
+<section id="samples" class="card samples-card" aria-labelledby="samples-h">
+  <div class="card-head">
+    <h2 id="samples-h">Sample contracts</h2>
+    <span class="chip chip-emerald">100% synthetic · as of <span class="num">{{ samples.as_of }}</span> (simulated clock)</span>
+  </div>
+  <p class="card-sub">The agent already read these {{ s.total }} bundled synthetic documents. Every proven deadline cites
+    the exact source quote; conflicts, missing notice, non-renewing terms and unconfirmed scans stay open instead of guessed.</p>
+  {% if samples.ready %}
+  <p class="samples-summary"><strong class="num">{{ s.upcoming }}</strong> upcoming cancel-by dates ·
+    <strong class="num">{{ s.review }}</strong> need review · <strong class="num">{{ s.quotes }}</strong> verified quotes
+    {% if s.next %}· next: <strong>{{ s.next.company }}</strong>, cancel by <span class="num">{{ s.next.cancel_by }}</span>{% endif %}</p>
+  <div class="segmented seg-compact samples-filter" role="group" aria-label="Filter sample contracts">
+    <button type="button" class="seg" data-sample-filter="all" aria-pressed="true">All ({{ s.total }})</button>
+    <button type="button" class="seg" data-sample-filter="upcoming" aria-pressed="false">Upcoming ({{ s.upcoming }})</button>
+    <button type="button" class="seg" data-sample-filter="review" aria-pressed="false">Needs review ({{ s.review }})</button>
+    <button type="button" class="seg" data-sample-filter="decided" aria-pressed="false">My choices</button>
+  </div>
+  <p id="samples-status" class="run-status" role="status" aria-live="polite"></p>
+  <ul id="sample-list" class="toc samples">
+    {% for r in samples.rows %}
+    <li class="toc-row sample-row {{ 'green' if r.proven else 'gray' }}" data-sample="{{ r.key }}"
+        data-upcoming="{{ 1 if r.upcoming else 0 }}" data-review="{{ 1 if r.review else 0 }}"
+        data-cancel-by="{{ r.cancel_by or '' }}">
+      <div class="toc-main">
+        <strong class="toc-company">{{ r.company }}</strong>
+        <span class="toc-meta"><span class="src-tag">{{ r.source }}</span>
+          {% if r.ocr %}<span class="chip chip-amber">Scanned · OCR</span>{% endif %}</span>
+      </div>
+      <div class="toc-status">
+        <span class="badge {{ 'badge-green' if r.proven else 'badge-gray' }}">{{ "Proven" if r.proven else "Open" }}</span>
+        <span class="uncertainty {{ 'is-proven' if r.proven else 'is-gap' }}">{{ r.status }}</span>
+      </div>
+      <div class="deadline due-{{ r.urgency }}">
+        {% if r.cancel_by %}<span class="due-date num">Cancel by {{ r.cancel_by }}</span>
+        <span class="due-days num">{{ r.days_text }}</span>
+        {% else %}<span class="due-none">No deadline selected</span>{% endif %}
+      </div>
+      <dl class="sample-facts">
+        <div><dt>Renewal date</dt><dd class="num">{{ r.renewal }}</dd></div>
+        <div><dt>Notice window</dt><dd>{{ r.notice }}</dd></div>
+        <div><dt>Renewal terms</dt><dd>{{ r.renews }}</dd></div>
+      </dl>
+      {% if r.flag %}<p class="fine sample-gap">{{ r.flag }}</p>{% endif %}
+      {% if r.quotes %}
+      <div class="proof">
+        <span class="proof-label">Proof — exact quotes from the document <span class="src-tag">{{ r.source }}</span></span>
+        {% for q in r.quotes %}
+        <figure class="proof-item"><blockquote class="proof-quote">{{ q.quote }}</blockquote>
+          <figcaption class="proof-field">{{ q.field }}</figcaption></figure>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="fine sample-gap">No proof quote shown: the agent could not prove a deadline from this document, so it made no guess.</p>
+      {% endif %}
+      <div class="sample-actions">
+        <button type="button" class="btn btn-ghost btn-sm" data-sample-choice="keep">Keep</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-sample-choice="cancel">Plan to cancel</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-sample-choice="undo" hidden>Undo</button>
+        <span class="sample-note" aria-live="polite">{{ r.decision_label }}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="fine">Keep and Plan to cancel are simulated in your browser only: nothing is saved on the server, no email
+    is sent and nothing is cancelled. Cancel-By records intent only. <button type="button" class="btn btn-ghost btn-sm"
+    data-sample-reset>Reset my choices</button></p>
+  {% else %}
+  <p class="fine">Sample contracts are still being prepared from the bundled synthetic fixtures. Refresh in a moment,
+    or run a scenario below.</p>
+  {% endif %}
+</section>

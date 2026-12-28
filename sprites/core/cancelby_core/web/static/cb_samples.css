@@ -1,0 +1,26 @@
+/* Cancel-By judge demo: initially populated synthetic sample contracts with browser-local Keep / Cancel choices. */
+.samples-card .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+                           gap: .5rem; }
+.samples-summary { margin: .75rem 0; font-size: .875rem; color: var(--ink-2); }
+.segmented.samples-filter { display: flex; flex-wrap: wrap; align-items: stretch; width: fit-content; max-width: 100%;
+                            margin: 0 0 .75rem; }
+.samples-filter .seg { flex: 0 1 auto; justify-content: center; white-space: nowrap; }
+@media (max-width: 48rem) {
+  .segmented.samples-filter { width: 100%; }
+  .samples-filter .seg { flex: 1 1 8rem; white-space: normal; text-align: center; }
+}
+.samples .sample-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; margin: .1rem 0 0;
+                         font-size: .8125rem; }
+.sample-facts div { display: flex; gap: .35rem; min-width: 0; }
+.sample-facts dt { color: var(--muted); font-weight: 550; }
+.sample-facts dt::after { content: ":"; }
+.sample-facts dd { margin: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.sample-gap { grid-column: 1 / -1; margin: .1rem 0 0; font-style: italic; }
+.sample-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.sample-actions .btn { border-color: var(--border); }
+.sample-note { font-size: .8125rem; color: var(--muted); }
+.sample-row[data-local="keep"] .sample-note { color: var(--brand-deep); font-weight: 600; }
+.sample-row[data-local="cancel"] .sample-note { color: var(--crimson); font-weight: 600; }
+.sample-row[data-local="keep"]::before { background: var(--brand); }
+.sample-row[data-local="cancel"]::before { background: var(--crimson); }
+.sample-row[hidden] { display: none; }

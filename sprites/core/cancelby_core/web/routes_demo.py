@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from . import smart_demo
+from . import demo_samples, smart_demo
 from .demo import SCENARIOS
 
 router = APIRouter()
@@ -16,9 +16,11 @@ class DemoStart(BaseModel):
 
 @router.get("/demo", response_class=HTMLResponse)
 def demo_page(request: Request):
-    """Judge demo page with one-click scenario buttons and the live Agent Timeline."""
+    """Judge demo page: pre-computed synthetic sample contracts, scenario buttons and the live Agent Timeline."""
+    samples = demo_samples.samples(request.app.state.settings.fixtures_dir)
     return request.app.state.templates.TemplateResponse(
-        request, "demo.html", {"scenarios": SCENARIOS, "smart_demo": smart_demo.payload(), "title": "Judge demo"})
+        request, "demo.html", {"scenarios": SCENARIOS, "smart_demo": smart_demo.payload(), "samples": samples,
+                               "title": "Judge demo"})
 
 
 @router.post("/demo/api/runs")
