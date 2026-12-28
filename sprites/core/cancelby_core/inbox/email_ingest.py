@@ -13,7 +13,7 @@ from .email_parse import parse_eml
 
 TERMS = re.compile(r"(?i)\b(?:auto-?renew\w*|renew\w*|cancel\w*|notice|trial|terminat\w*|expir\w*|billing|"
                    r"subscription|contract|deadline)\b")
-ACCEPTED = ("ingested", "duplicate")
+ACCEPTED = ("ingested", "duplicate", "deleted")  # "deleted": known bytes the owner removed
 
 
 def body_has_terms(text):

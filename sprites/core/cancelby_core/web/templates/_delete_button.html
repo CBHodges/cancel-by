@@ -1,0 +1,4 @@
+{# Owner-only Delete control. Needs del_item, del_name and del_status (id of the status line for errors). #}
+<button type="button" class="btn btn-sm btn-danger" data-delete-item="{{ del_item }}" data-delete-name="{{ del_name }}"
+        data-delete-status="{{ del_status }}" data-delete-after="{{ del_after | default('reload') }}"
+        aria-label="Delete {{ del_name }}">Delete</button>

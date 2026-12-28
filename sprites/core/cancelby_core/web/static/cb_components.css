@@ -130,3 +130,10 @@ details.proof:not([open]) { background: #f7fdfa; padding: .55rem .95rem; }
 .empty-state { padding: 2rem 1rem; text-align: center; color: var(--muted); border: 1px dashed var(--border-strong);
                border-radius: 10px; background: var(--surface-2); }
 .empty-state p { margin: 0; }
+/* Owner Delete control: quiet until hovered, then clearly destructive. */
+.btn-danger { background: transparent; color: var(--crimson); border-color: var(--crimson-line); box-shadow: none; }
+.btn-danger:hover, .btn-danger:focus-visible { background: var(--crimson-soft); border-color: var(--crimson); }
+.btn-danger:disabled { opacity: .55; cursor: progress; }
+.row-actions { display: flex; gap: .4rem; margin-top: .15rem; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; grid-column: 1 / -1; }
+.hero-actions .run-status { margin: 0; }

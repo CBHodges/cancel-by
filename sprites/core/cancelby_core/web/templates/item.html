@@ -21,6 +21,8 @@
   </div>
   <p class="meta">Rules: {{ d.result.rule_ids | join(", ") or "none" }} · Source: {{ d.method or "unread" }}
      ({{ d.engine or "no engine" }}) · Seen {{ d.occurrences }} time(s)</p>
+  {% if session %}<div class="hero-actions">{% set del_item = d.item %}{% set del_name = d.company or d.item %}{% set del_status = "delete-status" %}{% set del_after = "home" %}{% include "_delete_button.html" %}
+    <p id="delete-status" class="run-status" role="status" aria-live="polite"></p></div>{% endif %}
 </section>
 
 {% set c = d.cost %}

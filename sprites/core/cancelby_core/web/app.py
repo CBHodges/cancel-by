@@ -11,7 +11,7 @@ from ..calendar_feed.feed_token import ensure_token
 from ..services import build_agent, default_inbox
 from .. import partners
 from . import log_redact, routes_calendar, routes_demo, routes_inbox, routes_notifier, routes_owner, routes_pages
-from . import demo_samples, routes_deepgram, routes_pinecone, routes_workos
+from . import demo_samples, routes_deepgram, routes_delete, routes_pinecone, routes_workos
 from ..pipeline.sync_worker import SyncWorker
 from .auth import Sessions
 from .demo import DemoRuns
@@ -46,8 +46,8 @@ def create_app(settings=None, agent=None, demo=None, inbox=None, pinecone=None, 
     app.state.templates = Jinja2Templates(directory=str(HERE / "templates"))
     app.state.templates.env.globals["partner_status"] = lambda: partners.status(app.state)
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
-    for module in (routes_pages, routes_owner, routes_inbox, routes_calendar, routes_notifier, routes_demo,
-                   routes_pinecone, routes_deepgram, routes_workos):
+    for module in (routes_pages, routes_owner, routes_delete, routes_inbox, routes_calendar, routes_notifier,
+                   routes_demo, routes_pinecone, routes_deepgram, routes_workos):
         app.include_router(module.router)
 
     @app.middleware("http")

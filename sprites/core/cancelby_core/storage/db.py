@@ -49,6 +49,8 @@ CREATE TABLE IF NOT EXISTS costs (
   candidates_json TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (
   token_sha256 TEXT PRIMARY KEY, csrf TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS deleted_documents (
+  original_sha256 TEXT PRIMARY KEY, item_id TEXT NOT NULL, deleted_at TEXT NOT NULL);
 """
 
 

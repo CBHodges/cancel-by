@@ -11,10 +11,11 @@ from ..extraction.candidates import CandidateError
 from ..extraction.gemini import GeminiResponseError
 from ..extraction.gemini import NotConnectedError as GeminiNotConnected
 from ..storage.cost_store import CostStore
+from ..storage.delete_store import DeleteStore
 from ..storage.evidence_store import EvidenceStore
 from ..storage.item_store import ItemStore
 from ..storage.ops_store import OpsStore
-from . import intake
+from . import deletion, intake
 from .timeline import Timeline
 
 
@@ -33,6 +34,7 @@ class Agent:
         self.items = ItemStore(db, clock)
         self.ops = OpsStore(db, clock)
         self.costs = CostStore(db, clock)
+        self.deletions = DeleteStore(db, clock)
 
     def timeline(self, run_id=None):
         """New (or resumed) timeline for a run."""
@@ -47,6 +49,9 @@ class Agent:
             tl.step("quarantine_read", "rejected", "deterministic", file=filename, reason=exc.code)
             return {"status": "rejected", "reason": exc.code}
         sha = intake.sha256(data)
+        if deletion.blocked(self, sha, source):
+            tl.step("quarantine_read", "skipped", "deterministic", file=filename, reason="deleted_by_owner")
+            return {"status": "deleted"}
         doc_id, created = self.evidence.add_document(sha, media, len(data))
         self.evidence.add_occurrence(doc_id, source, source_ref, filename)
         if not created and self.evidence.latest_artifact(doc_id):

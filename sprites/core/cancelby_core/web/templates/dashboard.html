@@ -32,6 +32,7 @@
   <ul id="owner-toc" class="toc">
     {% for row in rows %}{% include "_toc_row.html" %}{% endfor %}
   </ul>
+  <p id="toc-status" class="run-status" role="status" aria-live="polite"></p>
   {% else %}
   <div class="empty-state"><p><strong>No documents yet.</strong> Upload one or run a Box sync.</p></div>
   {% endif %}

@@ -54,6 +54,10 @@ HTML). Rows without proof don't get an invented quote. They keep their honest st
 A row turns **green** only when you've decided (Keep / Plan to cancel) *and* the evidence is verified
 *and* the deadline is established.
 
+Signed in, you can **Delete** a contract that doesn't belong (from its row or its detail page, after a
+confirmation). It disappears from the list, totals, reminders and exports, and Box or inbox syncs won't bring
+it back; uploading the same file yourself restores it fresh. The public demo has no Delete button.
+
 ![Proof and gap](docs/screenshots/03-proof-and-gap.png)
 
 ## 3-Sprite security architecture

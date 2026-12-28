@@ -6,6 +6,7 @@
     <a class="toc-company" href="/items/{{ row.item }}">{{ row.company }}</a>
     <span class="toc-meta">{% if row.source_fixture %}<span class="src-tag">{{ row.source_fixture }}</span>{% endif %}
       <span class="decision">{{ row.decision_label }}</span></span>
+    {% if session and row.item %}<span class="row-actions">{% set del_item = row.item %}{% set del_name = row.company or row.item %}{% set del_status = "toc-status" %}{% include "_delete_button.html" %}</span>{% endif %}
   </div>
   <div class="toc-status">
     <span class="badge badge-{{ row.color }}" aria-label="Status {{ row.color }}">{{ "Verified" if row.color == "green" else "Open" }}</span>

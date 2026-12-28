@@ -20,7 +20,11 @@ function el(tag, cls, text) {
 }
 
 async function post(url, body, headers) {
-  const init = { method: "POST", credentials: "same-origin",
+  return send("POST", url, body, headers);
+}
+
+async function send(method, url, body, headers) {
+  const init = { method: method, credentials: "same-origin",
                  headers: Object.assign({ "X-CSRF-Token": csrf() }, headers || {}) };
   if (body instanceof ArrayBuffer) { init.body = body; }
   else if (body !== undefined) { init.body = JSON.stringify(body); init.headers["Content-Type"] = "application/json"; }
