@@ -1,0 +1,79 @@
+/* Cancel-By judge demo first screen: a compact hero and cost strip, then the prominent "Try the Live Agent" panel
+   (live scenario runs, Ask Your Contracts and the spoken briefing) above the sample contracts. Demo page only. */
+.page-demo main { padding-top: 1.25rem; }
+.page-demo .page-head { margin: 0 0 1rem; }
+.page-demo .eyebrow { margin: 0 0 .35rem; }
+.page-demo .page-head h1 { font-size: 1.625rem; }
+.page-demo .lead { max-width: none; margin: .35rem 0 0; font-size: .9375rem; line-height: 1.5; }
+
+/* Compact cost strip: every number stays visible; long definitions fold into "How it is counted". */
+.demo-costs { padding: .85rem 1.25rem; margin: 0 0 1rem; }
+.demo-costs .card-head { margin: 0 0 .6rem; align-items: center; }
+.demo-costs h2 { font-size: 1.0625rem; }
+.demo-costs div.spend-kpis { gap: .6rem .75rem; margin: 0; }
+.demo-costs .spend-group { padding: .5rem .6rem; gap: .35rem; }
+.demo-costs .spend-cards { gap: .5rem; }
+.demo-costs .kpi { padding: .55rem .8rem; }
+.demo-costs .kpi-label { font-size: .6875rem; }
+.demo-costs .kpi-value { margin: .15rem 0 .1rem; font-size: 1.375rem; }
+.demo-costs .kpi-note { font-size: .75rem; }
+.demo-costs div.spend-kpis > .kpi-side { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem;
+                                         padding: .45rem .8rem; }
+.demo-costs .kpi-side .kpi-value { margin: 0; font-size: 1.125rem; }
+.demo-costs .kpi-side .kpi-def { margin: 0; }
+.kpi-more { margin: .3rem 0 0; }
+.kpi-more summary { cursor: pointer; font-size: .75rem; font-weight: 600; color: var(--brand-deep); width: fit-content; }
+.kpi-more .kpi-def { margin: .25rem 0 0; }
+
+/* Try the Live Agent panel; anchor targets clear the sticky site header. */
+#try-agent, #run-results { scroll-margin-top: 7rem; }
+.try-agent { border: 2px solid var(--brand); box-shadow: var(--shadow-md); padding: 1rem 1.25rem 1.1rem;
+             background: linear-gradient(180deg, var(--brand-soft), var(--surface) 6rem); }
+.try-head { margin: 0 0 .6rem; align-items: center; }
+.try-head h2 { display: flex; align-items: center; gap: .55rem; font-size: 1.375rem; }
+.try-pulse { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--brand);
+             box-shadow: 0 0 0 4px rgba(5, 150, 105, .22); animation: try-pulse 1.8s ease-in-out infinite; }
+@keyframes try-pulse { 50% { box-shadow: 0 0 0 8px rgba(5, 150, 105, .04); } }
+@media (prefers-reduced-motion: reduce) { .try-pulse { animation: none; } }
+.try-step-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+                gap: .25rem 1rem; margin: 0 0 .45rem; }
+.try-step { margin: 0; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+            color: var(--brand-deep); }
+.segmented.try-scenarios { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; padding: 0;
+                           background: none; border: 0; }
+.try-scenarios .seg { justify-content: center; min-height: 3.4rem; padding: .65rem 1rem; background: var(--ink);
+                      border: 1px solid var(--ink); box-shadow: var(--shadow-sm); color: #fff; }
+.try-scenarios .seg:hover { background: #1e293b; border-color: #1e293b; }
+.try-scenarios .seg:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.try-scenarios .seg[aria-pressed="true"] { background: var(--brand-deep); border-color: var(--brand-deep);
+                                           box-shadow: 0 0 0 3px var(--brand-line); }
+.try-scenarios .seg-title { color: #fff; font-size: .9375rem; }
+.try-scenarios .seg-title::before { content: "\25B6" / ""; margin-right: .45rem; font-size: .7rem; }
+.try-scenarios .seg-meta { color: #cbd5e1; }
+.try-agent .run-status { margin: 0; padding: .5rem .8rem; font-size: .8125rem;
+  font-weight: 550; color: var(--brand-deep); background: var(--brand-soft); border: 1px solid var(--brand-line);
+  border-radius: 8px; }
+.try-agent .try-status { margin-top: .6rem; }
+.try-jump { font-size: .8125rem; font-weight: 600; }
+
+/* Ask (wider) beside the spoken briefing; both stack on narrow screens. */
+.try-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: .9rem; margin-top: .85rem;
+            align-items: start; }
+.try-grid > .partner-card { margin: 0; padding: .85rem 1rem; box-shadow: none; }
+.try-grid .card-head { margin: 0 0 .35rem; }
+.try-grid h2 { font-size: 1.0625rem; }
+.try-grid .card-sub { margin: 0; font-size: .8125rem; }
+.try-grid .field-label { margin: 0 0 .3rem; }
+.try-grid .ask-form { margin-top: .5rem; }
+.try-grid .ask-examples { margin-top: .5rem; }
+.try-grid .ask-examples { gap: .3rem; }
+.try-grid .ask-examples .btn { padding: .25rem .6rem; font-size: .75rem; border-color: var(--border); }
+.try-grid .run-status { margin-top: .6rem; }
+.try-grid .briefing { margin-top: 0; padding-top: 0; border-top: 0; }
+.try-grid .briefing .actions { margin-top: .6rem; }
+.try-grid [data-partner="briefing"] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; }
+.try-grid [data-partner="briefing"]:hover { background: var(--ink); border-color: var(--ink); }
+.try-grid .briefing-audio:not([src]) { display: none; }
+@media (max-width: 64rem) {
+  .segmented.try-scenarios, .try-grid { grid-template-columns: minmax(0, 1fr); }
+}

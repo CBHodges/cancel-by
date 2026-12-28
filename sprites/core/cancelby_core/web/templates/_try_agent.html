@@ -1,0 +1,25 @@
+{# Judge demo "Try the Live Agent" showcase: the live scenario runs, Ask Your Contracts and the spoken briefing,
+   placed above the sample contracts. Each control keeps its single original ID and JavaScript handler. #}
+<section id="try-agent" class="card try-agent" aria-labelledby="try-h">
+  <div class="card-head try-head">
+    <h2 id="try-h"><span class="try-pulse" aria-hidden="true"></span>Try the Live Agent</h2>
+    <p class="card-sub">Click any button. The agent works live, in its own sandbox, with no login.</p>
+  </div>
+  <div class="try-step-row">
+    <h3 class="try-step">Run the agent on synthetic documents</h3>
+    <a class="try-jump" href="#run-results">See the live Agent Timeline and results ↓</a>
+  </div>
+  <div class="segmented try-scenarios" role="group" aria-label="Demo scenarios">
+    {% for key, spec in scenarios.items() %}
+    <button type="button" class="seg" data-scenario="{{ key }}" aria-pressed="false">
+      <span class="seg-title">{{ spec.title }}</span>
+      <span class="seg-meta">as of <span class="num">{{ spec.as_of }}</span> · {{ spec.files | length }} document{{ "s" if spec.files | length != 1 }}</span>
+    </button>
+    {% endfor %}
+  </div>
+  <p id="demo-status" class="run-status try-status" role="status" aria-live="polite"></p>
+  <div class="try-grid">
+    {% set ask_url = "/api/demo/contracts/ask" %}{% set ask_demo = True %}{% include "_ask_contracts.html" %}
+    {% set voice_upload = False %}{% set briefing_url = "/api/demo/briefing/audio" %}{% include "_voice.html" %}
+  </div>
+</section>

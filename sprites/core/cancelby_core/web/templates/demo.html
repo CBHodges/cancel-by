@@ -4,22 +4,16 @@
 {% block lead %}<p class="lead">Watch the autonomous agent read subscription documents, show what each one costs, compute
   every cancel-by deadline and prove each one with an exact quote from the source. When it can’t prove something, it says so.</p>{% endblock %}
 {% block content %}
+{% include "_demo_costs.html" %}
+{% include "_try_agent.html" %}
 {% include "_sample_contracts.html" %}
 
-<section class="card scenario-card" aria-labelledby="about-h">
+<section id="run-results" class="card scenario-card" aria-labelledby="about-h">
   <div class="card-head">
     <h2 id="about-h">Watch the autonomous agent work</h2>
-    <p class="card-sub">Pick a scenario. Each run gets its own sandbox.</p>
+    <p class="card-sub">Results of the scenario you start in <a href="#try-agent">Try the Live Agent</a>. Each run gets its own sandbox.</p>
   </div>
-  <div class="segmented" role="group" aria-label="Demo scenarios">
-    {% for key, spec in scenarios.items() %}
-    <button type="button" class="seg" data-scenario="{{ key }}" aria-pressed="false">
-      <span class="seg-title">{{ spec.title }}</span>
-      <span class="seg-meta">as of <span class="num">{{ spec.as_of }}</span> · {{ spec.files | length }} document{{ "s" if spec.files | length != 1 }}</span>
-    </button>
-    {% endfor %}
-  </div>
-  <p id="demo-status" class="run-status" role="status" aria-live="polite"></p>
+  <p id="demo-status-results" class="run-status" aria-hidden="true"></p>
   <p class="fine">No login needed. Each run uses synthetic documents in an isolated sandbox with a simulated clock.
      Steps marked <span class="mode simulated">simulated</span> stand in for live Box, Gemini, Gmail and Calendar;
      steps marked <span class="mode local">local</span> run the real quarantine reader process on this server.
@@ -56,10 +50,6 @@
     </div>
     <ol id="timeline" class="timeline" aria-live="polite" data-empty="Steps stream here as the agent runs."></ol>
   </section>
-</div>
-<div class="demo-grid">
-  {% set ask_url = "/api/demo/contracts/ask" %}{% set ask_demo = True %}{% include "_ask_contracts.html" %}
-  {% set voice_upload = False %}{% set briefing_url = "/api/demo/briefing/audio" %}{% include "_voice.html" %}
 </div>
 {% include "_smart_agent.html" %}
 {% endblock %}

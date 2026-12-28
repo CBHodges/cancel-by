@@ -1,0 +1,13 @@
+{# Judge demo cost summary: the money metrics for the bundled synthetic samples, shown in a compact strip so the
+   Try the Live Agent panel stays on the first screen. Owner dashboard is untouched (it never sets spend_compact). #}
+<section id="sample-costs" class="card demo-costs" aria-labelledby="costs-h">
+  <div class="card-head">
+    <h2 id="costs-h">What the {{ samples.summary.total }} sample contracts cost</h2>
+    <span class="chip chip-emerald">100% synthetic · as of <span class="num">{{ samples.as_of }}</span> (simulated clock)</span>
+  </div>
+  {% if samples.ready %}
+  {% set sp = samples.summary.spend %}{% set spend_scope = "samples" %}{% set spend_compact = True %}{% include "_spend.html" %}
+  {% else %}
+  <p class="fine">Cost totals appear once the bundled synthetic samples are ready. Refresh in a moment.</p>
+  {% endif %}
+</section>

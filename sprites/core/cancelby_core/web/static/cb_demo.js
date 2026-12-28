@@ -28,6 +28,12 @@ function renderKpis(rows) {
     : "Exact text, character-verified");
 }
 
+// Run status shows next to the Try the Live Agent buttons and again above the results further down the page.
+function sayRun(text) {
+  say("demo-status", text);
+  say("demo-status-results", text);
+}
+
 function markScenario(scenario) {
   document.querySelectorAll("[data-scenario]").forEach((b) => {
     b.setAttribute("aria-pressed", b.dataset.scenario === scenario ? "true" : "false");
@@ -41,7 +47,7 @@ async function pollDemo(runId, after) {
   view.events.forEach((ev) => renderEvent(list, ev));
   const last = view.events.length ? view.events[view.events.length - 1].seq : after;
   if (!view.done) { setTimeout(() => pollDemo(runId, last), 400); return; }
-  say("demo-status", view.error ? "Run failed: " + view.error : "Done. " + view.note);
+  sayRun(view.error ? "Run failed: " + view.error : "Done. " + view.note);
   renderToc(document.getElementById("demo-toc"), view.items);
   renderAlerts(view.alert_preview, view.items);
   renderKpis(view.error ? null : view.items);
@@ -52,12 +58,12 @@ async function startDemo(scenario) {
   resetSpriteCounts();
   renderKpis(null);
   markScenario(scenario);
-  say("demo-status", "Running " + scenario + "…");
+  sayRun("Running " + scenario + "…");
   try {
     const res = await fetch("/demo/api/runs", { method: "POST", headers: { "Content-Type": "application/json" },
                                                 body: JSON.stringify({ scenario: scenario }) });
     const data = await res.json();
     if (!res.ok) { throw new Error(data.detail || "failed"); }
     pollDemo(data.run_id, 0);
-  } catch (err) { say("demo-status", "Could not start: " + err.message); }
+  } catch (err) { sayRun("Could not start: " + err.message); }
 }

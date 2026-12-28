@@ -1,6 +1,9 @@
 {# Split money metrics `sp` from pricing/direction_rollup.py: Money Out and Money In are never totaled together.
-   `spend_scope` names the list the browser may re-total. #}
+   `spend_scope` names the list the browser may re-total. `spend_compact` folds the long definitions into
+   a disclosure (judge demo) so every number stays visible in a shorter strip. #}
 {% set rv = sp.revenue %}
+{% macro kpi_def() %}{% if spend_compact %}<details class="kpi-more"><summary>How it is counted</summary>{% endif %}
+<p class="kpi-def">{{ caller() }}</p>{% if spend_compact %}</details>{% endif %}{% endmacro %}
 <div class="kpis spend-kpis" role="group" aria-label="Contract money" data-spend-scope="{{ spend_scope }}"
          data-spend-currency="{{ sp.currency }}" data-spend-window="{{ sp.window_days }}" data-revenue-currency="{{ rv.currency }}">
   <div class="spend-group spend-out" role="group" aria-labelledby="{{ spend_scope }}-out-h">
@@ -11,16 +14,16 @@
         <p class="kpi-value num" data-spend="annual">{{ sp.annual_text }}</p>
         <p class="kpi-note"><strong class="num" data-spend="annual-monthly">{{ sp.annual_monthly_text }}</strong> monthly equivalent
           · <span class="num" data-spend="count">{{ sp.count }}</span> <span data-spend="count-word">contract{{ "s" if sp.count != 1 }}</span></p>
-        <p class="kpi-def">Annual equivalent of every stated recurring price you pay (monthly ×12, quarterly ×4). Contracts
-          marked Plan to cancel, one-time costs and contracts without a stated recurring price are left out.</p>
+        {% call kpi_def() %}Annual equivalent of every stated recurring price you pay (monthly ×12, quarterly ×4). Contracts
+          marked Plan to cancel, one-time costs and contracts without a stated recurring price are left out.{% endcall %}
       </div>
       <div class="kpi kpi-risk">
         <p class="kpi-label">Renewing Soon ($ at risk)</p>
         <p class="kpi-value num" data-spend="soon">{{ sp.soon_text }}</p>
         <p class="kpi-note"><strong class="num" data-spend="soon-monthly">{{ sp.soon_monthly_text }}</strong> monthly equivalent
           · <span class="num" data-spend="soon-count">{{ sp.soon_count }}</span> <span data-spend="soon-count-word">contract{{ "s" if sp.soon_count != 1 }}</span></p>
-        <p class="kpi-def">Money Out spend on contracts whose cancel-by date is in the next {{ sp.window_days }} days and
-          that have no Keep or Plan to cancel decision yet.</p>
+        {% call kpi_def() %}Money Out spend on contracts whose cancel-by date is in the next {{ sp.window_days }} days and
+          that have no Keep or Plan to cancel decision yet.{% endcall %}
       </div>
     </div>
   </div>
@@ -32,8 +35,8 @@
         <p class="kpi-value num" data-revenue="annual">{{ rv.annual_text }}</p>
         <p class="kpi-note"><strong class="num" data-revenue="annual-monthly">{{ rv.annual_monthly_text }}</strong> monthly equivalent
           · <span class="num" data-revenue="count">{{ rv.count }}</span> priced</p>
-        <p class="kpi-def">Annual equivalent of every stated recurring price on contracts where you are paid. Plan to cancel,
-          one-time fees and unpriced contracts are left out.</p>
+        {% call kpi_def() %}Annual equivalent of every stated recurring price on contracts where you are paid. Plan to cancel,
+          one-time fees and unpriced contracts are left out.{% endcall %}
       </div>
       <div class="kpi kpi-customers">
         <p class="kpi-label">Customer contracts</p>

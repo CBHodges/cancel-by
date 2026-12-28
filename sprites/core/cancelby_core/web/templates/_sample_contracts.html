@@ -7,7 +7,6 @@
   <p class="card-sub">The agent already read these {{ s.total }} bundled synthetic documents. Every proven deadline cites
     the exact source quote; conflicts, missing notice, non-renewing terms and unconfirmed scans stay open instead of guessed.</p>
   {% if samples.ready %}
-  {% set sp = s.spend %}{% set spend_scope = "samples" %}{% include "_spend.html" %}
   <p class="samples-summary"><strong class="num">{{ s.upcoming }}</strong> upcoming cancel-by dates ·
     <strong class="num">{{ s.review }}</strong> need review · <strong class="num">{{ s.quotes }}</strong> verified quotes
     {% if s.next %}· next: <strong>{{ s.next.company }}</strong>, cancel by <span class="num">{{ s.next.cancel_by }}</span>{% endif %}</p>
@@ -73,6 +72,6 @@
     data-sample-reset>Reset my choices</button></p>
   {% else %}
   <p class="fine">Sample contracts are still being prepared from the bundled synthetic fixtures. Refresh in a moment,
-    or run a scenario below.</p>
+    or run a scenario in Try the Live Agent above.</p>
   {% endif %}
 </section>
