@@ -1,6 +1,6 @@
 """Judge-demo sample rows: Table of Contents rows joined with renewal, notice, cost and proof fields for display."""
 
-from ..pricing import rollup
+from ..pricing import direction, direction_rollup
 from ..pricing.summary import summarize as no_cost
 
 UNITS = {"calendar_days": "calendar day", "calendar_months": "calendar month", "weekdays": "weekday",
@@ -78,6 +78,14 @@ def _days_text(days):
     return "today" if days == 0 else f"{days} day{'' if days == 1 else 's'} left"
 
 
+def _direction(toc):
+    """Direction fields carried by the row, or the conservative default for its cost (display-only)."""
+    if toc.get("direction") in direction.VALUES:
+        return {k: v for k, v in toc.items() if k.startswith("direction")}
+    auto = direction.detect("", (toc.get("cost") or no_cost([]))["status"])
+    return direction.view(auto["direction"], "auto", auto["reason"])
+
+
 def row(toc, fields):
     """One display row: proven vs open is decided by the engine's evidence and deadline status only."""
     days = toc.get("days_remaining") if toc.get("date") else None
@@ -95,7 +103,8 @@ def row(toc, fields):
             "review": not proven and toc.get("deadline") != "not_applicable",
             "quotes": [{"field": str(q.get("field") or "").replace("_", " "), "quote": q["quote"]} for q in quotes],
             "decision": toc.get("decision") or "not_decided", "cost": toc.get("cost") or no_cost([]),
-            "cost_key": toc.get("cost_key") or toc["item"], "cost_counted": bool(toc.get("cost_counted"))}
+            "cost_key": toc.get("cost_key") or toc["item"], "cost_counted": bool(toc.get("cost_counted")),
+            **_direction(toc)}
 
 
 def build(toc_rows, fields_by_item):
@@ -109,4 +118,4 @@ def summary(rows):
     upcoming = [r for r in rows if r["upcoming"]]
     return {"total": len(rows), "upcoming": len(upcoming), "review": sum(1 for r in rows if r["review"]),
             "proven": sum(1 for r in rows if r["proven"]), "quotes": sum(len(r["quotes"]) for r in rows),
-            "next": upcoming[0] if upcoming else None, "spend": rollup.summarize(rows)}
+            "next": upcoming[0] if upcoming else None, "spend": direction_rollup.split(rows)}

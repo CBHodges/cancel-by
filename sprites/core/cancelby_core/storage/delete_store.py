@@ -13,6 +13,7 @@ BY_ITEM = (
     "DELETE FROM decisions WHERE item_id=?",
     "DELETE FROM decision_history WHERE item_id=?",
     "DELETE FROM user_values WHERE item_id=?",
+    "DELETE FROM direction_overrides WHERE item_id=?",
 )
 
 
@@ -33,7 +34,7 @@ class DeleteStore:
         self.db.execute("DELETE FROM deleted_documents WHERE original_sha256=?", (original_sha256,))
 
     def delete_contract(self, document_id, item_id, original_sha256):
-        """Delete the document, its evidence, cost, item and owner axes, and record the tombstone atomically."""
+        """Delete the document, its evidence, cost, item, owner axes and direction override, and record the tombstone atomically."""
         with self.db.transaction():
             conn = self.db.conn
             for sql in BY_DOCUMENT:

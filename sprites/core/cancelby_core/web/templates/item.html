@@ -2,9 +2,9 @@
 {% set page_class = "item" %}
 {% block eyebrow %}<p class="eyebrow"><a class="back" href="/">&larr; Table of Contents</a></p>{% endblock %}
 {% block content %}
-<section class="card item-hero axes {{ d.color }}" aria-label="Status">
+<section class="card item-hero axes {{ d.color }}" aria-label="Status" data-direction="{{ d.direction }}">
   <div class="hero-main">
-    <p class="hero-badges"><span class="badge badge-{{ d.color }}" aria-label="Status {{ d.color }}">{{ "Verified" if d.color == "green" else "Open" }}</span>
+    <p class="hero-badges">{% set dv = d %}{% include "_direction_badge.html" %} <span class="badge badge-{{ d.color }}" aria-label="Status {{ d.color }}">{{ "Verified" if d.color == "green" else "Open" }}</span>
       <span class="chip chip-slate"><strong>Decision:</strong>&nbsp;{{ d.decision_label }}</span>
       <span class="chip {{ 'chip-emerald' if d.result.evidence == 'verified' else 'chip-slate' }}"><strong>Evidence:</strong>&nbsp;{{ d.result.evidence }}</span>
       <span class="chip chip-slate"><strong>Deadline:</strong>&nbsp;{{ d.result.deadline }}</span></p>
@@ -22,6 +22,8 @@
   <p class="meta">Rules: {{ d.result.rule_ids | join(", ") or "none" }} · Source: {{ d.method or "unread" }}
      ({{ d.engine or "no engine" }}) · Seen {{ d.occurrences }} time(s)</p>
   {% if session %}<div class="hero-actions">{% set del_item = d.item %}{% set del_name = d.company or d.item %}{% set del_status = "delete-status" %}{% set del_after = "home" %}{% include "_delete_button.html" %}
+    {% set dir_item = d.item %}{% set dir_name = d.company or d.item %}{% set dir_status = "delete-status" %}{% include "_direction_toggle.html" %}
+    <p class="dir-reason" data-direction-reason>{{ d.direction_label }} · {{ d.direction_reason }}</p>
     <p id="delete-status" class="run-status" role="status" aria-live="polite"></p></div>{% endif %}
 </section>
 

@@ -93,6 +93,12 @@ function deadlineNode(row) {
   return box;
 }
 
+function directionBadge(row) {
+  const badge = el("span", "dir-badge dir-" + row.direction, row.direction_short);
+  badge.title = row.direction_reason || "";
+  return badge;
+}
+
 function tocRow(row, quotes, order) {
   const li = el("li", "toc-row has-cost " + row.color);
   li.dataset.cancelBy = row.date || "";
@@ -100,6 +106,7 @@ function tocRow(row, quotes, order) {
   const main = el("div", "toc-main");
   main.appendChild(el("strong", "toc-company", row.company));
   const meta = el("span", "toc-meta");
+  if (row.direction) { meta.appendChild(directionBadge(row)); li.dataset.direction = row.direction; }
   if (row.source_fixture) { meta.appendChild(el("span", "src-tag", row.source_fixture)); }
   meta.appendChild(el("span", "decision", row.decision_label));
   main.appendChild(meta);

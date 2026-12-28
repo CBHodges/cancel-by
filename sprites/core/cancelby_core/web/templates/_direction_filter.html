@@ -1,0 +1,7 @@
+{# Money direction filter for the list with id `dir_target`; works together with the sort control. #}
+<div class="segmented seg-compact dir-filter" role="group" aria-label="Filter by money direction"
+     data-direction-target="{{ dir_target }}">
+  <button type="button" class="seg" data-direction-filter="all" aria-pressed="true">All</button>
+  <button type="button" class="seg" data-direction-filter="paying" aria-pressed="false">Money Out</button>
+  <button type="button" class="seg" data-direction-filter="earning" aria-pressed="false">Money In</button>
+</div>

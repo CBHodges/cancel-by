@@ -1,0 +1,5 @@
+{# Sort and money direction filter side by side for the list with id `sort_target`. #}
+<div class="list-controls">
+  {% include "_sort_control.html" %}
+  {% set dir_target = sort_target %}{% include "_direction_filter.html" %}
+</div>

@@ -12,6 +12,7 @@ from ..extraction.gemini import GeminiResponseError
 from ..extraction.gemini import NotConnectedError as GeminiNotConnected
 from ..storage.cost_store import CostStore
 from ..storage.delete_store import DeleteStore
+from ..storage.direction_store import DirectionStore
 from ..storage.evidence_store import EvidenceStore
 from ..storage.item_store import ItemStore
 from ..storage.ops_store import OpsStore
@@ -35,6 +36,7 @@ class Agent:
         self.ops = OpsStore(db, clock)
         self.costs = CostStore(db, clock)
         self.deletions = DeleteStore(db, clock)
+        self.directions = DirectionStore(db, clock)
 
     def timeline(self, run_id=None):
         """New (or resumed) timeline for a run."""

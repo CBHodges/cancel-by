@@ -10,7 +10,7 @@ import threading
 from datetime import date
 from pathlib import Path
 
-from ..analysis import alert_preview, costs
+from ..analysis import alert_preview, costs, directions
 from ..clock import Clock
 from ..connectors.box import LocalBoxFolder
 from ..connectors.reader_client import LocalQuarantineReader
@@ -36,6 +36,11 @@ SCENARIOS = {
 }
 NOTE = ("Public demo: simulated delivery preview only. No email is sent and no calendar event is created; "
         "the notifier Sprite delivers to the owner demo address at 8:00 AM America/New_York.")
+
+
+def _rows(agent):
+    """Sandbox Table of Contents rows with contract cost and money direction (no owner name in the sandbox)."""
+    return directions.attach(agent, costs.attach(agent, state.table_of_contents(agent)))
 
 
 class DemoRuns:
@@ -107,7 +112,7 @@ class DemoRuns:
         return {"run_id": run_id, "scenario": run["scenario"], "title": SCENARIOS[run["scenario"]]["title"],
                 "as_of": SCENARIOS[run["scenario"]]["as_of"], "simulated_clock": True,
                 "events": run["tl"].events(after), "done": done, "error": run["error"],
-                "items": costs.attach(run["agent"], state.table_of_contents(run["agent"])) if done else [],
+                "items": _rows(run["agent"]) if done else [],
                 "alert_preview": run["preview"] if done else [], "note": NOTE}
 
     def latest_done(self):

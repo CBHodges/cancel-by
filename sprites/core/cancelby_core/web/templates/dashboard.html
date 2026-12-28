@@ -28,7 +28,7 @@
       <span class="badge badge-gray">Open</span> undecided, assumed, unresolved or "Couldn't find it"</p>
   </div>
   {% if rows %}
-  {% set sort_target = "owner-toc" %}{% include "_sort_control.html" %}
+  {% set sort_target = "owner-toc" %}{% include "_list_controls.html" %}
   <ul id="owner-toc" class="toc">
     {% for row in rows %}{% include "_toc_row.html" %}{% endfor %}
   </ul>

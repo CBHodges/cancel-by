@@ -1,6 +1,6 @@
 """View models for HTML pages and the JSON API: item detail with quote highlights, status strip, calendar links."""
 
-from ..analysis import costs
+from ..analysis import costs, directions
 from ..analysis.status import DECISION_LABELS, is_green, uncertainty_label
 from ..analysis.verified_records import build as verified_records
 from ..calendar_feed import entries
@@ -41,7 +41,8 @@ def item_detail(agent, item_id):
     result = item["result"]
     review = "image_confirmed" if result["fields"].get("method") in ("ocr", "mixed") else "native_verified"
     text = artifact["text"] if artifact and artifact["text"] else ""
-    return {
+    cost = costs.item_cost(agent, item_id)
+    return {**directions.effective(agent, item, cost),
         "item": item_id, "company": item["company"], "result": result, "decision": decision,
         "decision_version": version, "decision_label": DECISION_LABELS[decision],
         "color": "green" if is_green(result, decision) else "gray", "uncertainty": uncertainty_label(result),
@@ -53,7 +54,7 @@ def item_detail(agent, item_id):
         "verified_records": verified_records(item_id, artifact, claims, result, review) if artifact else [],
         "history": agent.items.decision_history(item_id), "user_values": agent.items.user_values(item_id),
         "occurrences": len(agent.evidence.occurrences(item["document_id"])),
-        "calendar": calendar_links(agent, item_id), "cost": costs.item_cost(agent, item_id),
+        "calendar": calendar_links(agent, item_id), "cost": cost,
     }
 
 
@@ -75,8 +76,8 @@ def calendar_links(agent, item_id):
 
 
 def toc(agent):
-    """Table of Contents rows (green verified-and-decided vs gray) with calendar links and contract cost."""
-    rows = costs.attach(agent, state.table_of_contents(agent))
+    """Table of Contents rows (green vs gray) with calendar links, contract cost and money direction."""
+    rows = directions.attach(agent, costs.attach(agent, state.table_of_contents(agent)))
     for row in rows:
         row["calendar"] = calendar_links(agent, row["item"])
     return rows

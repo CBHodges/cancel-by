@@ -1,28 +1,56 @@
-{# Spend metrics `sp` from pricing/rollup.py; `spend_scope` names the list the browser may re-total. #}
-<div class="kpis spend-kpis" role="group" aria-label="Contract spend" data-spend-scope="{{ spend_scope }}"
-         data-spend-currency="{{ sp.currency }}" data-spend-window="{{ sp.window_days }}">
-  <div class="kpi kpi-spend">
-    <p class="kpi-label">Total Annual Spend Tracked</p>
-    <p class="kpi-value num" data-spend="annual">{{ sp.annual_text }}</p>
-    <p class="kpi-note"><strong class="num" data-spend="annual-monthly">{{ sp.annual_monthly_text }}</strong> monthly equivalent
-      · <span class="num" data-spend="count">{{ sp.count }}</span> contract{{ "s" if sp.count != 1 }}</p>
-    <p class="kpi-def">Annual equivalent of every stated recurring price (monthly ×12, quarterly ×4). Contracts marked
-      Plan to cancel, one-time costs and contracts without a stated recurring price are left out.</p>
+{# Split money metrics `sp` from pricing/direction_rollup.py: Money Out and Money In are never totaled together.
+   `spend_scope` names the list the browser may re-total. #}
+{% set rv = sp.revenue %}
+<div class="kpis spend-kpis" role="group" aria-label="Contract money" data-spend-scope="{{ spend_scope }}"
+         data-spend-currency="{{ sp.currency }}" data-spend-window="{{ sp.window_days }}" data-revenue-currency="{{ rv.currency }}">
+  <div class="spend-group spend-out" role="group" aria-labelledby="{{ spend_scope }}-out-h">
+    <h3 class="spend-group-h" id="{{ spend_scope }}-out-h">Annual Spend (Money Out)</h3>
+    <div class="spend-cards">
+      <div class="kpi kpi-spend">
+        <p class="kpi-label">Total Annual Spend Tracked</p>
+        <p class="kpi-value num" data-spend="annual">{{ sp.annual_text }}</p>
+        <p class="kpi-note"><strong class="num" data-spend="annual-monthly">{{ sp.annual_monthly_text }}</strong> monthly equivalent
+          · <span class="num" data-spend="count">{{ sp.count }}</span> <span data-spend="count-word">contract{{ "s" if sp.count != 1 }}</span></p>
+        <p class="kpi-def">Annual equivalent of every stated recurring price you pay (monthly ×12, quarterly ×4). Contracts
+          marked Plan to cancel, one-time costs and contracts without a stated recurring price are left out.</p>
+      </div>
+      <div class="kpi kpi-risk">
+        <p class="kpi-label">Renewing Soon ($ at risk)</p>
+        <p class="kpi-value num" data-spend="soon">{{ sp.soon_text }}</p>
+        <p class="kpi-note"><strong class="num" data-spend="soon-monthly">{{ sp.soon_monthly_text }}</strong> monthly equivalent
+          · <span class="num" data-spend="soon-count">{{ sp.soon_count }}</span> <span data-spend="soon-count-word">contract{{ "s" if sp.soon_count != 1 }}</span></p>
+        <p class="kpi-def">Money Out spend on contracts whose cancel-by date is in the next {{ sp.window_days }} days and
+          that have no Keep or Plan to cancel decision yet.</p>
+      </div>
+    </div>
   </div>
-  <div class="kpi kpi-risk">
-    <p class="kpi-label">Renewing Soon ($ at risk)</p>
-    <p class="kpi-value num" data-spend="soon">{{ sp.soon_text }}</p>
-    <p class="kpi-note"><strong class="num" data-spend="soon-monthly">{{ sp.soon_monthly_text }}</strong> monthly equivalent
-      · <span class="num" data-spend="soon-count">{{ sp.soon_count }}</span> contract{{ "s" if sp.soon_count != 1 }}</p>
-    <p class="kpi-def">Recurring spend on contracts whose cancel-by date is in the next {{ sp.window_days }} days and that
-      have no Keep or Plan to cancel decision yet.</p>
+  <div class="spend-group spend-in" role="group" aria-labelledby="{{ spend_scope }}-in-h">
+    <h3 class="spend-group-h" id="{{ spend_scope }}-in-h">Annual Revenue (Money In)</h3>
+    <div class="spend-cards">
+      <div class="kpi kpi-revenue">
+        <p class="kpi-label">Total Annual Revenue Tracked</p>
+        <p class="kpi-value num" data-revenue="annual">{{ rv.annual_text }}</p>
+        <p class="kpi-note"><strong class="num" data-revenue="annual-monthly">{{ rv.annual_monthly_text }}</strong> monthly equivalent
+          · <span class="num" data-revenue="count">{{ rv.count }}</span> priced</p>
+        <p class="kpi-def">Annual equivalent of every stated recurring price on contracts where you are paid. Plan to cancel,
+          one-time fees and unpriced contracts are left out.</p>
+      </div>
+      <div class="kpi kpi-customers">
+        <p class="kpi-label">Customer contracts</p>
+        <p class="kpi-value num" data-revenue="customers">{{ rv.customers }}</p>
+        <p class="kpi-note">marked Money In</p>
+        <p class="kpi-def">One-time fees (separate): <span class="num" data-revenue="one-time">{{ rv.one_time_text }}</span>
+          {% for o in rv.others %}· {{ o.currency }} not converted: <span class="num">{{ o.annual_text }}</span> {% endfor %}</p>
+      </div>
+    </div>
   </div>
   <div class="kpi kpi-side">
     <p class="kpi-label">Not in totals</p>
-    <p class="kpi-value num">{{ sp.unpriced }}</p>
+    <p class="kpi-value num" data-spend="unpriced">{{ sp.unpriced }}</p>
     <p class="kpi-note">contract{{ "s" if sp.unpriced != 1 }} with cost not stated, unclear or awaiting confirmation</p>
-    <p class="kpi-def">One-time costs (separate): <span class="num">{{ sp.one_time_text }}</span> across {{ sp.one_time_count }}
+    <p class="kpi-def">One-time costs (separate): <span class="num" data-spend="one-time">{{ sp.one_time_text }}</span> across {{ sp.one_time_count }}
       · Plan to cancel: <span class="num" data-spend="cancel">{{ sp.cancel_text }}</span>
+      · No Cost / Neutral: <span class="num" data-spend="neutral">{{ sp.neutral }}</span> (in neither total)
       {% for o in sp.others %}· {{ o.currency }} not converted: <span class="num">{{ o.annual_text }}</span> {% endfor %}</p>
   </div>
 </div>

@@ -48,6 +48,7 @@ class CoreSettings:
     workos_redirect_uri: str | None = None
     workos_allowed_emails: tuple[str, ...] = ()
     feature_workos: bool = False
+    owner_names: tuple[str, ...] = ()
 
     @property
     def db_path(self):
@@ -103,5 +104,6 @@ def from_env(env=None):
         fixtures_dir=Path(env.get("CANCELBY_FIXTURES_DIR") or REPO_ROOT / "fixtures"),
         trusted_proxies=parse_trusted(env.get("CANCELBY_TRUSTED_PROXIES", "")),
         public_url=(env.get("CANCELBY_PUBLIC_URL") or "").strip() or None,
+        owner_names=tuple(n.strip() for n in (env.get("CANCELBY_OWNER_NAME") or "").split(",") if n.strip()),
         **partner_settings(env),
     )

@@ -1,0 +1,50 @@
+/* Cancel-By money direction: Money Out / Money In badges, the owner toggle, the list filter and split spend cards.
+   Direction is always written out in text; color only reinforces it. */
+:root { --out: #9f1239; --out-soft: #fff1f2; --out-line: #fecdd3;
+        --in: #1d4ed8; --in-soft: #eff6ff; --in-line: #bfdbfe; }
+.dir-badge { display: inline-flex; align-items: center; gap: .3rem; padding: .08rem .5rem; font-size: .6875rem;
+             font-weight: 650; letter-spacing: .02em; line-height: 1.5; border: 1px solid; border-radius: 999px;
+             white-space: nowrap; }
+.dir-badge::before { font-size: .75rem; line-height: 1; }
+.dir-paying { color: var(--out); background: var(--out-soft); border-color: var(--out-line); }
+.dir-paying::before { content: "\2191"; }
+.dir-earning { color: var(--in); background: var(--in-soft); border-color: var(--in-line); }
+.dir-earning::before { content: "\2193"; }
+.dir-neutral { color: #475569; background: var(--slate-soft); border-color: var(--border-strong); }
+.dir-neutral::before { content: "\2013"; }
+.dir-toggle { display: inline-flex; flex-wrap: wrap; gap: .15rem; padding: .15rem; background: var(--slate-soft);
+              border: 1px solid var(--border); border-radius: 8px; }
+.dir-opt { margin: 0; padding: .2rem .55rem; font-size: .75rem; font-weight: 600; color: var(--ink-2);
+           background: transparent; border: 1px solid transparent; border-radius: 6px; box-shadow: none; }
+.dir-opt:hover { background: rgba(255, 255, 255, .8); border-color: transparent; }
+.dir-opt[aria-pressed="true"] { background: #fff; border-color: var(--border); box-shadow: var(--shadow-md); }
+.dir-opt-paying[aria-pressed="true"] { color: var(--out); }
+.dir-opt-earning[aria-pressed="true"] { color: var(--in); }
+.dir-auto { color: var(--muted); font-weight: 500; text-decoration: underline; }
+.dir-opt:disabled { opacity: .6; }
+.dir-reason { flex-basis: 100%; margin: 0; font-size: .75rem; color: var(--muted); }
+.row-actions { flex-wrap: wrap; align-items: center; }
+.list-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 0 0 .75rem; }
+.list-controls .sort-control { margin: 0; }
+li.toc-row.dir-hidden { display: none; }
+div.spend-kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.spend-group { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: .75rem;
+               border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.spend-out { border-top: 3px solid var(--out); }
+.spend-in { border-top: 3px solid var(--in); }
+.spend-group-h { margin: 0; font-size: .875rem; font-weight: 700; color: var(--ink); }
+.spend-out .spend-group-h { color: var(--out); }
+.spend-in .spend-group-h { color: var(--in); }
+.spend-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; flex: 1; }
+div.spend-kpis > .kpi-side { grid-column: 1 / -1; }
+.kpi-revenue::before, .kpi-customers::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+                                               background: var(--in); }
+.kpi-customers::before { background: var(--in-line); }
+@media (max-width: 64rem) {
+  div.spend-kpis { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .spend-cards { grid-template-columns: minmax(0, 1fr); }
+  .list-controls { flex-direction: column; align-items: stretch; }
+  .dir-filter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

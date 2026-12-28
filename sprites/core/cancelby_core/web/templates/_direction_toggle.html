@@ -1,0 +1,10 @@
+{# Owner-only one-click money direction toggle. Needs `dv` (direction fields), dir_item, dir_name and dir_status. #}
+<div class="dir-toggle" role="group" aria-label="Money direction for {{ dir_name }}" data-direction-item="{{ dir_item }}"
+     data-direction-status="{{ dir_status }}">
+  {% for value, label in (("paying", "Money Out"), ("earning", "Money In"), ("neutral", "No Cost")) %}
+  <button type="button" class="dir-opt dir-opt-{{ value }}" data-direction-set="{{ value }}"
+          aria-pressed="{{ 'true' if dv.direction == value else 'false' }}">{{ label }}</button>
+  {% endfor %}
+  <button type="button" class="dir-opt dir-auto" data-direction-set="auto" title="Use auto-detection again"
+          {% if dv.direction_source != "override" %}hidden{% endif %}>Auto</button>
+</div>

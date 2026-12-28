@@ -1,12 +1,13 @@
 {% set days = row.days_remaining %}
 {% if days is none %}{% set urgency = "none" %}{% elif days < 0 %}{% set urgency = "past" %}{% elif days <= 7 %}{% set urgency = "urgent" %}{% elif days <= 30 %}{% set urgency = "soon" %}{% else %}{% set urgency = "later" %}{% endif %}
 {% set c = row.cost %}{% set counted = row.cost_counted %}
-<li class="toc-row has-cost {{ row.color }}" data-cancel-by="{{ row.date or '' }}" data-order="{{ row.order or 0 }}" {% include "_cost_attrs.html" %}>
+<li class="toc-row has-cost {{ row.color }}" data-cancel-by="{{ row.date or '' }}" data-order="{{ row.order or 0 }}" data-direction="{{ row.direction }}" {% include "_cost_attrs.html" %}>
   <div class="toc-main">
     <a class="toc-company" href="/items/{{ row.item }}">{{ row.company }}</a>
-    <span class="toc-meta">{% if row.source_fixture %}<span class="src-tag">{{ row.source_fixture }}</span>{% endif %}
+    <span class="toc-meta">{% set dv = row %}{% include "_direction_badge.html" %}{% if row.source_fixture %}<span class="src-tag">{{ row.source_fixture }}</span>{% endif %}
       <span class="decision">{{ row.decision_label }}</span></span>
-    {% if session and row.item %}<span class="row-actions">{% set del_item = row.item %}{% set del_name = row.company or row.item %}{% set del_status = "toc-status" %}{% include "_delete_button.html" %}</span>{% endif %}
+    {% if session and row.item %}<span class="row-actions">{% set del_item = row.item %}{% set del_name = row.company or row.item %}{% set del_status = "toc-status" %}{% include "_delete_button.html" %}
+      {% set dir_item = row.item %}{% set dir_name = row.company or row.item %}{% set dir_status = "toc-status" %}{% include "_direction_toggle.html" %}</span>{% endif %}
   </div>
   <div class="toc-status">
     <span class="badge badge-{{ row.color }}" aria-label="Status {{ row.color }}">{{ "Verified" if row.color == "green" else "Open" }}</span>

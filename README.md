@@ -58,6 +58,12 @@ Signed in, you can **Delete** a contract that doesn't belong (from its row or it
 confirmation). It disappears from the list, totals, reminders and exports, and Box or inbox syncs won't bring
 it back; uploading the same file yourself restores it fresh. The public demo has no Delete button.
 
+Every contract is tagged **Money Out** (you pay: vendor subscriptions), **Money In** (you are paid: customer or
+client contracts) or **No Cost / Neutral** (e.g. an NDA). The tag is auto-detected offline from the document's
+role wording, matched against the optional `CANCELBY_OWNER_NAME` setting (comma-separated aliases), and you can
+flip it with one click; the dashboard keeps Annual Spend (Money Out) and Annual Revenue (Money In) as separate
+totals that are never mixed, and a filter shows All, Money Out or Money In.
+
 ![Proof and gap](docs/screenshots/03-proof-and-gap.png)
 
 ## 3-Sprite security architecture

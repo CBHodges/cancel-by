@@ -17,17 +17,18 @@
     <button type="button" class="seg" data-sample-filter="review" aria-pressed="false">Needs review ({{ s.review }})</button>
     <button type="button" class="seg" data-sample-filter="decided" aria-pressed="false">My choices</button>
   </div>
-  {% set sort_target = "sample-list" %}{% include "_sort_control.html" %}
+  {% set sort_target = "sample-list" %}{% include "_list_controls.html" %}
   <p id="samples-status" class="run-status" role="status" aria-live="polite"></p>
   <ul id="sample-list" class="toc samples">
     {% for r in samples.rows %}{% set c = r.cost %}{% set counted = r.cost_counted %}
     <li class="toc-row has-cost sample-row {{ 'green' if r.proven else 'gray' }}" data-sample="{{ r.key }}"
         data-upcoming="{{ 1 if r.upcoming else 0 }}" data-review="{{ 1 if r.review else 0 }}"
         data-cancel-by="{{ r.cancel_by or '' }}" data-order="{{ loop.index0 }}"
-        data-days="{{ r.days_remaining if r.days_remaining is not none else '' }}" {% include "_cost_attrs.html" %}>
+        data-days="{{ r.days_remaining if r.days_remaining is not none else '' }}" data-direction="{{ r.direction }}"
+        {% include "_cost_attrs.html" %}>
       <div class="toc-main">
         <strong class="toc-company">{{ r.company }}</strong>
-        <span class="toc-meta"><span class="src-tag">{{ r.source }}</span>
+        <span class="toc-meta">{% set dv = r %}{% include "_direction_badge.html" %}<span class="src-tag">{{ r.source }}</span>
           {% if r.ocr %}<span class="chip chip-amber">Scanned · OCR</span>{% endif %}</span>
       </div>
       <div class="toc-status">
