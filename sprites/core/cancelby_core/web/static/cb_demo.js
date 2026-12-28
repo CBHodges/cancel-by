@@ -28,7 +28,7 @@ function renderKpis(rows) {
     : "Exact text, character-verified");
 }
 
-// Run status shows under the Try the Live Agent buttons and again at the top of the inline results block.
+// Run status shows once, under the Try the Live Agent buttons; the results-block copy stays hidden for older hooks.
 function sayRun(text) {
   say("demo-status", text);
   say("demo-status-results", text);
@@ -46,15 +46,22 @@ function markScenario(scenario) {
   return title;
 }
 
-// Reveals the results block under the buttons; scrolls (smoothly unless reduced motion) only if it is off-screen.
+// Viewport offset for the scenario buttons after a click: just below the sticky site header (about 68px).
+function scenarioScrollTop() {
+  const header = document.querySelector("header.site");
+  const bottom = header ? header.getBoundingClientRect().bottom : 58;
+  return Math.max(0, Math.round(bottom)) + 10;
+}
+
+// Reveals the results block and scrolls so the buttons sit under the sticky header with the results beneath them.
 function showResults() {
   const block = document.getElementById("run-results");
   if (!block) { return; }
   block.hidden = false;
-  const box = block.getBoundingClientRect();
-  if (box.top >= 0 && box.top < window.innerHeight * 0.85) { return; }
+  const buttons = document.querySelector(".try-scenarios") || block;
+  const top = window.scrollY + buttons.getBoundingClientRect().top - scenarioScrollTop();
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  block.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
 }
 
 function hideResults() {

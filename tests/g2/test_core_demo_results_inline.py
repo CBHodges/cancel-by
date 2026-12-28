@@ -75,3 +75,27 @@ def test_no_duplicate_ids_on_demo_page(html):
     assert duplicates == []
     for marker in RESULT_MARKERS:
         assert html.count(marker) == 1, marker
+
+
+def test_results_status_is_not_repeated_and_explainer_is_folded(html):
+    status = re.search(r'<p id="demo-status-results"[^>]*>', html).group(0)
+    assert re.search(r"\shidden(\s|>)", status) and 'aria-hidden="true"' in status
+    block = html[html.index('<section id="run-results"'):html.index('id="kpi-upcoming"')]
+    details = re.search(r'<details class="how-run">(.*?)</details>', block, re.S)
+    assert details and "<summary>How this demo run works</summary>" in details.group(1)
+    assert "No login needed." in details.group(1) and "<details class=\"how-run\" open" not in block
+    assert block.count('class="fine"') == 1
+
+
+def test_show_results_scrolls_buttons_under_sticky_header(tmp_path):
+    client, _, _ = build(tmp_path, sync=False)
+    js = client.get("/static/cb_demo.js").text
+    body = js[js.index("function showResults()"):js.index("function hideResults()")]
+    assert 'document.querySelector(".try-scenarios")' in body and "window.scrollTo(" in body
+    assert "scenarioScrollTop()" in body and 'behavior: reduce ? "auto" : "smooth"' in body
+    assert "innerHeight" not in body, "scroll must run on every scenario click, not only when off-screen"
+    helper = js[js.index("function scenarioScrollTop()"):js.index("function showResults()")]
+    assert 'querySelector("header.site")' in helper and "+ 10" in helper
+    css = client.get("/static/cb_try.css").text
+    assert "#demo-status-results { display: none !important; }" in css
+    assert ".how-run summary" in css

@@ -56,11 +56,23 @@
 
 /* Live run output under the scenario buttons: hidden until a scenario starts, collapsible with "Hide results". */
 .run-results[hidden] { display: none !important; }
-.run-results { margin-top: .85rem; padding-top: .85rem; border-top: 1px solid var(--brand-line); }
-.results-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
-                gap: .5rem 1rem; margin: 0 0 .6rem; }
-.results-head h2 { font-size: 1.125rem; }
-.run-results .fine { margin: .6rem 0 .85rem; }
+.run-results { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--brand-line); }
+.results-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+                gap: .35rem 1rem; margin: 0 0 .35rem; }
+.results-head h2 { font-size: 1.0625rem; }
+.results-head .card-sub { font-size: .8125rem; }
+/* The run status already shows under the buttons, so its results-block copy never displays. */
+#demo-status-results { display: none !important; }
+.how-run { margin: 0 0 .5rem; }
+.how-run summary { cursor: pointer; font-size: .75rem; font-weight: 600; color: var(--brand-deep); width: fit-content; }
+.run-results .how-run .fine { margin: .3rem 0 0; }
+.run-results .kpis { gap: .6rem; margin: 0 0 .6rem; }
+.run-results .kpi { padding: .55rem .85rem; }
+.run-results .kpi-value { margin: .15rem 0 .1rem; font-size: 1.5rem; }
+.run-results .results-rail { padding: .75rem 1rem; margin: 0 0 .75rem; }
+.run-results .results-rail .card-head { margin: 0 0 .5rem; }
+.run-results .results-rail h2 { font-size: 1rem; }
+.run-results .rail-node { padding: .6rem .8rem; }
 .run-results > .card, .run-results .demo-grid > .card { box-shadow: none; }
 
 /* Ask (wider) beside the spoken briefing; both stack on narrow screens. */

@@ -10,15 +10,18 @@
     <button type="button" class="btn btn-secondary btn-sm results-hide" data-results-hide
             aria-controls="run-results">Hide results</button>
   </div>
-  <p id="demo-status-results" class="run-status" aria-hidden="true"></p>
-  <p class="fine">No login needed. Each run uses synthetic documents in an isolated sandbox with a simulated clock.
-     Steps marked <span class="mode simulated">simulated</span> stand in for live Box, Gemini, Gmail and Calendar;
-     steps marked <span class="mode local">local</span> run the real quarantine reader process on this server.
-     The public demo never sends email, creates calendar events or writes outside its sandbox.</p>
+  <p id="demo-status-results" class="run-status results-status" aria-hidden="true" hidden></p>
+  <details class="how-run">
+    <summary>How this demo run works</summary>
+    <p class="fine">No login needed. Each run uses synthetic documents in an isolated sandbox with a simulated clock.
+       Steps marked <span class="mode simulated">simulated</span> stand in for live Box, Gemini, Gmail and Calendar;
+       steps marked <span class="mode local">local</span> run the real quarantine reader process on this server.
+       The public demo never sends email, creates calendar events or writes outside its sandbox.</p>
+  </details>
 
   {% set k = None %}{% include "_kpis.html" %}
 
-  <section class="card" aria-labelledby="pipe-h">
+  <section class="card results-rail" aria-labelledby="pipe-h">
     <div class="card-head">
       <h2 id="pipe-h">How every run executes</h2>
       <p class="card-sub">Three isolated Sprites. Step counts appear as this run’s timeline arrives.</p>
