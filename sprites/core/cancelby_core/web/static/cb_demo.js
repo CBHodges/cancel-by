@@ -28,16 +28,38 @@ function renderKpis(rows) {
     : "Exact text, character-verified");
 }
 
-// Run status shows next to the Try the Live Agent buttons and again above the results further down the page.
+// Run status shows under the Try the Live Agent buttons and again at the top of the inline results block.
 function sayRun(text) {
   say("demo-status", text);
   say("demo-status-results", text);
 }
 
+// Marks the chosen scenario button and returns its visible plain-English title for the status line.
 function markScenario(scenario) {
+  let title = scenario;
   document.querySelectorAll("[data-scenario]").forEach((b) => {
-    b.setAttribute("aria-pressed", b.dataset.scenario === scenario ? "true" : "false");
+    const chosen = b.dataset.scenario === scenario;
+    b.setAttribute("aria-pressed", chosen ? "true" : "false");
+    const label = b.querySelector(".seg-title");
+    if (chosen && label) { title = label.textContent.trim(); }
   });
+  return title;
+}
+
+// Reveals the results block under the buttons; scrolls (smoothly unless reduced motion) only if it is off-screen.
+function showResults() {
+  const block = document.getElementById("run-results");
+  if (!block) { return; }
+  block.hidden = false;
+  const box = block.getBoundingClientRect();
+  if (box.top >= 0 && box.top < window.innerHeight * 0.85) { return; }
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  block.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+
+function hideResults() {
+  const block = document.getElementById("run-results");
+  if (block) { block.hidden = true; }
 }
 
 async function pollDemo(runId, after) {
@@ -57,8 +79,9 @@ async function startDemo(scenario) {
   document.getElementById("timeline").textContent = "";
   resetSpriteCounts();
   renderKpis(null);
-  markScenario(scenario);
-  sayRun("Running " + scenario + "…");
+  const title = markScenario(scenario);
+  showResults();
+  sayRun("Running " + title + "…");
   try {
     const res = await fetch("/demo/api/runs", { method: "POST", headers: { "Content-Type": "application/json" },
                                                 body: JSON.stringify({ scenario: scenario }) });

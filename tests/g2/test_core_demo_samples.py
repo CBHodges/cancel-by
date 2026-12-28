@@ -33,7 +33,7 @@ def test_anonymous_demo_html_contains_samples_at_top(page):
     _, _, response = page
     html = response.text
     assert response.status_code == 200 and "Signed in as owner" not in html
-    assert html.index('id="samples"') < html.index('id="about-h"') < html.index('id="demo-toc"')
+    assert html.index('id="about-h"') < html.index('id="demo-toc"') < html.index('id="samples"')
     assert len(re.findall(r'data-sample="F\d\d"', _section(html))) == 14
     assert "as of <span class=\"num\">2027-01-01</span> (simulated clock)" in html
 

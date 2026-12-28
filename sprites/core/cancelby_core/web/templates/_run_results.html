@@ -1,0 +1,50 @@
+{# Judge demo live run output: the Agent Timeline, KPI strip, 3-Sprite rail, Table of Contents and Morning check
+   preview. Included directly under the scenario buttons in "Try the Live Agent" and kept hidden until a judge starts
+   a scenario (cb_demo.js reveals it; "Hide results" collapses it again). Every ID here appears once on the page. #}
+<section id="run-results" class="run-results" aria-labelledby="about-h" hidden>
+  <div class="card-head results-head">
+    <div>
+      <h2 id="about-h">Live results</h2>
+      <p class="card-sub">The run you just started, streaming step by step. Each run gets its own sandbox.</p>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm results-hide" data-results-hide
+            aria-controls="run-results">Hide results</button>
+  </div>
+  <p id="demo-status-results" class="run-status" aria-hidden="true"></p>
+  <p class="fine">No login needed. Each run uses synthetic documents in an isolated sandbox with a simulated clock.
+     Steps marked <span class="mode simulated">simulated</span> stand in for live Box, Gemini, Gmail and Calendar;
+     steps marked <span class="mode local">local</span> run the real quarantine reader process on this server.
+     The public demo never sends email, creates calendar events or writes outside its sandbox.</p>
+
+  {% set k = None %}{% include "_kpis.html" %}
+
+  <section class="card" aria-labelledby="pipe-h">
+    <div class="card-head">
+      <h2 id="pipe-h">How every run executes</h2>
+      <p class="card-sub">Three isolated Sprites. Step counts appear as this run’s timeline arrives.</p>
+    </div>
+    {% include "_sprite_rail.html" %}
+  </section>
+
+  <div class="demo-grid">
+    <section class="card" aria-labelledby="res-h">
+      <div class="card-head">
+        <h2 id="res-h">Table of Contents</h2>
+        {% set sort_target = "demo-toc" %}{% include "_sort_control.html" %}
+        <p class="legend"><span class="badge badge-green">Verified</span> decided and proven
+          <span class="badge badge-gray">Open</span> undecided, assumed or not found</p>
+      </div>
+      <ul id="demo-toc" class="toc" data-empty="Choose a scenario above to run the agent. Results appear here."></ul>
+      <h3 class="sub-h">Morning check preview</h3>
+      <ul id="demo-alerts" class="alerts" data-empty="The 8:00 AM ET notifier preview appears after a run."></ul>
+    </section>
+
+    <section class="card" aria-labelledby="tl-h">
+      <div class="card-head">
+        <h2 id="tl-h">Agent Timeline</h2>
+        <p class="card-sub">Every step states whether it ran live, locally or simulated.</p>
+      </div>
+      <ol id="timeline" class="timeline" aria-live="polite" data-empty="Steps stream here as the agent runs."></ol>
+    </section>
+  </div>
+</section>

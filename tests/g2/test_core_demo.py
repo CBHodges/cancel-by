@@ -25,7 +25,7 @@ def _finish(client, scenario):
 
 def test_demo_page_is_public_and_lists_scenarios(web):
     html = web[0].get("/demo").text
-    assert "Walking Skeleton: F05 + WS01" in html and "Trick invoice" in html
+    assert "Quick Demo: 2 Contracts" in html and "Security Test: Fake Invoice Trap" in html
     assert "/login" not in web[0].get("/demo", follow_redirects=False).headers.get("location", "")
 
 

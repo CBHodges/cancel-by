@@ -40,7 +40,7 @@ def _spend(html):
 
 
 def test_demo_spend_metrics_are_at_the_top_and_defined(demo_html):
-    assert demo_html.index("spend-kpis") < demo_html.index('id="sample-list"') < demo_html.index('id="about-h"')
+    assert demo_html.index("spend-kpis") < demo_html.index('id="about-h"') < demo_html.index('id="sample-list"')
     spend = _spend(demo_html)
     assert "Total Annual Spend Tracked $12,545.88/yr $1,045.49/mo monthly equivalent · 10 contracts" in spend
     assert "Renewing Soon ($ at risk) $6,305.88/yr $525.49/mo monthly equivalent · 6 contracts" in spend

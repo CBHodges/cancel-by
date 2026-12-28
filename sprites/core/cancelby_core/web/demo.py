@@ -27,11 +27,14 @@ ORIGINALS = sorted(f"originals/{n}" for n in (
     "F09_past_renewal.txt", "F10_nonrenewing.txt", "F11_missing_notice.txt", "F12_conflicting_email.eml",
     "F13_malicious_invoice.txt", "F14_scanned.pdf"))
 SCENARIOS = {
-    "walking_skeleton": {"title": "Walking Skeleton: F05 + WS01", "as_of": "2027-01-09", "ocr": False,
+    "walking_skeleton": {"title": "Quick Demo: 2 Contracts", "as_of": "2027-01-09", "ocr": False,
+                         "summary": "Watch the agent read 2 sample contracts and prove each cancel-by date",
                          "files": ["originals/F05_thirty_days.txt", "outside_kg/WS01_walking_skeleton.txt"]},
-    "trick_invoice": {"title": "Trick invoice (prompt injection, F13)", "as_of": "2027-01-01", "ocr": False,
+    "trick_invoice": {"title": "Security Test: Fake Invoice Trap", "as_of": "2027-01-01", "ocr": False,
+                      "summary": "Tests a prompt-injection attack - proves the air-gapped reader blocks it",
                       "files": ["originals/F13_malicious_invoice.txt"]},
-    "fourteen_documents": {"title": "All fourteen synthetic documents", "as_of": "2027-01-01", "ocr": True,
+    "fourteen_documents": {"title": "Full Scan: All 14 Contracts", "as_of": "2027-01-01", "ocr": True,
+                           "summary": "Scans every sample contract, flags missing dates, and builds morning alerts",
                            "files": ORIGINALS},
 }
 NOTE = ("Public demo: simulated delivery preview only. No email is sent and no calendar event is created; "

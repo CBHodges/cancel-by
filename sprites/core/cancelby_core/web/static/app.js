@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initSamples();
   initSortControls();
   document.querySelectorAll("[data-scenario]").forEach((b) => b.addEventListener("click", () => startDemo(b.dataset.scenario)));
+  document.querySelectorAll("[data-results-hide]").forEach((b) => b.addEventListener("click", hideResults));
   document.querySelectorAll("[data-decision],[data-review],[data-action]").forEach((b) => b.addEventListener("click", () => ownerAction(b)));
   const form = document.getElementById("login-form");
   if (form) { form.addEventListener("submit", login); }

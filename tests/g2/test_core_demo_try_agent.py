@@ -1,4 +1,5 @@
-"""Judge demo first screen: the "Try the Live Agent" panel sits between the cost summary and the sample contracts."""
+"""Judge demo first screen: the "Try the Live Agent" panel (with its inline run results) sits between the cost
+summary and the sample contracts."""
 
 import re
 
@@ -22,8 +23,8 @@ def _panel(page):
 
 
 def test_try_agent_panel_order(html):
-    order = ['class="page-head"', 'id="sample-costs"', "spend-kpis", 'id="try-agent"', 'id="samples"',
-             'id="sample-list"', 'id="about-h"', 'id="demo-toc"', 'id="smart-agent"']
+    order = ['class="page-head"', 'id="sample-costs"', "spend-kpis", 'id="try-agent"', 'id="about-h"',
+             'id="demo-toc"', 'id="samples"', 'id="sample-list"', 'id="smart-agent"']
     positions = [html.index(marker) for marker in order]
     assert positions == sorted(positions)
 
@@ -32,11 +33,11 @@ def test_try_agent_panel_holds_every_live_control(html):
     panel = _panel(html)
     for scenario in ("walking_skeleton", "trick_invoice", "fourteen_documents"):
         assert f'data-scenario="{scenario}"' in panel
-    assert "Walking Skeleton: F05 + WS01" in panel and "Trick invoice" in panel
+    assert "Quick Demo: 2 Contracts" in panel and "Security Test: Fake Invoice Trap" in panel
     assert 'id="ask-form"' in panel and 'id="ask-q"' in panel and panel.count("data-ask-example=") == 4
     assert 'data-partner="briefing"' in panel and "Play Daily Briefing" in panel
     assert 'data-briefing-url="/api/demo/briefing/audio"' in panel and 'id="voice-file"' not in panel
-    assert 'id="demo-status"' in panel and 'href="#run-results"' in panel
+    assert 'id="demo-status"' in panel and 'id="run-results"' in panel
 
 
 def test_controls_are_moved_not_copied(html):
