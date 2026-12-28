@@ -66,23 +66,29 @@ def _recurring(view, primary, one_time):
     return view
 
 
-def summarize(candidates, gated=False):
-    """Cost view for one contract. gated=True withholds prices read from unconfirmed OCR document text."""
-    usable = [c for c in candidates if not (gated and c["source_kind"] == "document")]
-    if not usable:
-        return _base("needs_confirmation" if candidates else "not_stated")
+def _usable(candidates, gated):
+    return [c for c in candidates if not (gated and c["source_kind"] == "document")]
+
+
+def _partition(usable):
+    """Split usable candidates into recurring, one-time and loose (no clear period or per-unit) prices."""
     recurring = [c for c in usable if c["period"] in money.PER_YEAR and c["note"] != "per_unit"]
     one_time = [c for c in usable if c["period"] == "one_time" and c["note"] != "per_unit"]
     loose = [c for c in usable if c not in recurring and c not in one_time]
-    if _is_conflict(usable, recurring, one_time, loose):
-        view = _base("conflicting", usable)
-        view["headline"] = "Conflicting prices"
-        return view
-    primary = (recurring or one_time or loose)[0]
-    view = _base("recurring" if recurring else "one_time" if one_time else "period_not_stated",
-                 [primary] + [c for c in usable if c is not primary])
-    if recurring:
-        return _recurring(view, primary, one_time)
+    return recurring, one_time, loose
+
+
+def _conflicting(usable):
+    view = _base("conflicting", usable)
+    view["headline"] = "Conflicting prices"
+    return view
+
+
+def _status(recurring, one_time):
+    return "recurring" if recurring else "one_time" if one_time else "period_not_stated"
+
+
+def _stated(view, primary, one_time):
     _priced(view, primary, "one_time" if one_time else None)
     if one_time:
         view.update(one_time_cents=primary["amount_cents"], one_time_text=view["stated_text"], sort_rank=2,
@@ -91,3 +97,18 @@ def summarize(candidates, gated=False):
         view["note"] = NOTES[primary["note"]]
     view["headline"] = view["stated_text"]
     return view
+
+
+def summarize(candidates, gated=False):
+    """Cost view for one contract. gated=True withholds prices read from unconfirmed OCR document text."""
+    usable = _usable(candidates, gated)
+    if not usable:
+        return _base("needs_confirmation" if candidates else "not_stated")
+    recurring, one_time, loose = _partition(usable)
+    if _is_conflict(usable, recurring, one_time, loose):
+        return _conflicting(usable)
+    primary = (recurring or one_time or loose)[0]
+    view = _base(_status(recurring, one_time), [primary] + [c for c in usable if c is not primary])
+    if recurring:
+        return _recurring(view, primary, one_time)
+    return _stated(view, primary, one_time)

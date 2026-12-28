@@ -86,25 +86,35 @@ def _direction(toc):
     return direction.view(auto["direction"], "auto", auto["reason"])
 
 
+def _identity(toc, source):
+    return {"key": source.split("_", 1)[0] or toc["item"], "company": toc.get("company") or "Unknown company",
+            "source": source, "status": toc.get("uncertainty") or ""}
+
+
+def _checks(toc, fields, days, proven):
+    return {"ocr": fields.get("method") in ("ocr", "mixed") or toc.get("evidence") == "unchecked",
+            "upcoming": days is not None and days >= 0,
+            "review": not proven and toc.get("deadline") != "not_applicable"}
+
+
+def _decision_cost(toc):
+    return {"decision": toc.get("decision") or "not_decided", "cost": toc.get("cost") or no_cost([]),
+            "cost_key": toc.get("cost_key") or toc["item"], "cost_counted": bool(toc.get("cost_counted"))}
+
+
 def row(toc, fields):
     """One display row: proven vs open is decided by the engine's evidence and deadline status only."""
     days = toc.get("days_remaining") if toc.get("date") else None
     proven = toc.get("evidence") == "verified" and toc.get("deadline") in PROVEN
     quotes = [q for q in toc.get("proof_quotes") or [] if q.get("quote")]
     source = toc.get("source_fixture") or ""
-    return {"key": source.split("_", 1)[0] or toc["item"], "company": toc.get("company") or "Unknown company",
-            "source": source, "status": toc.get("uncertainty") or "", "proven": proven,
+    return {**_identity(toc, source), "proven": proven,
             "decision_label": toc.get("decision_label") or "", "cancel_by": toc.get("date"),
             "days_remaining": days, "days_text": _days_text(days), "urgency": _urgency(days),
             "renewal": renewal_text(fields, toc), "notice": notice_text(fields, toc),
-            "renews": renews_text(fields, toc), "flag": flag_text(fields),
-            "ocr": fields.get("method") in ("ocr", "mixed") or toc.get("evidence") == "unchecked",
-            "upcoming": days is not None and days >= 0,
-            "review": not proven and toc.get("deadline") != "not_applicable",
+            "renews": renews_text(fields, toc), "flag": flag_text(fields), **_checks(toc, fields, days, proven),
             "quotes": [{"field": str(q.get("field") or "").replace("_", " "), "quote": q["quote"]} for q in quotes],
-            "decision": toc.get("decision") or "not_decided", "cost": toc.get("cost") or no_cost([]),
-            "cost_key": toc.get("cost_key") or toc["item"], "cost_counted": bool(toc.get("cost_counted")),
-            **_direction(toc)}
+            **_decision_cost(toc), **_direction(toc)}
 
 
 def build(toc_rows, fields_by_item):
