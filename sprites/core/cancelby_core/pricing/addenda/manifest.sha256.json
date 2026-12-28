@@ -1,0 +1,155 @@
+{
+  "version": "1.0",
+  "purpose": "Clearly labelled synthetic pricing addenda for the synthetic demo fixtures. The frozen fixtures state no prices; these separate documents do, and Cancel-By extracts their prices with the same deterministic code it uses for every document. Each addendum attaches only to the exact fixture bytes named by attaches_to_sha256.",
+  "fixtures_manifest": "fixtures/manifest.sha256.json",
+  "known_fixture_sha256": {
+    "F01": "1636339cc23fc5fb1c70ac1c244c687fe759d0eda624dafafb758b3d301c261a",
+    "F02": "cf98ce3a83348ee7d35b41e9285d09146128e4a951d89f40de03989c02790809",
+    "F03": "f2c1bd5389975e8ecd88f19dd953181236ea089dd7077e5a97d3752079430da2",
+    "F04": "97fce0628a57c9eec2aa0ce2c0ca693b40e1c8baff75ae1f68ff1e63a5d684d4",
+    "F05": "d287d918c2040188fa083a0c752d7e2b8fe94c5c909539ec2c56309fc288a29c",
+    "F06": "0cbc03bda7816f0b6f39ac033a6619ff777ca7cff2fa510c56f5b26d3a9225a8",
+    "F07": "9001230c04b75381b8248b4b873fa55584188c319fd4545fec016019099f9a92",
+    "F08": "79ceddf64a6a53bd1754d39680b4bb77e8b1d2d1935192f1ed92ee7e01ec2677",
+    "F09": "20cf9e90656ef78805810959aeecc24fd894fea8b5ee25776b707722576e218c",
+    "F10": "e2b61e3d76819045d027849f7f5c4c274c528e4af08018ca6d26d917c83d5d88",
+    "F11": "b0908ed106a71393b9d1acadd80106082d0f55910f33b01bd6dd214761ddb103",
+    "F12": "1330a011353f5e81f522ef6317f9c98a42f6b55c551d541ec29184ae664e2d17",
+    "F13": "10e35d9d4fb675a3b7f3bb70dbed422ed2305c3210086cd2712e1589eed9ea8d",
+    "F14": "3d82349c683c59f0ba3f33f8c4e912dafa2d31f427e8c5705283faff030a9a60",
+    "F14_blank_variant": "5b22b07f9019a24022d205c192ff91f15e920770deedba9d1556f781e9d33d47",
+    "WS01": "70600c5289bbe8e9280da7777ffd2d8b9488fd3f54e3ab6a85e65eb5102faf5f"
+  },
+  "files": [
+    {
+      "id": "F01-PRICING",
+      "attaches_to": "F01",
+      "attaches_to_sha256": "1636339cc23fc5fb1c70ac1c244c687fe759d0eda624dafafb758b3d301c261a",
+      "company": "Aster Lantern Demo Ltd.",
+      "subscription_id": "ASTER-MONTHLY-01",
+      "path": "F01_pricing_addendum.txt",
+      "byte_length": 326,
+      "sha256": "22e00d0306b0da114597bc8ea45540c703039047d48f6169013a3d83f260804b"
+    },
+    {
+      "id": "F02-PRICING",
+      "attaches_to": "F02",
+      "attaches_to_sha256": "cf98ce3a83348ee7d35b41e9285d09146128e4a951d89f40de03989c02790809",
+      "company": "Birch Meridian Demo Ltd.",
+      "subscription_id": "BIRCH-ANNUAL-02",
+      "path": "F02_pricing_addendum.txt",
+      "byte_length": 351,
+      "sha256": "f3334416a38e4e55b9b0ca7607187d60dd0ce52320fe80aebe8960c9a4966ceb"
+    },
+    {
+      "id": "F03-PRICING",
+      "attaches_to": "F03",
+      "attaches_to_sha256": "f2c1bd5389975e8ecd88f19dd953181236ea089dd7077e5a97d3752079430da2",
+      "company": "Cedar Prism Demo Ltd.",
+      "subscription_id": "CEDAR-TRIAL-03",
+      "path": "F03_pricing_addendum.txt",
+      "byte_length": 309,
+      "sha256": "8e7f6716d879def7dd456e586985b2dc91767f2b799618c178858e02100b1218"
+    },
+    {
+      "id": "F04-PRICING",
+      "attaches_to": "F04",
+      "attaches_to_sha256": "97fce0628a57c9eec2aa0ce2c0ca693b40e1c8baff75ae1f68ff1e63a5d684d4",
+      "company": "Dune Orbit Demo Ltd.",
+      "subscription_id": "DUNE-EXPLICIT-04",
+      "path": "F04_pricing_addendum.txt",
+      "byte_length": 288,
+      "sha256": "6574613947cfffdddc12a2b947ea65431c3877652532e54ef836e7e5f49f7dae"
+    },
+    {
+      "id": "F05-PRICING",
+      "attaches_to": "F05",
+      "attaches_to_sha256": "d287d918c2040188fa083a0c752d7e2b8fe94c5c909539ec2c56309fc288a29c",
+      "company": "Ember Vale Demo Ltd.",
+      "subscription_id": "EMBER-DAYS-05",
+      "path": "F05_pricing_addendum.txt",
+      "byte_length": 338,
+      "sha256": "0c424d423255132f6fcadaca94c75d9e94a1d2ae6fb7cb4ec91424cdeb7b501f"
+    },
+    {
+      "id": "F06-PRICING",
+      "attaches_to": "F06",
+      "attaches_to_sha256": "0cbc03bda7816f0b6f39ac033a6619ff777ca7cff2fa510c56f5b26d3a9225a8",
+      "company": "Fern Atlas Demo Ltd.",
+      "subscription_id": "FERN-MONTHS-06",
+      "path": "F06_pricing_addendum.txt",
+      "byte_length": 298,
+      "sha256": "49cd2d4b916dc8d96890ca57e06fb19a5b43fa067df613f86d8d669fcfb760f3"
+    },
+    {
+      "id": "F07-PRICING",
+      "attaches_to": "F07",
+      "attaches_to_sha256": "9001230c04b75381b8248b4b873fa55584188c319fd4545fec016019099f9a92",
+      "company": "Grove Pixel Demo Ltd.",
+      "subscription_id": "GROVE-WEEKDAYS-07",
+      "path": "F07_pricing_addendum.txt",
+      "byte_length": 281,
+      "sha256": "f8da2ad3f9439b8eb103827467f105ed8be106fb3e55bd0c17cfb38e8e644198"
+    },
+    {
+      "id": "F08-PRICING",
+      "attaches_to": "F08",
+      "attaches_to_sha256": "79ceddf64a6a53bd1754d39680b4bb77e8b1d2d1935192f1ed92ee7e01ec2677",
+      "company": "Halo Quill Demo Ltd.",
+      "subscription_id": "HALO-LEAP-08",
+      "path": "F08_pricing_addendum.txt",
+      "byte_length": 281,
+      "sha256": "0cb6bfde078818ff4ac9346d332194c70b582f1e50b496a37eb48eb3d0cfd6cd"
+    },
+    {
+      "id": "F09-PRICING",
+      "attaches_to": "F09",
+      "attaches_to_sha256": "20cf9e90656ef78805810959aeecc24fd894fea8b5ee25776b707722576e218c",
+      "company": "Indigo Crest Demo Ltd.",
+      "subscription_id": "INDIGO-ROLL-09",
+      "path": "F09_pricing_addendum.txt",
+      "byte_length": 283,
+      "sha256": "e310ac11c5eebfe47db52eddba86be27840e2ec96c5360d7bc12f3c453ca6063"
+    },
+    {
+      "id": "F10-PRICING",
+      "attaches_to": "F10",
+      "attaches_to_sha256": "e2b61e3d76819045d027849f7f5c4c274c528e4af08018ca6d26d917c83d5d88",
+      "company": "Juniper Tide Demo Ltd.",
+      "subscription_id": "JUNIPER-FIXED-10",
+      "path": "F10_pricing_addendum.txt",
+      "byte_length": 364,
+      "sha256": "b09eb1b32d629d478ae71ecd733eac9c4a9cf2326d859f390bee22a575d346fa"
+    },
+    {
+      "id": "F11-PRICING",
+      "attaches_to": "F11",
+      "attaches_to_sha256": "b0908ed106a71393b9d1acadd80106082d0f55910f33b01bd6dd214761ddb103",
+      "company": "Kestrel Beam Demo Ltd.",
+      "subscription_id": "KESTREL-MISSING-11",
+      "path": "F11_pricing_addendum.txt",
+      "byte_length": 330,
+      "sha256": "ee2a3dfaefd9306f479512b099dd63ace6da8aca2e962b23eb5e2231bde13b5f"
+    },
+    {
+      "id": "F14-PRICING",
+      "attaches_to": "F14",
+      "attaches_to_sha256": "3d82349c683c59f0ba3f33f8c4e912dafa2d31f427e8c5705283faff030a9a60",
+      "company": "Maple Vector Demo Ltd.",
+      "subscription_id": "MAPLE-SCAN-14",
+      "path": "F14_pricing_addendum.txt",
+      "byte_length": 277,
+      "sha256": "c9642f88618ec904affda0892adbd17cf250371545f73fdd965ea30224a81b07"
+    },
+    {
+      "id": "WS01-PRICING",
+      "attaches_to": "WS01",
+      "attaches_to_sha256": "70600c5289bbe8e9280da7777ffd2d8b9488fd3f54e3ab6a85e65eb5102faf5f",
+      "company": "Summit Harbor Demo Ltd.",
+      "subscription_id": "SUMMIT-WALK-01",
+      "path": "WS01_pricing_addendum.txt",
+      "byte_length": 294,
+      "sha256": "ee1554aaddb799cdbfec6fb4af3db20aa795d1ae98c84e4524119f27ab2dfd6e"
+    }
+  ]
+}

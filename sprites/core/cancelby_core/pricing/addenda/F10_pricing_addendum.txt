@@ -1,0 +1,7 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F10_nonrenewing.txt
+Company: Juniper Tide Demo Ltd.
+Subscription ID: JUNIPER-FIXED-10.
+One-time contract fee: $5,000.00, paid once at signing.
+This fixed-term contract has no recurring subscription price.
+All amounts in this addendum are synthetic demonstration values in US dollars.

@@ -1,0 +1,6 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F08_leap_year.txt
+Company: Halo Quill Demo Ltd.
+Subscription ID: HALO-LEAP-08.
+Annual contract price: $1,200.00 per year.
+All amounts in this addendum are synthetic demonstration values in US dollars.

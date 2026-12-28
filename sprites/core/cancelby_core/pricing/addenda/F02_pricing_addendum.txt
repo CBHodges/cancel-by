@@ -1,0 +1,7 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F02_annual_contract.pdf
+Company: Birch Meridian Demo Ltd.
+Subscription ID: BIRCH-ANNUAL-02.
+Annual subscription price: $2,880.00 per year, billed annually.
+Early termination penalty: $500.00.
+All amounts in this addendum are synthetic demonstration values in US dollars.

@@ -1,12 +1,14 @@
 // Cancel-By public judge demo: start a sandboxed scenario, poll its live Agent Timeline and summarize the result.
 "use strict";
 
-function renderAlerts(previews) {
+function renderAlerts(previews, items) {
   const alerts = document.getElementById("demo-alerts");
+  const costs = {};
+  (items || []).forEach((r) => { if (r.cost) { costs[r.item] = r.cost.headline; } });
   alerts.textContent = "";
   previews.forEach((a) => alerts.appendChild(el("li", "", a.item + ": deadline " + a.deadline + " (" +
-    a.days_remaining + " days) · email " + (a.email ? "would be sent (simulated)" : "not due") +
-    " · calendar " + a.calendar_event + " (simulated)")));
+    a.days_remaining + " days) · cost " + (costs[a.item] || "Cost not stated") + " · email " +
+    (a.email ? "would be sent (simulated)" : "not due") + " · calendar " + a.calendar_event + " (simulated)")));
 }
 
 // KPI strip: counts derived only from the finished run's Table of Contents rows (null clears to a dash).
@@ -41,7 +43,7 @@ async function pollDemo(runId, after) {
   if (!view.done) { setTimeout(() => pollDemo(runId, last), 400); return; }
   say("demo-status", view.error ? "Run failed: " + view.error : "Done. " + view.note);
   renderToc(document.getElementById("demo-toc"), view.items);
-  renderAlerts(view.alert_preview);
+  renderAlerts(view.alert_preview, view.items);
   renderKpis(view.error ? null : view.items);
 }
 

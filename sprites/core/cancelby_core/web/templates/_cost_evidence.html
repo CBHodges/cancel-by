@@ -1,0 +1,10 @@
+{# Exact price quote(s) behind a cost view `c`; addendum quotes are labelled as synthetic pricing addenda. #}
+{% if c.quotes %}
+<div class="cost-evidence">
+  <span class="cost-evidence-label">Cost evidence — exact quote{{ "s" if c.quotes | length > 1 }}</span>
+  {% for q in c.quotes %}
+  <figure class="cost-evidence-item"><blockquote class="cost-quote">{{ q.quote }}</blockquote>
+    <figcaption class="proof-field">{% if q.source_kind == "addendum" %}Synthetic pricing addendum {% endif %}<span class="src-tag">{{ q.source }}</span></figcaption></figure>
+  {% endfor %}
+</div>
+{% endif %}

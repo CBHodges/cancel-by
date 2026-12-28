@@ -1,0 +1,14 @@
+{# Contract cost for one row or item: `c` is a cost view from pricing/summary.py (never an estimate). #}
+<div class="cost cost-{{ c.status }}" aria-label="Contract cost">
+  {% if c.status == "recurring" %}
+  <span class="cost-main num">{{ c.monthly_text }}</span>
+  <span class="cost-main cost-annual num">{{ c.annual_text }}</span>
+  {% if c.note %}<span class="cost-note">{{ c.note }}</span>{% endif %}
+  {% elif c.status in ("one_time", "period_not_stated") %}
+  <span class="cost-main num">{{ c.stated_text }}</span>
+  <span class="cost-note">{{ c.note }}</span>
+  {% else %}
+  <span class="cost-none">{{ c.headline }}</span>
+  {% if c.status != "not_stated" %}<span class="cost-note">{{ c.note }}</span>{% endif %}
+  {% endif %}
+</div>

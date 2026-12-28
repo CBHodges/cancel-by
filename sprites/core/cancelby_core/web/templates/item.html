@@ -23,6 +23,15 @@
      ({{ d.engine or "no engine" }}) · Seen {{ d.occurrences }} time(s)</p>
 </section>
 
+{% set c = d.cost %}
+<section class="card cost-card" aria-labelledby="cost-h">
+  <div class="card-head"><h2 id="cost-h">Contract cost</h2>
+    <p class="card-sub">Read only from document text (or its labelled synthetic pricing addendum); never estimated. Monthly and annual amounts are exact cent conversions of the stated price.</p></div>
+  {% include "_cost_cell.html" %}
+  {% if c.stated_text %}<p class="cost-stated">Stated price: <strong class="num">{{ c.stated_text }}</strong></p>{% endif %}
+  {% include "_cost_evidence.html" %}
+</section>
+
 <section class="card" aria-labelledby="decide-h">
   <div class="card-head"><h2 id="decide-h">Your decision</h2>
     <p class="note">Plan to cancel records intent only; Cancel-By never cancels or pays anything.</p></div>

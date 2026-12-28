@@ -16,7 +16,7 @@ from .demo import SCENARIOS, DemoRuns
 SCENARIO = "fourteen_documents"
 AS_OF = SCENARIOS[SCENARIO]["as_of"]
 _LOCK = threading.Lock()
-_CACHE = {}
+_CACHE: dict[str, dict] = {}
 
 
 def _compute(fixtures_dir):

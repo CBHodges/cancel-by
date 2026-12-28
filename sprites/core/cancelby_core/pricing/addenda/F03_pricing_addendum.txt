@@ -1,0 +1,6 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F03_trial.eml
+Company: Cedar Prism Demo Ltd.
+Subscription ID: CEDAR-TRIAL-03.
+After the free trial ends, the subscription price is $240.00 per month.
+All amounts in this addendum are synthetic demonstration values in US dollars.

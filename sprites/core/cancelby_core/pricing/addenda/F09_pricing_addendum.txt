@@ -1,0 +1,6 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F09_past_renewal.txt
+Company: Indigo Crest Demo Ltd.
+Subscription ID: INDIGO-ROLL-09.
+Subscription price: $75.00 per month.
+All amounts in this addendum are synthetic demonstration values in US dollars.

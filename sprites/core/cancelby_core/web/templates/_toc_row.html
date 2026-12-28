@@ -1,6 +1,7 @@
 {% set days = row.days_remaining %}
 {% if days is none %}{% set urgency = "none" %}{% elif days < 0 %}{% set urgency = "past" %}{% elif days <= 7 %}{% set urgency = "urgent" %}{% elif days <= 30 %}{% set urgency = "soon" %}{% else %}{% set urgency = "later" %}{% endif %}
-<li class="toc-row {{ row.color }}">
+{% set c = row.cost %}{% set counted = row.cost_counted %}
+<li class="toc-row has-cost {{ row.color }}" data-cancel-by="{{ row.date or '' }}" data-order="{{ row.order or 0 }}" {% include "_cost_attrs.html" %}>
   <div class="toc-main">
     <a class="toc-company" href="/items/{{ row.item }}">{{ row.company }}</a>
     <span class="toc-meta">{% if row.source_fixture %}<span class="src-tag">{{ row.source_fixture }}</span>{% endif %}
@@ -10,7 +11,9 @@
     <span class="badge badge-{{ row.color }}" aria-label="Status {{ row.color }}">{{ "Verified" if row.color == "green" else "Open" }}</span>
     <span class="uncertainty {{ 'is-proven' if row.proof_quotes else 'is-gap' }}">{{ row.uncertainty }}</span>
   </div>
+  {% include "_cost_cell.html" %}
   <div class="deadline due-{{ urgency }}">{% if row.date %}<span class="due-date num">Cancel by {{ row.date }}</span>{% if days is not none %}<span class="due-days num">{% if days == -1 %}1 day ago{% elif days < 0 %}{{ -days }} days ago{% elif days == 0 %}today{% elif days == 1 %}1 day left{% else %}{{ days }} days left{% endif %}</span>{% endif %}{% else %}<span class="due-none">No deadline selected</span>{% endif %}</div>
+  {% include "_cost_evidence.html" %}
   {% if row.proof_quotes %}
   <details class="proof">
     <summary class="proof-label">Proof — exact quotes from the document <span class="proof-count">{{ row.proof_quotes | length }} verified</span>{% if row.source_fixture %} <span class="src-tag">{{ row.source_fixture }}</span>{% endif %}</summary>

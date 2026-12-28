@@ -1,0 +1,6 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F07_weekdays.txt
+Company: Grove Pixel Demo Ltd.
+Subscription ID: GROVE-WEEKDAYS-07.
+Subscription price: $12.50 per month.
+All amounts in this addendum are synthetic demonstration values in US dollars.

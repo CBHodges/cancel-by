@@ -1,0 +1,6 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: WS01_walking_skeleton.txt
+Company: Summit Harbor Demo Ltd.
+Subscription ID: SUMMIT-WALK-01.
+Annual contract price: $2,400.00 per year.
+All amounts in this addendum are synthetic demonstration values in US dollars.

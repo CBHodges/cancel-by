@@ -1,0 +1,33 @@
+/* Cancel-By contract cost: cost column on every contract row, cost evidence quotes, spend metrics and sort. */
+.toc-row.has-cost { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .9fr); }
+.cost { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; min-width: 0; }
+.cost-main { font-weight: 700; font-size: 1.0625rem; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+.cost-annual { font-size: .9375rem; color: var(--brand-deep); }
+.cost-note { font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; }
+.cost-none { font-size: .875rem; font-weight: 600; color: #475569; font-style: italic; }
+.cost-conflicting .cost-none, .cost-needs_confirmation .cost-none { color: var(--amber); }
+.cost-evidence { grid-column: 1 / -1; margin: .2rem 0 0; padding: .55rem .8rem; background: var(--slate-soft);
+                 border: 1px solid var(--border); border-radius: 10px; min-width: 0; }
+.cost-evidence-label { display: block; font-size: .6875rem; font-weight: 600; text-transform: uppercase;
+                       letter-spacing: .06em; color: var(--muted); }
+.cost-evidence-item { margin: .3rem 0 0; }
+.cost-quote { margin: 0; font-size: .875rem; color: var(--ink); overflow-wrap: anywhere; }
+.cost-quote::before { content: "\201C"; }
+.cost-quote::after { content: "\201D"; }
+.cost-card .cost { margin: .25rem 0 .5rem; }
+.cost-card .cost-main { font-size: 1.5rem; }
+.cost-stated { margin: .25rem 0; font-size: .875rem; color: var(--ink-2); }
+.spend-kpis { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr); }
+.kpi-spend::before, .kpi-risk::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; }
+.kpi-spend::before { background: var(--brand); }
+.kpi-risk::before { background: var(--amber); }
+.kpi-def { margin: .4rem 0 0; font-size: .75rem; line-height: 1.4; color: var(--muted); }
+.sort-control { margin: 0 0 .75rem; }
+@media (max-width: 64rem) {
+  .toc-row.has-cost { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .spend-kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .toc-row.has-cost, .spend-kpis { grid-template-columns: minmax(0, 1fr); }
+}
+.cost-evidence .proof-field, .cost-evidence .src-tag { text-transform: none; letter-spacing: 0; }

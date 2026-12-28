@@ -7,6 +7,7 @@
   <p class="card-sub">The agent already read these {{ s.total }} bundled synthetic documents. Every proven deadline cites
     the exact source quote; conflicts, missing notice, non-renewing terms and unconfirmed scans stay open instead of guessed.</p>
   {% if samples.ready %}
+  {% set sp = s.spend %}{% set spend_scope = "samples" %}{% include "_spend.html" %}
   <p class="samples-summary"><strong class="num">{{ s.upcoming }}</strong> upcoming cancel-by dates ·
     <strong class="num">{{ s.review }}</strong> need review · <strong class="num">{{ s.quotes }}</strong> verified quotes
     {% if s.next %}· next: <strong>{{ s.next.company }}</strong>, cancel by <span class="num">{{ s.next.cancel_by }}</span>{% endif %}</p>
@@ -16,12 +17,14 @@
     <button type="button" class="seg" data-sample-filter="review" aria-pressed="false">Needs review ({{ s.review }})</button>
     <button type="button" class="seg" data-sample-filter="decided" aria-pressed="false">My choices</button>
   </div>
+  {% set sort_target = "sample-list" %}{% include "_sort_control.html" %}
   <p id="samples-status" class="run-status" role="status" aria-live="polite"></p>
   <ul id="sample-list" class="toc samples">
-    {% for r in samples.rows %}
-    <li class="toc-row sample-row {{ 'green' if r.proven else 'gray' }}" data-sample="{{ r.key }}"
+    {% for r in samples.rows %}{% set c = r.cost %}{% set counted = r.cost_counted %}
+    <li class="toc-row has-cost sample-row {{ 'green' if r.proven else 'gray' }}" data-sample="{{ r.key }}"
         data-upcoming="{{ 1 if r.upcoming else 0 }}" data-review="{{ 1 if r.review else 0 }}"
-        data-cancel-by="{{ r.cancel_by or '' }}">
+        data-cancel-by="{{ r.cancel_by or '' }}" data-order="{{ loop.index0 }}"
+        data-days="{{ r.days_remaining if r.days_remaining is not none else '' }}" {% include "_cost_attrs.html" %}>
       <div class="toc-main">
         <strong class="toc-company">{{ r.company }}</strong>
         <span class="toc-meta"><span class="src-tag">{{ r.source }}</span>
@@ -31,6 +34,7 @@
         <span class="badge {{ 'badge-green' if r.proven else 'badge-gray' }}">{{ "Proven" if r.proven else "Open" }}</span>
         <span class="uncertainty {{ 'is-proven' if r.proven else 'is-gap' }}">{{ r.status }}</span>
       </div>
+      {% include "_cost_cell.html" %}
       <div class="deadline due-{{ r.urgency }}">
         {% if r.cancel_by %}<span class="due-date num">Cancel by {{ r.cancel_by }}</span>
         <span class="due-days num">{{ r.days_text }}</span>
@@ -41,6 +45,7 @@
         <div><dt>Notice window</dt><dd>{{ r.notice }}</dd></div>
         <div><dt>Renewal terms</dt><dd>{{ r.renews }}</dd></div>
       </dl>
+      {% include "_cost_evidence.html" %}
       {% if r.flag %}<p class="fine sample-gap">{{ r.flag }}</p>{% endif %}
       {% if r.quotes %}
       <div class="proof">

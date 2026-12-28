@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from ..calendar_feed.feed_token import ensure_token
+from ..pricing import rollup
 from . import kpis, views
 from .workos_auth import is_configured
 from .auth import COOKIE
@@ -42,9 +43,10 @@ def dashboard(request: Request):
     if session is None:
         return RedirectResponse("/login", status_code=303)
     agent, settings = request.app.state.agent, request.app.state.settings
-    rows = views.toc(agent)
+    rows = rollup.sort_rows(views.toc(agent), "deadline")
     return _render(request, "dashboard.html", {
         "title": "Table of Contents", "session": session, "rows": rows, "kpis": kpis.summarize(rows),
+        "spend": rollup.summarize(rows),
         "status": views.status_strip(agent, settings),
         "feed_url": feed_url(request, ensure_token(agent.ops), getattr(settings, "public_url", None))})
 

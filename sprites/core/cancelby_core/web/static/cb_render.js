@@ -93,8 +93,10 @@ function deadlineNode(row) {
   return box;
 }
 
-function tocRow(row, quotes) {
-  const li = el("li", "toc-row " + row.color);
+function tocRow(row, quotes, order) {
+  const li = el("li", "toc-row has-cost " + row.color);
+  li.dataset.cancelBy = row.date || "";
+  if (row.cost) { setCostData(li, row.cost, row.cost_counted, order); } else { li.dataset.order = String(order); }
   const main = el("div", "toc-main");
   main.appendChild(el("strong", "toc-company", row.company));
   const meta = el("span", "toc-meta");
@@ -106,16 +108,20 @@ function tocRow(row, quotes) {
   badge.setAttribute("aria-label", "Status " + row.color);
   status.appendChild(badge);
   status.appendChild(el("span", "uncertainty " + (quotes.length ? "is-proven" : "is-gap"), row.uncertainty));
-  [main, status, deadlineNode(row)].forEach((node) => li.appendChild(node));
+  [main, status].forEach((node) => li.appendChild(node));
+  if (row.cost) { li.appendChild(costNode(row.cost)); }
+  li.appendChild(deadlineNode(row));
+  if (row.cost && row.cost.quotes.length) { li.appendChild(costEvidence(row.cost)); }
   return li;
 }
 
 function renderToc(list, rows) {
   list.textContent = "";
-  rows.forEach((row) => {
+  rows.forEach((row, index) => {
     const quotes = Array.isArray(row.proof_quotes) ? row.proof_quotes : [];
-    const li = tocRow(row, quotes);
+    const li = tocRow(row, quotes, index);
     if (quotes.length) { li.appendChild(renderProof(quotes, row.source_fixture)); }
     list.appendChild(li);
   });
+  if (list.id) { sortContracts(list.id, currentSort(list.id)); }
 }

@@ -1,0 +1,7 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F11_missing_notice.txt
+Company: Kestrel Beam Demo Ltd.
+Subscription ID: KESTREL-MISSING-11.
+Subscription price: $99.00.
+These pricing terms do not state a billing period.
+All amounts in this addendum are synthetic demonstration values in US dollars.

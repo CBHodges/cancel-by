@@ -1,0 +1,6 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F04_explicit_timezone.txt
+Company: Dune Orbit Demo Ltd.
+Subscription ID: DUNE-EXPLICIT-04.
+Subscription price: $49.00 per month.
+All amounts in this addendum are synthetic demonstration values in US dollars.

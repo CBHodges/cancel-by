@@ -1,5 +1,6 @@
 """View models for HTML pages and the JSON API: item detail with quote highlights, status strip, calendar links."""
 
+from ..analysis import costs
 from ..analysis.status import DECISION_LABELS, is_green, uncertainty_label
 from ..analysis.verified_records import build as verified_records
 from ..calendar_feed import entries
@@ -52,7 +53,7 @@ def item_detail(agent, item_id):
         "verified_records": verified_records(item_id, artifact, claims, result, review) if artifact else [],
         "history": agent.items.decision_history(item_id), "user_values": agent.items.user_values(item_id),
         "occurrences": len(agent.evidence.occurrences(item["document_id"])),
-        "calendar": calendar_links(agent, item_id),
+        "calendar": calendar_links(agent, item_id), "cost": costs.item_cost(agent, item_id),
     }
 
 
@@ -74,8 +75,8 @@ def calendar_links(agent, item_id):
 
 
 def toc(agent):
-    """Table of Contents rows (green verified-and-decided vs gray) with calendar links on verified rows."""
-    rows = state.table_of_contents(agent)
+    """Table of Contents rows (green verified-and-decided vs gray) with calendar links and contract cost."""
+    rows = costs.attach(agent, state.table_of_contents(agent))
     for row in rows:
         row["calendar"] = calendar_links(agent, row["item"])
     return rows

@@ -1,0 +1,28 @@
+{# Spend metrics `sp` from pricing/rollup.py; `spend_scope` names the list the browser may re-total. #}
+<div class="kpis spend-kpis" role="group" aria-label="Contract spend" data-spend-scope="{{ spend_scope }}"
+         data-spend-currency="{{ sp.currency }}" data-spend-window="{{ sp.window_days }}">
+  <div class="kpi kpi-spend">
+    <p class="kpi-label">Total Annual Spend Tracked</p>
+    <p class="kpi-value num" data-spend="annual">{{ sp.annual_text }}</p>
+    <p class="kpi-note"><strong class="num" data-spend="annual-monthly">{{ sp.annual_monthly_text }}</strong> monthly equivalent
+      · <span class="num" data-spend="count">{{ sp.count }}</span> contract{{ "s" if sp.count != 1 }}</p>
+    <p class="kpi-def">Annual equivalent of every stated recurring price (monthly ×12, quarterly ×4). Contracts marked
+      Plan to cancel, one-time costs and contracts without a stated recurring price are left out.</p>
+  </div>
+  <div class="kpi kpi-risk">
+    <p class="kpi-label">Renewing Soon ($ at risk)</p>
+    <p class="kpi-value num" data-spend="soon">{{ sp.soon_text }}</p>
+    <p class="kpi-note"><strong class="num" data-spend="soon-monthly">{{ sp.soon_monthly_text }}</strong> monthly equivalent
+      · <span class="num" data-spend="soon-count">{{ sp.soon_count }}</span> contract{{ "s" if sp.soon_count != 1 }}</p>
+    <p class="kpi-def">Recurring spend on contracts whose cancel-by date is in the next {{ sp.window_days }} days and that
+      have no Keep or Plan to cancel decision yet.</p>
+  </div>
+  <div class="kpi kpi-side">
+    <p class="kpi-label">Not in totals</p>
+    <p class="kpi-value num">{{ sp.unpriced }}</p>
+    <p class="kpi-note">contract{{ "s" if sp.unpriced != 1 }} with cost not stated, unclear or awaiting confirmation</p>
+    <p class="kpi-def">One-time costs (separate): <span class="num">{{ sp.one_time_text }}</span> across {{ sp.one_time_count }}
+      · Plan to cancel: <span class="num" data-spend="cancel">{{ sp.cancel_text }}</span>
+      {% for o in sp.others %}· {{ o.currency }} not converted: <span class="num">{{ o.annual_text }}</span> {% endfor %}</p>
+  </div>
+</div>

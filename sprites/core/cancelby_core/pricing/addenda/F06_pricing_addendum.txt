@@ -1,0 +1,6 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F06_three_months.pdf
+Company: Fern Atlas Demo Ltd.
+Subscription ID: FERN-MONTHS-06.
+Contract price: $450.00 per quarter, billed quarterly.
+All amounts in this addendum are synthetic demonstration values in US dollars.

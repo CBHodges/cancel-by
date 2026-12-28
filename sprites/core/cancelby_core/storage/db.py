@@ -44,6 +44,9 @@ CREATE TABLE IF NOT EXISTS notifier_runs (
   run_key TEXT PRIMARY KEY, logical_date TEXT NOT NULL, status TEXT NOT NULL, trigger TEXT NOT NULL,
   finished_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS costs (
+  document_id INTEGER PRIMARY KEY REFERENCES documents(id), artifact_id INTEGER, version TEXT NOT NULL,
+  candidates_json TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (
   token_sha256 TEXT PRIMARY KEY, csrf TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL);
 """

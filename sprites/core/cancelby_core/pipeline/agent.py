@@ -10,6 +10,7 @@ from ..evidence.verify import verify_all
 from ..extraction.candidates import CandidateError
 from ..extraction.gemini import GeminiResponseError
 from ..extraction.gemini import NotConnectedError as GeminiNotConnected
+from ..storage.cost_store import CostStore
 from ..storage.evidence_store import EvidenceStore
 from ..storage.item_store import ItemStore
 from ..storage.ops_store import OpsStore
@@ -31,6 +32,7 @@ class Agent:
         self.evidence = EvidenceStore(db, clock)
         self.items = ItemStore(db, clock)
         self.ops = OpsStore(db, clock)
+        self.costs = CostStore(db, clock)
 
     def timeline(self, run_id=None):
         """New (or resumed) timeline for a run."""

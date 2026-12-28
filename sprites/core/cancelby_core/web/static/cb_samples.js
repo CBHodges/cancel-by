@@ -64,12 +64,14 @@ function chooseSample(button) {
   saveSampleChoices(choices);
   applySampleChoice(row, choice);
   filterSamples(currentSampleFilter());
+  recomputeSampleSpend();
 }
 
 function resetSamples() {
   saveSampleChoices({});
   document.querySelectorAll("[data-sample]").forEach((row) => applySampleChoice(row, null));
   filterSamples(currentSampleFilter());
+  recomputeSampleSpend();
 }
 
 function initSamples() {
@@ -78,6 +80,7 @@ function initSamples() {
     const saved = choices[row.dataset.sample];
     if (saved === "keep" || saved === "cancel") { applySampleChoice(row, saved); }
   });
+  recomputeSampleSpend();
   document.querySelectorAll("[data-sample-filter]").forEach((b) => {
     b.addEventListener("click", () => filterSamples(b.dataset.sampleFilter));
   });

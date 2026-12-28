@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% set page_class = "demo" %}
 {% block eyebrow %}<p class="eyebrow"><span class="chip chip-emerald">Public · no login</span> Synthetic documents · simulated clock</p>{% endblock %}
-{% block lead %}<p class="lead">Watch the autonomous agent read subscription documents, compute every cancel-by deadline
-  and prove each one with an exact quote from the source. When it can’t prove something, it says so.</p>{% endblock %}
+{% block lead %}<p class="lead">Watch the autonomous agent read subscription documents, show what each one costs, compute
+  every cancel-by deadline and prove each one with an exact quote from the source. When it can’t prove something, it says so.</p>{% endblock %}
 {% block content %}
 {% include "_sample_contracts.html" %}
 
@@ -40,6 +40,7 @@
   <section class="card" aria-labelledby="res-h">
     <div class="card-head">
       <h2 id="res-h">Table of Contents</h2>
+      {% set sort_target = "demo-toc" %}{% include "_sort_control.html" %}
       <p class="legend"><span class="badge badge-green">Verified</span> decided and proven
         <span class="badge badge-gray">Open</span> undecided, assumed or not found</p>
     </div>

@@ -1,0 +1,7 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F01_monthly.txt
+Company: Aster Lantern Demo Ltd.
+Subscription ID: ASTER-MONTHLY-01.
+Subscription price: $19.99 per month.
+Late payment fee: $5.00 per overdue invoice.
+All amounts in this addendum are synthetic demonstration values in US dollars.

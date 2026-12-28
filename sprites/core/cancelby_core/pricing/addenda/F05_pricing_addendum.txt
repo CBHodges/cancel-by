@@ -1,0 +1,7 @@
+SYNTHETIC PRICING ADDENDUM - NOT A REAL CONTRACT
+Attaches to synthetic fixture: F05_thirty_days.txt
+Company: Ember Vale Demo Ltd.
+Subscription ID: EMBER-DAYS-05.
+Subscription price: $129.00 per month.
+Overdue balances accrue a late charge of $2.00 per month.
+All amounts in this addendum are synthetic demonstration values in US dollars.

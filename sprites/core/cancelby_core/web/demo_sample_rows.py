@@ -1,4 +1,7 @@
-"""Judge-demo sample rows: Table of Contents rows joined with renewal, notice and proof fields for display."""
+"""Judge-demo sample rows: Table of Contents rows joined with renewal, notice, cost and proof fields for display."""
+
+from ..pricing import rollup
+from ..pricing.summary import summarize as no_cost
 
 UNITS = {"calendar_days": "calendar day", "calendar_months": "calendar month", "weekdays": "weekday",
          "business_days": "business day"}
@@ -90,7 +93,9 @@ def row(toc, fields):
             "ocr": fields.get("method") in ("ocr", "mixed") or toc.get("evidence") == "unchecked",
             "upcoming": days is not None and days >= 0,
             "review": not proven and toc.get("deadline") != "not_applicable",
-            "quotes": [{"field": str(q.get("field") or "").replace("_", " "), "quote": q["quote"]} for q in quotes]}
+            "quotes": [{"field": str(q.get("field") or "").replace("_", " "), "quote": q["quote"]} for q in quotes],
+            "decision": toc.get("decision") or "not_decided", "cost": toc.get("cost") or no_cost([]),
+            "cost_key": toc.get("cost_key") or toc["item"], "cost_counted": bool(toc.get("cost_counted"))}
 
 
 def build(toc_rows, fields_by_item):
@@ -104,4 +109,4 @@ def summary(rows):
     upcoming = [r for r in rows if r["upcoming"]]
     return {"total": len(rows), "upcoming": len(upcoming), "review": sum(1 for r in rows if r["review"]),
             "proven": sum(1 for r in rows if r["proven"]), "quotes": sum(len(r["quotes"]) for r in rows),
-            "next": upcoming[0] if upcoming else None}
+            "next": upcoming[0] if upcoming else None, "spend": rollup.summarize(rows)}

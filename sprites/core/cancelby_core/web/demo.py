@@ -10,7 +10,7 @@ import threading
 from datetime import date
 from pathlib import Path
 
-from ..analysis import alert_preview
+from ..analysis import alert_preview, costs
 from ..clock import Clock
 from ..connectors.box import LocalBoxFolder
 from ..connectors.reader_client import LocalQuarantineReader
@@ -107,7 +107,7 @@ class DemoRuns:
         return {"run_id": run_id, "scenario": run["scenario"], "title": SCENARIOS[run["scenario"]]["title"],
                 "as_of": SCENARIOS[run["scenario"]]["as_of"], "simulated_clock": True,
                 "events": run["tl"].events(after), "done": done, "error": run["error"],
-                "items": state.table_of_contents(run["agent"]) if done else [],
+                "items": costs.attach(run["agent"], state.table_of_contents(run["agent"])) if done else [],
                 "alert_preview": run["preview"] if done else [], "note": NOTE}
 
     def latest_done(self):

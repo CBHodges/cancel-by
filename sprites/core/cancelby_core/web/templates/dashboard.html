@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% set page_class = "dashboard" %}
 {% block eyebrow %}<p class="eyebrow">Owner workspace{% if status.simulated_clock %} · <span class="chip chip-amber">Simulated clock</span>{% endif %}</p>{% endblock %}
-{% block lead %}<p class="lead">Every subscription you’ve shared, with its cancel-by date and the exact words that prove it.</p>{% endblock %}
+{% block lead %}<p class="lead">Every subscription you’ve shared, with what it costs, its cancel-by date and the exact words that prove it.</p>{% endblock %}
 {% block content %}
+{% set sp = spend %}{% set spend_scope = "owner" %}{% include "_spend.html" %}
 {% set k = kpis %}{% include "_kpis.html" %}
 
 <section class="strip" aria-label="System status">
@@ -27,7 +28,8 @@
       <span class="badge badge-gray">Open</span> undecided, assumed, unresolved or "Couldn't find it"</p>
   </div>
   {% if rows %}
-  <ul class="toc">
+  {% set sort_target = "owner-toc" %}{% include "_sort_control.html" %}
+  <ul id="owner-toc" class="toc">
     {% for row in rows %}{% include "_toc_row.html" %}{% endfor %}
   </ul>
   {% else %}
