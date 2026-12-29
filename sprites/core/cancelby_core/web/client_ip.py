@@ -1,4 +1,4 @@
-"""Client IP for throttling: the socket peer, or X-Forwarded-For only when the peer is a trusted proxy."""
+"""Client IP for throttling: the socket peer, or Fly-Client-IP / X-Forwarded-For only from a trusted proxy peer."""
 
 import ipaddress
 
@@ -26,10 +26,13 @@ def _trusted(addr, nets):
 
 
 def client_ip(request, trusted_nets=()):
-    """Rightmost untrusted address in the forwarding chain; spoofed headers from untrusted peers are ignored."""
+    """Fly-Client-IP, else the rightmost untrusted forwarding hop, else the peer; only a trusted peer's headers count."""
     peer = request.client.host if request.client else "unknown"
     if not trusted_nets or not _trusted(_parse(peer), trusted_nets):
         return peer
+    fly = _parse(request.headers.get("fly-client-ip") or "")
+    if fly is not None:
+        return str(fly)
     chain = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
     for hop in reversed(chain):
         addr = _parse(hop)

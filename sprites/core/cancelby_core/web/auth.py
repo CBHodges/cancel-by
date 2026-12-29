@@ -14,6 +14,7 @@ MAX_FAILURES = 10
 FAILURE_WINDOW = 900
 BASE_LOCKOUT = 60
 MAX_TRACKED_IPS = 10000
+MAX_FAILURES_KEPT = MAX_FAILURES * 2
 
 
 def hash_password(password, salt=None, iterations=ITERATIONS):
@@ -66,11 +67,22 @@ class Sessions:
         backoff = min(BASE_LOCKOUT * 2 ** (len(recent) - MAX_FAILURES), FAILURE_WINDOW)
         return now - recent[-1] < backoff or len(recent) >= MAX_FAILURES * 2
 
+    def prune(self, now=None):
+        """Drop every IP whose failures have all aged out of the window; returns how many IPs remain."""
+        cutoff = (time.monotonic() if now is None else now) - FAILURE_WINDOW
+        for ip in [ip for ip, times in self.failures.items() if not times or times[-1] <= cutoff]:
+            del self.failures[ip]
+        return len(self.failures)
+
     def fail(self, ip="unknown"):
-        """Record one failed login for a client IP (bounded table; oldest IPs are evicted)."""
+        """Record one failed login for a client IP (expired IPs pruned, table and per-IP history bounded)."""
+        now = time.monotonic()
         if ip not in self.failures and len(self.failures) >= MAX_TRACKED_IPS:
-            self.failures.pop(next(iter(self.failures)))
-        self.failures.setdefault(ip, []).append(time.monotonic())
+            self.prune(now)
+            while len(self.failures) >= MAX_TRACKED_IPS:
+                self.failures.pop(next(iter(self.failures)))
+        history = self._recent(ip, now) + [now]
+        self.failures[ip] = history[-MAX_FAILURES_KEPT:]
 
     def create(self):
         """Return (raw token, csrf token) for a new session."""
