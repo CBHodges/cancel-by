@@ -1,5 +1,7 @@
 """Public no-login judge demo routes: page, start a scenario, poll its live Agent Timeline."""
 
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
@@ -17,7 +19,8 @@ class DemoStart(BaseModel):
 @router.get("/demo", response_class=HTMLResponse)
 def demo_page(request: Request):
     """Judge demo page: pre-computed synthetic sample contracts, scenario buttons and the live Agent Timeline."""
-    samples = demo_samples.samples(request.app.state.settings.fixtures_dir)
+    samples = demo_samples.samples(
+        request.app.state.settings.fixtures_dir, cache_dir=Path(request.app.state.settings.data_dir) / "demo")
     return request.app.state.templates.TemplateResponse(
         request, "demo.html", {"scenarios": SCENARIOS, "smart_demo": smart_demo.payload(), "samples": samples,
                                "title": "Judge demo"})

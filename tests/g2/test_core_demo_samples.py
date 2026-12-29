@@ -1,10 +1,12 @@
 """Judge demo sample contracts: server-rendered for anonymous visitors, synthetic-only and isolated from owner data."""
 
+import json
 import re
+import time
 
 import pytest
 
-from cancelby_core.web import demo_sample_rows, demo_samples
+from cancelby_core.web import demo_sample_rows, demo_samples, demo_samples_cache
 from core_support import FIXTURES
 from web_support import build
 
@@ -96,12 +98,54 @@ def test_samples_recompute_from_fixtures_without_seeding(monkeypatch):
     assert dates == sorted(dates)
 
 
-def test_samples_report_not_ready_honestly_on_failure(monkeypatch):
+def test_samples_report_not_ready_honestly_on_failure(monkeypatch, tmp_path):
     monkeypatch.setattr(demo_samples, "_CACHE", {})
+    monkeypatch.setattr(demo_samples_cache, "SNAPSHOT_PATH", tmp_path / "missing.json")
     monkeypatch.setattr(demo_samples, "_compute", lambda _dir: (_ for _ in ()).throw(RuntimeError("boom")))
     result = demo_samples.samples(FIXTURES, timeout=10)
     assert result == {"rows": [], "as_of": "2027-01-01", "ready": False, "summary": demo_sample_rows.summary([])}
 
+
+
+def test_samples_cache_hit_serves_14_rows_instantly(monkeypatch):
+    monkeypatch.setattr(demo_samples, "_CACHE", {})
+    def forbidden(_dir):
+        raise AssertionError("should not recompute")
+
+    monkeypatch.setattr(demo_samples, "_compute", forbidden)
+    start = time.monotonic()
+    result = demo_samples.samples(FIXTURES, timeout=1)
+    assert time.monotonic() - start < 1.0
+    assert result["ready"] is True and len(result["rows"]) == 14
+
+
+def test_samples_key_mismatch_recomputes_and_persists_disk_cache(monkeypatch, tmp_path):
+    snapshot = tmp_path / "snapshot.json"
+    fake = {"key": "F99", "vendor": "Stale Fake Row"}
+    scenario, as_of = demo_samples.SCENARIO, demo_samples.AS_OF
+    snapshot.write_text(json.dumps({"key": "wrong-key", "scenario": scenario, "as_of": as_of, "rows": [fake]}))
+    good = demo_samples_cache.load(FIXTURES, scenario, as_of)[:1]
+    monkeypatch.setattr(demo_samples_cache, "SNAPSHOT_PATH", snapshot)
+    calls = []
+    monkeypatch.setattr(demo_samples, "_compute", lambda _dir: calls.append(_dir) or [dict(r) for r in good])
+    monkeypatch.setattr(demo_samples, "_CACHE", {})
+    first = demo_samples.samples(FIXTURES, timeout=5, cache_dir=tmp_path)
+    assert len(calls) == 1 and first["ready"] and first["rows"] == good and fake not in first["rows"]
+    assert (tmp_path / demo_samples_cache.CACHE_FILENAME).is_file()
+    monkeypatch.setattr(demo_samples, "_CACHE", {})
+    second = demo_samples.samples(FIXTURES, timeout=5, cache_dir=tmp_path)
+    assert len(calls) == 1 and second["ready"] and second["rows"] == good
+
+
+def test_samples_snapshot_preserves_exact_quotes_and_honest_gaps():
+    rows = demo_samples_cache.load(FIXTURES, demo_samples.SCENARIO, demo_samples.AS_OF)
+    assert rows is not None and len(rows) == 14
+    by_key = {row["key"]: row for row in rows}
+    quote = "Cancellation notice must be received 30 calendar days before the renewal date."
+    assert quote in [q["quote"] for q in by_key["F05"]["quotes"]]
+    assert all(row["quotes"] for row in rows if row["proven"])
+    for key in ("F02", "F12", "F13", "F14"):
+        assert by_key[key]["quotes"] == [] and by_key[key]["proven"] is False
 
 @pytest.mark.parametrize("fields,toc,expected", [
     ({"notice_value": 1, "notice_unit": "calendar_months"}, {}, "1 calendar month before renewal"),
