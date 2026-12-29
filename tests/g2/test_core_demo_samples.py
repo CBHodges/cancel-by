@@ -140,3 +140,12 @@ def test_sample_script_is_external_and_has_no_html_sinks(page):
     assert "fetch(" not in script.text  # choices stay in the visitor's browser
     assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", response.text) and " style=" not in response.text
     assert client.get("/static/cb_samples.css").status_code == 200
+
+
+def test_owner_wiring_ignores_sample_rows_with_data_review(page):
+    client, _, response = page
+    script = client.get("/static/app.js")
+    assert script.status_code == 200
+    assert "button[data-decision],button[data-review],button[data-action]" in script.text
+    assert '"[data-decision],[data-review],[data-action]"' not in script.text  # would bind sample <li> rows
+    assert re.search(r'<li [^>]*data-sample="F05"[^>]*data-review="0"', _section(response.text))

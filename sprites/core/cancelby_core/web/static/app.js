@@ -9,7 +9,10 @@ document.addEventListener("DOMContentLoaded", () => {
   initSortControls();
   document.querySelectorAll("[data-scenario]").forEach((b) => b.addEventListener("click", () => startDemo(b.dataset.scenario)));
   document.querySelectorAll("[data-results-hide]").forEach((b) => b.addEventListener("click", hideResults));
-  document.querySelectorAll("[data-decision],[data-review],[data-action]").forEach((b) => b.addEventListener("click", () => ownerAction(b)));
+  // Owner controls are always <button>s; demo sample <li> rows carry data-review only for the sample filter,
+  // so a bare [data-review] match would post clicks inside a sample row to /api/items/undefined/review.
+  const ownerControls = "button[data-decision],button[data-review],button[data-action]";
+  document.querySelectorAll(ownerControls).forEach((b) => b.addEventListener("click", () => ownerAction(b)));
   const form = document.getElementById("login-form");
   if (form) { form.addEventListener("submit", login); }
   const list = document.getElementById("timeline");
