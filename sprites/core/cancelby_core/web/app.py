@@ -15,6 +15,7 @@ from . import demo_samples, routes_deepgram, routes_delete, routes_direction, ro
 from ..pipeline.sync_worker import SyncWorker
 from .auth import Sessions
 from .demo import DemoRuns
+from .demo_audio import DemoBriefingAudio
 
 HERE = Path(__file__).resolve().parent
 SECURITY_HEADERS = {
@@ -44,6 +45,7 @@ def create_app(settings=None, agent=None, demo=None, inbox=None, pinecone=None, 
     demo_samples.warm(settings.fixtures_dir, cache_dir=Path(settings.data_dir) / "demo")
     app.state.pinecone = pinecone or partners.default_pinecone(settings)  # local fallback until a gateway is attached
     app.state.deepgram = deepgram or partners.default_deepgram(settings)
+    app.state.demo_audio = DemoBriefingAudio(Path(settings.data_dir) / "demo" / "briefing_audio")
     app.state.templates = Jinja2Templates(directory=str(HERE / "templates"))
     app.state.templates.env.globals["partner_status"] = lambda: partners.status(app.state)
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")

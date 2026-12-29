@@ -10,6 +10,8 @@ from ..pipeline import runs, state
 from ..settings import MAX_DOCUMENT_BYTES
 from . import contract_records, multipart_form
 from .auth import require_csrf, require_owner
+from .client_ip import client_ip
+from .demo_audio import LIVE_CACHE_CONTROL, RateLimited
 
 router = APIRouter()
 FORM_OVERHEAD = 64 * 1024
@@ -52,10 +54,13 @@ def _item_for(agent, outcome):
     return next((row for row in state.table_of_contents(agent) if row["item"] == item["id"]), None)
 
 
-def _audio(deepgram, text):
-    audio, media_type, mode = deepgram.synthesize_briefing(text)
+def _audio_response(audio, media_type, mode, cache_control="no-store"):
     return Response(content=audio, media_type=media_type, headers={
-        "X-CancelBy-Audio-Mode": mode, "X-CancelBy-Provider": "deepgram", "Cache-Control": "no-store"})
+        "X-CancelBy-Audio-Mode": mode, "X-CancelBy-Provider": "deepgram", "Cache-Control": cache_control})
+
+
+def _audio(deepgram, text):
+    return _audio_response(*deepgram.synthesize_briefing(text))
 
 
 @router.post("/api/voice/upload")
@@ -93,7 +98,15 @@ def briefing_audio(request: Request, session=Depends(require_owner)):
 
 @router.get("/api/demo/briefing/audio")
 def demo_briefing_audio(request: Request):
-    """Public judge-demo briefing over the latest demo run (or the fixture corpus); synthetic data only."""
+    """Public judge-demo briefing (synthetic data only): per-IP rate limited, live MP3 cached by text hash."""
     deepgram = _enabled(request)
-    _, rows, as_of = contract_records.demo_corpus(request.app.state)
-    return _audio(deepgram, build_briefing_text(rows, as_of))
+    guard = request.app.state.demo_audio
+    ip = client_ip(request, request.app.state.settings.trusted_proxies)
+    try:
+        guard.check_request(ip)
+        _, rows, as_of = contract_records.demo_corpus(request.app.state)
+        audio, media_type, mode = guard.audio(deepgram, build_briefing_text(rows, as_of), ip)
+    except RateLimited as exc:
+        raise HTTPException(status_code=429, detail="too many demo audio requests; try again later",
+                            headers={"Retry-After": "60"}) from exc
+    return _audio_response(audio, media_type, mode, LIVE_CACHE_CONTROL if mode == "live_deepgram" else "no-store")
