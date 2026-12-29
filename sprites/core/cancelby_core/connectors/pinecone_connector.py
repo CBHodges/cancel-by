@@ -163,6 +163,25 @@ class PineconeConnector:
                 "include_fields": FIELDS}
         return hits_to_matches(self._documents("search", body, namespace).json())
 
+    def delete_vectors(self, ids, namespace=None):
+        """Delete vector/document ids from the namespace; returns how many were sent (0 when not attached)."""
+        ids = sorted({str(i) for i in ids or () if i})
+        if not self.base_url or not ids:
+            return 0
+        ns = self.namespace if namespace is None else namespace
+        if self.documents_api:
+            self._documents("delete", {"ids": ids}, ns)
+        else:
+            body = json.dumps({"ids": ids, "namespace": ns}).encode("utf-8")
+            self._send(f"{self.base_url}/vectors/delete", body, "application/json", API_VERSION).raise_for_status()
+        with self._lock:
+            self._indexed.pop(ns, None)  # the next ask re-indexes the surviving corpus
+        return len(ids)
+
+    def delete_contract(self, item_id):
+        """Remove one deleted owner contract's record (its vector id is the item id)."""
+        return self.delete_vectors([item_id])
+
     def index_records(self, records):
         """Best-effort indexing hook: never raises, so ingestion never fails when Pinecone is offline."""
         try:

@@ -16,5 +16,6 @@ def delete_item(item_id: str, request: Request, session=Depends(require_csrf)):
         outcome = deletion.delete_item(request.app.state.agent, item_id)
     except deletion.UnknownItem as exc:
         raise HTTPException(status_code=404, detail="no such item") from exc
+    contract_records.remove_owner_item(request.app.state, item_id)  # best effort: drop its Pinecone vector
     contract_records.index_owner_items(request.app.state)  # best effort; never fails the delete
     return {"ok": True, **outcome}

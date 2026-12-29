@@ -75,3 +75,14 @@ def index_owner_items(app_state):
         return pinecone.index_records(agent_records(app_state.agent))
     except Exception:  # noqa: BLE001 - indexing is optional and must never break uploads or syncs
         return 0
+
+
+def remove_owner_item(app_state, item_id):
+    """Best-effort Pinecone removal of a deleted owner contract; never raises (local deletion already done)."""
+    pinecone = getattr(app_state, "pinecone", None)
+    if pinecone is None or not getattr(app_state.settings, "feature_pinecone", False):
+        return 0
+    try:
+        return pinecone.delete_contract(item_id)
+    except Exception:  # noqa: BLE001 - a Pinecone outage must never undo or fail the owner's delete
+        return 0
