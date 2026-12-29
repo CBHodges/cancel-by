@@ -38,8 +38,13 @@ def _verified_user(request, settings, code):
         user = workos_auth.exchange_code(settings, code, getattr(request.app.state, "workos_client", None))
     except workos_auth.WorkOSAuthError as exc:
         raise HTTPException(status_code=401, detail="WorkOS sign-in failed") from exc
+    if user.get("email_verified") is not True:  # strict: False, None, missing and "true" strings are all refused
+        raise HTTPException(status_code=403, detail="this account's email address is not verified")
+    allowed = tuple(settings.workos_allowed_emails or ())
+    if not allowed:  # fail closed: an empty allowlist never admits every WorkOS user
+        raise HTTPException(status_code=403, detail="WorkOS sign-in has no allowed accounts configured")
     email = str(user.get("email") or "").strip().lower()
-    if settings.workos_allowed_emails and email not in settings.workos_allowed_emails:
+    if email not in allowed:
         raise HTTPException(status_code=403, detail="this account is not allowed to sign in")
     return user
 

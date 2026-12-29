@@ -26,14 +26,15 @@ def _workos(user=None, status=200):
     return httpx.Client(transport=httpx.MockTransport(handler)), seen
 
 
-def _app(tmp_path, allowed=(), user=None, status=200):
+def _app(tmp_path, allowed=("owner@example.com",), user=None, status=200):
     client, app, creds = build(tmp_path)
     settings = app.state.settings
     settings.feature_workos, settings.workos_client_id, settings.workos_api_key = True, CLIENT_ID, API_KEY
     settings.workos_redirect_uri = "http://testserver/auth/workos/callback"
     settings.workos_allowed_emails = tuple(allowed)
     app.state.workos_client, seen = _workos(user if user is not None else {"email": "Owner@Example.com",
-                                                                            "id": "user_example"}, status)
+                                                                            "id": "user_example",
+                                                                            "email_verified": True}, status)
     return client, app, seen
 
 

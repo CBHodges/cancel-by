@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .connectors import gateway
 from .connectors.sprite_reader import SpriteReader
+from .settings import partner_settings
 
 EXPECTED_DATES = ("2027-01-16", "2027-05-31")  # F05 as_of 2027-01-09, and WS01
 REQUIRED_LIVE = ("CANCELBY_DATA_DIR", "CANCELBY_OWNER_PASSWORD_HASH", "CANCELBY_NOTIFIER_TOKEN_SHA256",
@@ -27,6 +28,9 @@ def live_config_problems(env=None, runner=None):
         if not gateway.discover(provider, env, runner):
             problems.append(f"{provider} gateway not found (attach the connector or set "
                             f"CANCELBY_{provider.upper()}_GATEWAY_URL)")
+    partner = partner_settings(env)
+    if partner["feature_workos"] and not partner["workos_allowed_emails"]:
+        problems.append("WORKOS_ALLOWED_EMAILS is not set while WorkOS sign-in is enabled (refusing fail-open)")
     if not SpriteReader(env=env).configured():
         problems.append("reader not configured (CANCELBY_READER_SPRITE + CANCELBY_READER_CHECKPOINT, or "
                         "CANCELBY_READER_EXEC/RESTORE, plus CANCELBY_READER_FINGERPRINT)")
