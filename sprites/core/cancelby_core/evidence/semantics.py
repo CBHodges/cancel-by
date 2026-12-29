@@ -40,15 +40,22 @@ def _auto_renewal(quote):
     return None
 
 
+def _offset_delta(offset):
+    """timedelta for a written offset: 'UTC+05:00', '+05:00' or 'Z'."""
+    text = offset.removeprefix("UTC")
+    if text == "Z":
+        return timedelta(0)
+    sign = 1 if text[0] == "+" else -1
+    return sign * timedelta(hours=int(text[1:3]), minutes=int(text[4:6]))
+
+
 def _check_offset(iso_date, time_text, zone, offset):
-    """A written numeric offset must agree with the written IANA zone at that wall time."""
-    if not (offset and zone and "/" in zone and time_text):
+    """A written numeric offset must agree with the written named zone at that wall time."""
+    if not (offset and zone and ("/" in zone or zone in ("UTC", "GMT")) and time_text):
         return
-    sign = 1 if offset[3] == "+" else -1
-    expected = sign * timedelta(hours=int(offset[4:6]), minutes=int(offset[7:9]))
     hour, minute = (int(p) for p in time_text.split(":")[:2])
     wall = datetime.fromisoformat(iso_date).replace(hour=hour, minute=minute, tzinfo=ZoneInfo(zone))
-    if wall.utcoffset() != expected:
+    if wall.utcoffset() != _offset_delta(offset):
         raise SemanticError("unsupported_interpretation", "written offset disagrees with written zone")
 
 
@@ -78,9 +85,12 @@ def _explicit(quote):
     if not found:
         return None
     value = parse_when(found.group("when"))
+    written = patterns.WHEN.fullmatch(found.group("when"))
+    inline = written.group("offset_inline") if written and written.group("zone") else None
     value["operator"] = "before" if found.group("op") == "before" else "on_or_before"
     if value["date"]:
-        _check_offset(value["date"], value["time"], value["zone"], value["offset"])
+        for offset in (value["offset"], inline):
+            _check_offset(value["date"], value["time"], value["zone"], offset)
     return value
 
 

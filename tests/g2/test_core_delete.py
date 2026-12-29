@@ -136,3 +136,19 @@ def test_existing_database_gains_the_tombstone_table(tmp_path):
     reopened = Database(path)
     assert reopened.query("SELECT COUNT(*) AS n FROM deleted_documents")[0]["n"] == 0
     reopened.close()
+
+
+def test_deleted_item_emits_deactivate_then_is_forgotten(tmp_path):
+    from datetime import timedelta
+    agent = make_agent(tmp_path, ["F05"], as_of="2027-01-09")
+    runs.box_sync(agent)
+    item = by_source(agent, "F05")["id"]
+    day = agent.clock.as_of()
+    deadline = state.projection(agent, day)["items"][0]["deadline"]
+    deletion.delete_item(agent, item)
+    for _ in range(2):  # every fetch on the day it vanished carries the deactivation
+        entries = state.projection(agent, day)["items"]
+        assert [(e["item"], e["operation"], e["deadline"]) for e in entries] == [(item, "deactivate", deadline)]
+    assert [e["item"] for e in state.projection(agent, day + timedelta(days=1))["items"]] == [item]
+    assert state.projection(agent, day + timedelta(days=2))["items"] == []
+    assert agent.ops.get_json(state.PROJECTED_KEY) == {} and agent.ops.get_json(state.RETIRING_KEY) == {}

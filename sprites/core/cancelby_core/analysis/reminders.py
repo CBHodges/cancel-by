@@ -40,8 +40,18 @@ def _entry(item, decision, deadline, operation):
     return entry
 
 
+def _retired(item_id, deadline):
+    """Deactivate entry for a previously projected item that no longer exists (deleted contract)."""
+    digest = hashlib.sha256(f"retired|{item_id}|{deadline}".encode("utf-8")).hexdigest()
+    return {"item": item_id, "deadline": deadline, "decision": "not_decided", "operation": "deactivate",
+            "record_sha256": digest}
+
+
 def build(items, decisions, logical_day, revision, previously_projected):
-    """Projection dict for one logical day. previously_projected: {item_id: last deadline}."""
+    """Projection dict for one logical day. previously_projected: {item_id: last deadline}.
+
+    Previously projected items that no longer exist are deactivated so their calendar events go inactive.
+    """
     entries = []
     for item in items:
         decision = decisions.get(item["id"], "not_decided")
@@ -50,6 +60,8 @@ def build(items, decisions, logical_day, revision, previously_projected):
             entries.append(_entry(item, decision, reminder_date(item["result"]), operation))
         elif item["id"] in previously_projected:
             entries.append(_entry(item, decision, previously_projected[item["id"]], "deactivate"))
+    present = {item["id"] for item in items}
+    entries.extend(_retired(gone, previously_projected[gone]) for gone in sorted(set(previously_projected) - present))
     projection = {"version": "1.0", "job": f"PROJ-{logical_day.strftime('%Y%m%d')}-R{revision}",
                   "logical_day": logical_day.isoformat(), "state_revision": revision, "items": entries}
     return contracts.validate("reminders", projection)

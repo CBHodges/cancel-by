@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS calendar_events (
   item TEXT PRIMARY KEY, event_key TEXT NOT NULL UNIQUE, event_id TEXT NOT NULL,
   event_date TEXT NOT NULL, active INTEGER NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS projection_seen (
-  job TEXT PRIMARY KEY, state_revision INTEGER NOT NULL, logical_day TEXT NOT NULL, seen_at TEXT NOT NULL);
+  job TEXT PRIMARY KEY, state_revision INTEGER NOT NULL, logical_day TEXT NOT NULL, seen_at TEXT NOT NULL,
+  run_key TEXT);
 CREATE TABLE IF NOT EXISTS pending_box_logs (
   name TEXT PRIMARY KEY, record TEXT NOT NULL, created_at TEXT NOT NULL);
 """
@@ -38,6 +39,9 @@ class NotifierStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as conn, conn:
             conn.executescript(SCHEMA)
+            columns = {row["name"] for row in conn.execute("PRAGMA table_info(projection_seen)")}
+            if "run_key" not in columns:  # databases created before run-owned projections
+                conn.execute("ALTER TABLE projection_seen ADD COLUMN run_key TEXT")
 
     def _connect(self):
         conn = sqlite3.connect(self.path, timeout=10, isolation_level=None)
@@ -51,13 +55,18 @@ class NotifierStore:
     def _write(self, sql, args=()):
         with closing(self._connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")
-            conn.execute(sql, args)
+            count = conn.execute(sql, args).rowcount
             conn.execute("COMMIT")
+        return count
 
     # --- run history and lock ------------------------------------------------------------------
 
     def acquire_run(self, run_key, logical_date, trigger, now, lease_seconds=LEASE_SECONDS):
         """Return acquired | takeover | duplicate | locked for a run key, atomically."""
+        return self.acquire_run_owned(run_key, logical_date, trigger, now, lease_seconds)[0]
+
+    def acquire_run_owned(self, run_key, logical_date, trigger, now, lease_seconds=LEASE_SECONDS):
+        """(outcome, attempt): the attempt generation is the ownership token for the acquired run."""
         stamp = now.isoformat()
         with closing(self._connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")
@@ -69,13 +78,23 @@ class NotifierStore:
             elif outcome == "takeover":
                 conn.execute("UPDATE run_history SET status = 'running', trigger = ?, started_at = ?,"
                              " finished_at = NULL, attempts = attempts + 1 WHERE run_key = ?", (trigger, stamp, run_key))
+            row = conn.execute("SELECT attempts FROM run_history WHERE run_key = ?", (run_key,)).fetchone()
             conn.execute("COMMIT")
-        return outcome
+        return outcome, row["attempts"] if row else None
 
-    def finish_run(self, run_key, status, finished_at, summary):
-        """Record the terminal status and summary of a run."""
-        self._write("UPDATE run_history SET status = ?, finished_at = ?, summary = ? WHERE run_key = ?",
-                    (status, finished_at, json.dumps(summary, sort_keys=True), run_key))
+    def owns_run(self, run_key, attempt):
+        """True while this attempt generation still holds the running lock for the run key."""
+        return bool(self._rows("SELECT run_key FROM run_history WHERE run_key = ? AND attempts = ?"
+                               " AND status = 'running'", (run_key, attempt)))
+
+    def finish_run(self, run_key, status, finished_at, summary, attempt=None):
+        """Record the terminal status and summary; with an attempt, only while that attempt owns the run."""
+        sql = "UPDATE run_history SET status = ?, finished_at = ?, summary = ? WHERE run_key = ?"
+        args = [status, finished_at, json.dumps(summary, sort_keys=True), run_key]
+        if attempt is not None:
+            sql += " AND attempts = ? AND status = 'running'"
+            args.append(attempt)
+        return self._write(sql, tuple(args)) == 1
 
     def record_missed(self, run_key, logical_date, now_iso):
         """Insert a permanent 'missed' row for a day with no run (never overwrites a real run)."""
@@ -102,15 +121,21 @@ class NotifierStore:
         """True when a projection job ID was already accepted."""
         return bool(self._rows("SELECT job FROM projection_seen WHERE job = ?", (job,)))
 
+    def projection_run(self, job):
+        """Run key that accepted a projection job ('' when unknown), or None when never accepted."""
+        rows = self._rows("SELECT run_key FROM projection_seen WHERE job = ?", (job,))
+        return (rows[0]["run_key"] or "") if rows else None
+
     def max_state_revision(self):
         """Highest accepted core state revision, or None."""
         rows = self._rows("SELECT MAX(state_revision) AS rev FROM projection_seen")
         return rows[0]["rev"] if rows else None
 
-    def record_projection(self, job, state_revision, logical_day, now_iso):
-        """Remember an accepted projection job and its revision."""
-        self._write("INSERT INTO projection_seen (job, state_revision, logical_day, seen_at) VALUES (?, ?, ?, ?)",
-                    (job, state_revision, logical_day, now_iso))
+    def record_projection(self, job, state_revision, logical_day, now_iso, run_key=None):
+        """Remember an accepted projection job, its revision and the run that accepted it (kept on re-accept)."""
+        self._write("INSERT INTO projection_seen (job, state_revision, logical_day, seen_at, run_key)"
+                    " VALUES (?, ?, ?, ?, ?) ON CONFLICT(job) DO NOTHING",
+                    (job, state_revision, logical_day, now_iso, run_key))
 
     # --- deliveries ----------------------------------------------------------------------------
 

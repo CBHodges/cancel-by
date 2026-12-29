@@ -65,6 +65,7 @@ def _deliver_one(ctx, entry, state):
     if state:
         status, error = "skipped", state
     else:
+        ctx["guard"]()  # a superseded worker must not touch the calendar
         try:
             action = _sync_active(ctx, entry, key) if is_active(entry) else _deactivate(ctx, entry, key)
         except Exception as exc:  # noqa: BLE001 - next run reconciles by stable key
@@ -75,9 +76,9 @@ def _deliver_one(ctx, entry, state):
     return record
 
 
-def deliver_calendar(items, *, logical_day, run_key, settings, store, calendar, now_iso):
+def deliver_calendar(items, *, logical_day, run_key, settings, store, calendar, now_iso, guard=None):
     """Synchronise the demo calendar with every projected item; returns one record per item."""
     ctx = {"day": logical_day.isoformat(), "run_key": run_key, "store": store, "calendar": calendar,
-           "now": now_iso, "dashboard": settings.dashboard_url}
+           "now": now_iso, "dashboard": settings.dashboard_url, "guard": guard or (lambda: None)}
     state = calendar_channel_state(settings, calendar)
     return [_deliver_one(ctx, entry, state) for entry in items]

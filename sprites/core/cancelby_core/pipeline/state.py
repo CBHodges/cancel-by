@@ -6,6 +6,7 @@ from ..engine.outcome import ENGINE_VERSION
 from ..engine.terms import EngineOptions
 
 PROJECTED_KEY = "projected_items"
+RETIRING_KEY = "retiring_items"
 
 
 def _docs(agent):
@@ -73,8 +74,19 @@ def projection(agent, logical_day):
     for entry in built["items"]:
         if entry["operation"] == "evaluate":
             previous[entry["item"]] = entry["deadline"]
+    _forget_retired(agent, previous, {i["id"] for i in items}, logical_day.isoformat())
     agent.ops.put_json(PROJECTED_KEY, previous)
     return built
+
+
+def _forget_retired(agent, previous, present, day):
+    """Deleted items are deactivated for the whole logical day they vanished on, then forgotten."""
+    retiring = {k: v for k, v in agent.ops.get_json(RETIRING_KEY, {}).items() if k not in present}
+    for gone in set(previous) - present:
+        first = retiring.setdefault(gone, day)
+        if first < day:
+            del previous[gone], retiring[gone]
+    agent.ops.put_json(RETIRING_KEY, retiring)
 
 
 def confirm_review(agent, item_id, artifact_sha256, confirm=True):

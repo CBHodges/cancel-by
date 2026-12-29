@@ -57,6 +57,7 @@ def _deliver_one(ctx, entry, state):
         return dict(existing, status="duplicate_suppressed")
     if state:
         return _record(ctx, entry["item"], "skipped", error=state)
+    ctx["guard"]()  # a superseded worker must not touch Gmail
     if existing and existing["status"] == "unknown":
         reconciled = _reconcile(ctx, entry["item"], key)
         if reconciled is not None:
@@ -64,9 +65,9 @@ def _deliver_one(ctx, entry, state):
     return _send(ctx, entry)
 
 
-def deliver_mail(items, *, logical_day, run_key, settings, store, gmail, now_iso):
-    """Deliver due reminders; returns one result per eligible item."""
+def deliver_mail(items, *, logical_day, run_key, settings, store, gmail, now_iso, guard=None):
+    """Deliver due reminders; returns one result per eligible item. guard() raises once the run is lost."""
     ctx = {"day": logical_day.isoformat(), "logical_day": logical_day, "run_key": run_key,
-           "settings": settings, "store": store, "gmail": gmail, "now": now_iso}
+           "settings": settings, "store": store, "gmail": gmail, "now": now_iso, "guard": guard or (lambda: None)}
     state = mail_channel_state(settings, gmail)
     return [_deliver_one(ctx, entry, state) for entry in items if mail_eligible(entry, logical_day)]

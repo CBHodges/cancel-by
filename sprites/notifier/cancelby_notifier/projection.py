@@ -34,13 +34,17 @@ def load_validator(contracts_dir):
     return jsonschema.Draft202012Validator(schema, format_checker=checker)
 
 
-def validate_projection(projection, *, logical_day, validator, store):
-    """Raise ProjectionRejectedError unless the projection is valid, fresh and for this day."""
+def validate_projection(projection, *, logical_day, validator, store, run_key=None):
+    """Raise ProjectionRejectedError unless the projection is valid, fresh and for this day.
+
+    A job already accepted by this same run key (an interrupted run being taken over) may be accepted again.
+    """
     if not isinstance(projection, dict) or next(validator.iter_errors(projection), None) is not None:
         raise ProjectionRejectedError("schema_invalid")
     if projection["logical_day"] != logical_day.isoformat():
         raise ProjectionRejectedError("logical_day_mismatch")
-    if store.projection_seen(projection["job"]):
+    accepted_by = store.projection_run(projection["job"])
+    if accepted_by is not None and (run_key is None or accepted_by != run_key):
         raise ProjectionRejectedError("duplicate_job")
     latest = store.max_state_revision()
     if latest is not None and projection["state_revision"] < latest:

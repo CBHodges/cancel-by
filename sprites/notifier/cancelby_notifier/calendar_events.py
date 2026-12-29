@@ -5,9 +5,17 @@ Events never carry attendees or invitations, and are deactivated in place rather
 
 import json
 import os
+from datetime import date as date_type
+from datetime import timedelta
 from pathlib import Path
 
 from .connector_http import ConnectorTransport
+
+
+def _all_day(day):
+    """Google all-day start/end pair; the end date is exclusive, so it is the following day."""
+    following = (date_type.fromisoformat(day) + timedelta(days=1)).isoformat()
+    return {"date": day}, {"date": following}
 
 
 class LocalSimulatedCalendar:
@@ -75,8 +83,9 @@ class SpritesCalendarConnector:
 
     def create(self, *, event_key, title, date, description):
         """Create an all-day event with no attendees and no notifications to guests."""
-        body = {"summary": title, "description": description, "start": {"date": date},
-                "end": {"date": date}, "attendees": [], "sendUpdates": "none",
+        start, end = _all_day(date)
+        body = {"summary": title, "description": description, "start": start,
+                "end": end, "attendees": [], "sendUpdates": "none",
                 "extendedProperties": {"private": {"cancelby_key": event_key}}}
         result = self.transport.request("POST", f"/calendars/{self.calendar_id}/events", json_body=body)
         return str((result or {}).get("id", ""))
@@ -85,7 +94,7 @@ class SpritesCalendarConnector:
         """Patch our own event in place; deactivation marks it transparent and prefixed, never deletes."""
         body = {"sendUpdates": "none"}
         if "date" in changes:
-            body["start"] = body["end"] = {"date": changes["date"]}
+            body["start"], body["end"] = _all_day(changes["date"])
         if "title" in changes:
             body["summary"] = changes["title"]
         if changes.get("active") is False:

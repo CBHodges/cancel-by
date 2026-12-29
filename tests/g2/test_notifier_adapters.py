@@ -136,3 +136,18 @@ def test_notifier_imports_stay_inside_boundary():
         text = path.read_text(encoding="utf-8")
         for name in forbidden:
             assert f"import {name}" not in text and f"from {name}" not in text, (path.name, name)
+
+
+def test_live_calendar_all_day_end_is_exclusive_next_day():
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"id": "e1"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    cal = SpritesCalendarConnector("cal", base_url="https://connector.invalid", client=client)
+    cal.create(event_key="cancelby-X", title="t", date="2027-12-31", description="d")
+    cal.update("e1", date="2027-02-28", active=True)
+    assert seen[0]["start"] == {"date": "2027-12-31"} and seen[0]["end"] == {"date": "2028-01-01"}
+    assert seen[1]["start"] == {"date": "2027-02-28"} and seen[1]["end"] == {"date": "2027-03-01"}

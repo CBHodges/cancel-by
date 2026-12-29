@@ -14,7 +14,7 @@ router = APIRouter()
 class RunReport(BaseModel):
     run_key: str = Field(pattern=r"^morning-check:\d{4}-\d{2}-\d{2}$")
     logical_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
-    status: str = Field(pattern=r"^(completed|failed|duplicate|locked)$")
+    status: str = Field(pattern=r"^(completed|partial|failed|duplicate|locked)$")
     trigger: str = Field(pattern=r"^(schedule|catch_up|manual_demo)$")
     finished_at: str = Field(min_length=10, max_length=40)
 
@@ -36,6 +36,6 @@ def projection(request: Request, logical_day: str, sync: bool = False, auth=Depe
 @router.post("/api/notifier/runs")
 def report(body: RunReport, request: Request, auth=Depends(require_notifier)):
     """Store a morning-run report for the last-successful-run indicator."""
-    if body.status in ("completed", "failed"):
+    if body.status in ("completed", "partial", "failed"):
         request.app.state.agent.ops.record_notifier_run(body.model_dump())
     return {"ok": True}

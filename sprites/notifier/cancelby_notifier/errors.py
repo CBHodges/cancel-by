@@ -15,3 +15,7 @@ class ProjectionRejectedError(ValueError):
     def __init__(self, reason):
         super().__init__(reason)
         self.reason = reason
+
+
+class RunSupersededError(RuntimeError):
+    """This worker's run lease expired and another attempt took the run over; stop delivering."""

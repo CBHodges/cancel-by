@@ -133,3 +133,20 @@ def test_json_encoded_values_from_provider_are_decoded_not_guessed():
     text = "This contract renews automatically each year."
     claims = _verify(text, [{"field": "auto_renewal", "value": "true", "quote": text}])
     assert claims[0]["status"] == "verified" and claims[0]["value"] is True
+
+
+@pytest.mark.parametrize("when", ["2027-07-01T12:00-05:00 America/New_York", "2027-07-01T12:00Z America/New_York",
+                                  "2027-07-01T12:00Z Europe/London", "2027-01-08T00:30+05:00 Asia/Tokyo",
+                                  "2027-07-01T12:00-04:00 UTC"])
+def test_inline_offset_contradicting_named_zone_rejected(when):
+    with pytest.raises(SemanticError) as err:
+        parse_field("explicit_cutoff", f"Cancel no later than {when}.")
+    assert err.value.code == "unsupported_interpretation"
+
+
+@pytest.mark.parametrize("when, zone", [("2027-07-01T12:00-04:00 America/New_York", "America/New_York"),
+                                        ("2027-01-01T12:00-05:00 America/New_York", "America/New_York"),
+                                        ("2027-01-01T12:00Z Europe/London", "Europe/London"),
+                                        ("2027-01-08T00:30+09:00 Asia/Tokyo", "Asia/Tokyo")])
+def test_inline_offset_agreeing_with_named_zone_accepted(when, zone):
+    assert parse_field("explicit_cutoff", f"Cancel no later than {when}.")["zone"] == zone
