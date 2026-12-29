@@ -46,14 +46,37 @@ def verify_one(text, spans, artifact_sha256, candidate, regions):
             "utf16_end": proof.utf16_end, "occurrence": proof.occurrence, "locator": locator}
 
 
+def _key(item):
+    return (item.get("field"), json.dumps(item.get("value"), sort_keys=True), item.get("quote"))
+
+
+def _rank(claim):
+    """Preference among duplicates: verified first, then earliest proven position, then error code."""
+    start = claim.get("start")
+    return (claim["status"] != "verified", start is None, start or 0, claim.get("error") or "")
+
+
+def _merge(pairs):
+    """Merge exact duplicates by candidate (field, value, quote), independent of candidate order."""
+    merged, order = {}, []
+    for key, claim in pairs:
+        if key not in merged:
+            order.append(key)
+            merged[key] = claim
+        elif _rank(claim) < _rank(merged[key]):
+            merged[key] = claim
+    return [merged[key] for key in order]
+
+
 def verify_all(text, spans, artifact_sha256, candidates):
-    """Verify every candidate independently; duplicates of the same (field, value, quote) are merged."""
+    """Verify every distinct (field, value, quote, occurrence, source) candidate, then merge true duplicates."""
     regions = hostile_regions(text)
-    claims, seen = [], set()
+    pairs, seen = [], set()
     for candidate in candidates:
-        key = (candidate.get("field"), json.dumps(candidate.get("value"), sort_keys=True), candidate.get("quote"))
-        if key in seen:
+        key = _key(candidate)
+        full = (*key, json.dumps([candidate.get("occurrence"), candidate.get("source_sha256")], default=str))
+        if full in seen:
             continue
-        seen.add(key)
-        claims.append(verify_one(text, spans, artifact_sha256, candidate, regions))
-    return claims
+        seen.add(full)
+        pairs.append((key, verify_one(text, spans, artifact_sha256, candidate, regions)))
+    return _merge(pairs)

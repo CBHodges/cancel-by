@@ -1,7 +1,5 @@
 """Rules 12.2 (calendar days), 12.3 (calendar months), 12.4 (weekdays) and 12.5 (month-end/leap clamps)."""
 
-from datetime import timedelta
-
 from .calendar_math import check_quantity, minus_days, minus_months, weekdays_before
 from .outcome import resolved, unresolved
 
@@ -13,7 +11,7 @@ def days_rule(renewal, value, policy):
     """Rule 12.2: renewal minus N calendar days under an explicitly established counting policy."""
     check_quantity(value)
     if policy != EXCLUDE_ANCHOR:
-        alt = renewal - timedelta(days=max(value - 1, 0))
+        alt = minus_days(renewal, max(value - 1, 0))
         return unresolved("unknown_counting", ("12.2",),
                           "No counting policy is selected from vague notice language.",
                           exclude_anchor_candidate=minus_days(renewal, value).isoformat(),

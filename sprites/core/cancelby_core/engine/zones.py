@@ -19,6 +19,15 @@ def zone_data_version():
         return "system"
 
 
+def _offset_value(match, name):
+    """Signed timedelta for a matched numeric offset; minutes 0-59 and strictly inside +/-24:00."""
+    hours, minutes = int(match.group(2)), int(match.group(3))
+    if minutes > 59 or hours > 23:
+        raise EngineError("unknown_zone", f"offset {name!r} is not a valid UTC offset")
+    sign = 1 if match.group(1) == "+" else -1
+    return sign * timedelta(hours=hours, minutes=minutes)
+
+
 def resolve_zone(name):
     """Map written zone text to tzinfo: UTC, a numeric offset, or an IANA name. Unknown names block."""
     if name is None:
@@ -27,8 +36,7 @@ def resolve_zone(name):
         return timezone.utc
     match = _OFFSET.match(name)
     if match:
-        sign = 1 if match.group(1) == "+" else -1
-        return timezone(sign * timedelta(hours=int(match.group(2)), minutes=int(match.group(3))))
+        return timezone(_offset_value(match, name))
     if "/" not in name or name not in available_timezones():
         raise EngineError("unknown_zone", f"zone {name!r} is not a known IANA zone")
     try:

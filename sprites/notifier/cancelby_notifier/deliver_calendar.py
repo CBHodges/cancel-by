@@ -33,15 +33,20 @@ def _save_event(ctx, item, key, event_id, event_date, active):
                                      "event_date": event_date, "active": int(active), "updated_at": ctx["now"]})
 
 
+def _active_details(ctx, item, deadline):
+    """Title and description of a live deadline event (identical on create and on every update)."""
+    return {"title": f"Cancel-By deadline: {item}",
+            "description": f"Cancel by {deadline}. Review: {ctx['dashboard']}"}
+
+
 def _sync_active(ctx, entry, key):
     item, deadline = entry["item"], entry["deadline"]
     event_id, event_date, active = _locate(ctx, item, key)
     if event_id is None:
-        event_id = ctx["calendar"].create(event_key=key, title=f"Cancel-By deadline: {item}", date=deadline,
-                                          description=f"Cancel by {deadline}. Review: {ctx['dashboard']}")
+        event_id = ctx["calendar"].create(event_key=key, date=deadline, **_active_details(ctx, item, deadline))
         action = "created"
     elif event_date != deadline or not active:
-        ctx["calendar"].update(event_id, date=deadline, active=True)
+        ctx["calendar"].update(event_id, date=deadline, active=True, **_active_details(ctx, item, deadline))
         action = "updated"
     else:
         action = "unchanged"

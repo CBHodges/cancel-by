@@ -31,8 +31,12 @@ UNRELATED = re.compile(
     r"caps?|capped|limit\w*|refund\w*|credits?|discount\w*|deposit\w*|tax\w*|surcharge\w*|reactivat\w*|"
     r"reinstat\w*|damages|insurance|coverage|fines?|chargebacks?|collections?|example|hypothetical|savings?|"
     r"budget\w*|balance|minimum|maximum|ignore|instead)\b")
-PER_UNIT = re.compile(r"(?i)\bper\s+(?:user|seat|licen[cs]e|device|unit|employee|member|location|agent|host|"
-                      r"transaction|gb)s?\b|/\s?(?:user|seat)\b")
+# Words after "per", "each" or "/" that name a billing period or are not a priced unit at all.
+NOT_A_UNIT = (r"calendar|months?|mo|years?|yrs?|annum|quarters?|qtrs?|weeks?|wk|days?|billing|terms?|cycles?|"
+              r"periods?|renewal|cent|the|this|that|these|those|our|your|its|their|such|any|of|or|and|applicable|"
+              r"agreement|contract|order")
+# Quantity-dependent qualifier ("per account", "each workspace", "/endpoint", "per API call", "per-seat").
+PER_UNIT = re.compile(r"(?i)(?:\b(?:per|each)[-\s]+|/\s?)(?!(?:" + NOT_A_UNIT + r")\b)[a-z]")
 ATTACHED = re.compile(r"(?i)^\s*(?:(?:per|a|an|each|every|/)\s*(?:calendar\s+)?(?P<u>month|mo|year|yr|annum|"
                       r"quarter|qtr)\b|(?P<a>monthly|annually|yearly|quarterly|one[- ]time)\b)")
 UNIT_PERIOD = {"month": "monthly", "mo": "monthly", "year": "annual", "yr": "annual", "annum": "annual",

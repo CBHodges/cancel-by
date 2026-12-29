@@ -91,12 +91,14 @@ class SpritesCalendarConnector:
         return str((result or {}).get("id", ""))
 
     def update(self, event_id, **changes):
-        """Patch our own event in place; deactivation marks it transparent and prefixed, never deletes."""
+        """Patch our own event in place; deactivation marks it transparent and prefixed, reactivation opaque."""
         body = {"sendUpdates": "none"}
         if "date" in changes:
             body["start"], body["end"] = _all_day(changes["date"])
         if "title" in changes:
             body["summary"] = changes["title"]
-        if changes.get("active") is False:
-            body["transparency"] = "transparent"
+        if "description" in changes:
+            body["description"] = changes["description"]
+        if "active" in changes:
+            body["transparency"] = "opaque" if changes["active"] else "transparent"
         return self.transport.request("PATCH", f"/calendars/{self.calendar_id}/events/{event_id}", json_body=body)

@@ -1,6 +1,7 @@
 """Morning check runner: lock the run key, validate the projection, deliver, log to Box and report."""
 
-from datetime import timezone
+import time
+from datetime import timedelta, timezone
 
 from .clock import logical_day_for, require_aware, utc_iso
 from .deliver_calendar import deliver_calendar
@@ -107,10 +108,27 @@ def _finish(record, ctx):
             record["report_error"] = True
 
 
+def _elapsed_clock(now):
+    """Default clock: `now` plus real elapsed monotonic time (wall-clock in production, never before `now`)."""
+    began = time.monotonic()
+    return lambda: now + timedelta(seconds=time.monotonic() - began)
+
+
+def _completed_at(clock, now):
+    """Real completion instant (UTC text, whole seconds) from the injectable clock; never before `now`."""
+    done = require_aware(clock()).astimezone(timezone.utc).replace(microsecond=0)
+    return utc_iso(max(done, now))
+
+
 def run_morning_check(*, now, trigger, settings, store, fetch_projection, gmail, calendar, box_log,
-                      report=None, sleeper=None, woken_by_schedule=False):
-    """Run (or safely skip) the morning check for the logical Eastern day containing `now`."""
+                      report=None, sleeper=None, woken_by_schedule=False, clock=None):
+    """Run (or safely skip) the morning check for the logical Eastern day containing `now`.
+
+    `now` fixes the logical day and start time; `clock` (default: `now` plus real elapsed time) stamps the
+    real finish time.
+    """
     now = require_aware(now).astimezone(timezone.utc)
+    clock = clock or _elapsed_clock(now)
     logical_day = logical_day_for(now)
     run_key, now_iso = run_key_for(logical_day), utc_iso(now)
     record = _base_record(run_key, logical_day, resolve_trigger(trigger, now, logical_day), now_iso)
@@ -118,6 +136,7 @@ def run_morning_check(*, now, trigger, settings, store, fetch_projection, gmail,
     lock, attempt = store.acquire_run_owned(run_key, logical_day, record["trigger"], now)
     if lock in {"duplicate", "locked"}:
         record["status"] = lock
+        record["finished_at"] = _completed_at(clock, now)
     else:
         record["takeover"] = lock == "takeover"
         record["missed_days"] = record_missed_days(store, logical_day, now_iso)
@@ -126,6 +145,7 @@ def run_morning_check(*, now, trigger, settings, store, fetch_projection, gmail,
                "fetch_projection": fetch_projection, "gmail": gmail, "calendar": calendar,
                "box_log": box_log, "report": report, "attempt": attempt}
         _execute(record, ctx)
+        record["finished_at"] = _completed_at(clock, now)
         _finish(record, ctx)
     if woken_by_schedule and sleeper is not None:
         sleeper()

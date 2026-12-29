@@ -41,12 +41,22 @@ def _auto_renewal(quote):
 
 
 def _offset_delta(offset):
-    """timedelta for a written offset: 'UTC+05:00', '+05:00' or 'Z'."""
+    """timedelta for a written offset: 'UTC+05:00', '+05:00' or 'Z'; out-of-range offsets are rejected."""
     text = offset.removeprefix("UTC")
     if text == "Z":
         return timedelta(0)
+    hours, minutes = int(text[1:3]), int(text[4:6])
+    if minutes > 59 or hours > 23:
+        raise SemanticError("unsupported_interpretation", f"written offset {offset!r} is not a valid UTC offset")
     sign = 1 if text[0] == "+" else -1
-    return sign * timedelta(hours=int(text[1:3]), minutes=int(text[4:6]))
+    return sign * timedelta(hours=hours, minutes=minutes)
+
+
+def _check_written_offsets(*texts):
+    """Every written numeric offset (inline, zone or parenthesized) must be a valid UTC offset."""
+    for text in texts:
+        if text and (text[0] in "+-" or text[:4] in ("UTC+", "UTC-")):
+            _offset_delta(text)
 
 
 def _check_offset(iso_date, time_text, zone, offset):
@@ -72,6 +82,7 @@ def parse_when(text):
             month = MONTHS.index(found.group("month")) + 1
             iso = date(int(found.group("year")), month, int(found.group("day"))).isoformat()
     inline = found.group("offset_inline")
+    _check_written_offsets(inline, found.group("zone"), found.group("offset"))
     zone = found.group("zone") or ("UTC" if inline == "Z" else (f"UTC{inline}" if inline else None))
     time_text = found.group("time")
     if time_text and len(time_text.split(":")[0]) == 1:

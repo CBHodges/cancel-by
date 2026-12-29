@@ -1,6 +1,7 @@
 """Gregorian calendar arithmetic: typed quantities, day/month/weekday steps and anchored recurrence."""
 
 import calendar
+import re
 from datetime import date, timedelta
 
 from .outcome import EngineError
@@ -20,7 +21,7 @@ def parse_date(text):
     """Strict ISO calendar date (YYYY-MM-DD); invalid written dates such as 2027-02-29 are rejected."""
     if isinstance(text, date):
         return text
-    if not isinstance(text, str) or len(text) != 10:
+    if not isinstance(text, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text):
         raise EngineError("invalid_input", f"date {text!r}")
     try:
         return date.fromisoformat(text)
@@ -65,14 +66,14 @@ def minus_months(anchor, months, policy):
 def weekdays_before(anchor, count, include_anchor=False):
     """Count Monday-Friday days backward; return (result, counted dates). Holidays are not skipped."""
     check_quantity(count)
-    counted, cursor = [], anchor if include_anchor else anchor - timedelta(days=1)
+    if count == 0:
+        return anchor, []
+    counted, cursor = [], anchor if include_anchor else minus_days(anchor, 1)
     while len(counted) < count:
         if cursor.weekday() < 5:
             counted.append(cursor)
         if len(counted) < count:
-            cursor -= timedelta(days=1)
-    if count == 0:
-        return anchor, []
+            cursor = minus_days(cursor, 1)
     return counted[-1], counted
 
 
