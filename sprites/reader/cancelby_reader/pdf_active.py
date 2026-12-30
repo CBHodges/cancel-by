@@ -3,6 +3,8 @@
 import re
 import zlib
 
+from .errors import ReaderFailure
+
 ACTIVE_NAMES = frozenset({"JavaScript", "JS", "OpenAction", "AA", "Launch", "EmbeddedFile", "EmbeddedFiles",
                           "RichMedia", "XFA", "SubmitForm", "ImportData"})
 _NAME = re.compile(rb"/([^\s/<>\[\]()%{}]+)")
@@ -39,17 +41,21 @@ def _streams(data):
 
 
 def _inflated_streams(data):
+    """Inflate Flate streams; an unscanned remainder past the budget fails closed, never passes."""
     budget = MAX_INFLATED_BYTES
     for stream in _streams(data):
+        if budget <= 0:
+            raise ReaderFailure("resource_limit", "PDF streams exceed the active-content scan budget")
         try:
             inflater = zlib.decompressobj()
             chunk = inflater.decompress(stream, budget)
         except zlib.error:
             continue
+        # A full budget before end-of-stream may hide pending output even when all input was consumed.
+        if inflater.unconsumed_tail or (len(chunk) >= budget and not inflater.eof):
+            raise ReaderFailure("resource_limit", "PDF streams exceed the active-content scan budget")
         budget -= len(chunk)
         yield chunk
-        if budget <= 0:
-            return
 
 
 def active_content_flags(data):
