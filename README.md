@@ -1,15 +1,36 @@
 # Cancel-By
 
-**An autonomous personal agent on Fly.io Sprites that reads your subscription contracts and tells you the
-last day you can cancel, and it only acts on dates it can prove with an exact quote from the document.**
+**Cancel-By reads your contracts and tells you the last day you can cancel, and it shows the exact sentence that proves it.**
 
-### ▶ [Judge Demo — no login](https://cancelby-core-camak.sprites.app/demo)
+- ▶ **Judge demo (no login):** https://cancelby-core-camak.sprites.app/demo
+- 🎬 **Video (2 minutes):** https://youtu.be/zF-F_UcqlMU
+- **Post on X:** https://x.com/CraigHodge64721/status/2137598222428184871
 
 Click a scenario and watch the agent work through its live timeline. You'll see the green/gray Table of Contents,
 each proven deadline with its verified proof quotes, and an honest "Couldn't find it" for anything
 it can't prove.
 
 ![Overview](docs/screenshots/01-overview.png)
+
+## Why this needs Sprites
+
+Contracts are untrusted files. Cancel-By splits the work across three Sprites so the part that opens files
+never holds a key or touches the internet.
+
+| Sprite | What it isolates | Connectors it uses |
+|---|---|---|
+| `cancelby-reader` | Opens untrusted files. No internet, no keys, no web server. Restored to a clean checkpoint after every file. | None |
+| `cancelby-core` | Checks every quote, works out the dates, keeps the records, serves the owner dashboard and the public demo. Keys stay in the connectors, never in the Sprite. | Box, Gemini, Pinecone, Deepgram |
+| `cancelby-notifier` | Wakes at 8:00 AM ET for the morning check, writes the reminder log to Box, then sleeps. Never opens documents. | Box |
+
+These connector facts were checked on the live Sprites. The full diagram is in
+[3-Sprite security architecture](#3-sprite-security-architecture) below.
+
+## Built with Graph-First Development
+
+Cancel-By was built with Craig Hodges's Graph-First method. The business terms and rules are defined first,
+in plain words. Then the AI writes small, tested programs from them, and automated checks keep every program
+short and focused. You can read the public white paper here: https://zenodo.org/records/24725886
 
 ## What the agent does, unattended
 
@@ -120,24 +141,10 @@ Calendar pulls it.
 
 | Check | Result |
 |---|---|
-| Test suite (`pytest`) | **873 passed, 0 failed, 0 errors** |
+| Test suite (`pytest`) | **1283 passed, 0 failed, 0 errors** |
 | Governance (`scripts/check_governance.py`) | **PASS: 0 violations** (schema 0, freeze 0, short-code 0, secret 0, layout 0) across 246 governed files |
 | Secret scan (governance) | **0 hits** |
 | Short-code limits | every function ≤ 45 lines, every code file ≤ 350 lines, one job per file |
-
-**Independent SAGP scan (local checker):**
-The latest scan, on commit `0d71bcc` after the private planning files were removed, gave Cancel-By
-**A, 100/100**.
-- Semgrep scanned all 178 code files with **0 findings and 0 errors**.
-- Gitleaks found **0 secrets** in the current files and across all 9 commits scanned.
-- The test suite has **873 passing tests**, and governance reports **0 violations**.
-- Earlier scans graded the project D (60/100) and then C (72/100). Those grades reflected scanner
-  timeouts and a false-positive secret flag on a private planning document, which is no longer in
-  the public repository history.
-- A separate OSV-Scanner run with `--all-packages` found 0 vulnerabilities across all 71 pinned
-  packages. SAGP itself omits that flag and reports 0 dependency files checked.
-- Local scan coverage remains 50% because some checks (such as live TLS/headers and compliance)
-  are not run by the local checker.
 
 ## Repository layout
 - `sprites/reader`, `sprites/core`, `sprites/notifier`: the three Sprites (each has its own README;
@@ -146,7 +153,6 @@ The latest scan, on commit `0d71bcc` after the private planning files were remov
 - `governance/`, `scripts/check_governance.py`: automated short-code, secret and ownership gate.
 - `spec/`: the hash-frozen public specification (`public_spec.json` plus its JSON Schema), which is
   the single source for `contracts/` and `fixtures/`. It contains design data, not runtime code.
-  Private planning material is git-ignored and blocked by the governance gate.
 
 ```
 python -m pytest -q

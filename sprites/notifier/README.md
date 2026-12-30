@@ -36,4 +36,5 @@ PYTHONPATH and environment). Env vars and the create command: `../core/DEPLOY.md
 
 ## Live status
 The Box reminder log uses the shared Box gateway client (multipart `/upload/files/content`). Gmail and Calendar
-stay off (`FEATURE_GMAIL`/`FEATURE_CALENDAR`) until a Google Workspace connector exists. Not yet deployed.
+stay off (`FEATURE_GMAIL`/`FEATURE_CALENDAR`) until a Google Workspace connector exists. The morning-check
+automation is registered on the live notifier Sprite and runs daily at 8:00 AM ET; Gmail and Calendar stay off.

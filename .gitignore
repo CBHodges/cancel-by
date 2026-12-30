@@ -9,5 +9,5 @@ logs/
 node_modules/
 var/
 
-# Private planning material (knowledge graph and build plan). Never track or commit it.
+# Local working files. Never track or commit them.
 plan/

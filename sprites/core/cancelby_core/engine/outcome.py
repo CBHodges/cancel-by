@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 ENGINE_VERSION = "cancelby-engine 1.0.0"
-RULE_VERSION = "R3-12.1-12.12/1.0"
+RULE_VERSION = "12.1-12.12/1.0"
 
 EVIDENCE_STATES = ("verified", "partial", "missing", "conflicting", "rejected", "unreadable", "unchecked")
 DEADLINE_STATES = ("explicit", "calculated", "assumption", "not_applicable", "unresolved")

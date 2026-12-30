@@ -17,8 +17,8 @@ Gate G1 is covered by tests T_CONTRACT, T_GOV and T_MANIFEST. The source is the 
 | Item | Status |
 | --- | --- |
 | G0 infrastructure proof (separate live-account work) | pending, not claimed |
-| Upload of the 14 originals to the empty demo Box folder | pending: Box account not connected |
-| Box-side hash/MIME/ID comparison against the manifest | pending: Box account not connected |
+| Upload of the 14 originals to the empty demo Box folder | pending for G1: the Box connector is now attached to the live core and notifier Sprites; this G1 record is a historical snapshot |
+| Box-side hash/MIME/ID comparison against the manifest | pending for G1: the Box connector is now attached to the live core and notifier Sprites; this G1 record is a historical snapshot |
 | Independent reviewer (Reviewer R) read-only check of this commit | pending |
 | F15 clean-scan fixture (synthetic text; OCR exactness checked at test time in `tests/g2`) | not generated in G1 |
 | Runtime T_CONTRACT semantics (stale records, forged job IDs, unauthenticated callers) | schema level only; runtime enforcement lands with the Sprite implementations |

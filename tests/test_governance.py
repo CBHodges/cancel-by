@@ -209,8 +209,8 @@ def test_every_repository_file_has_an_owner(root, policy):
     files = gov_files.repo_files(root)
     assert gov_layout.check_paths(root, files, policy) == []
     assert gov_layout.check_private(root, files, policy) == []
-    # Private planning files are git-ignored, untracked and absent from every reachable commit.
-    assert _git(root, "check-ignore", "-q", "plan/CancelBy.R3.json").returncode == 0
+    # Local working files are git-ignored, untracked and absent from every reachable commit.
+    assert _git(root, "check-ignore", "-q", "plan/local-notes.json").returncode == 0
     assert _git(root, "ls-files", "--", "plan").stdout == ""
     assert _git(root, "rev-list", "--all", "--", "plan").stdout == ""
     assert gov_layout.check_contract_ownership(policy) == []
@@ -220,7 +220,7 @@ def test_every_repository_file_has_an_owner(root, policy):
 def test_unapproved_and_missing_paths_detected(repo_copy, policy):
     (repo_copy / "random_tool.py").write_text('"""X."""\n', encoding="utf-8")
     (repo_copy / "plan").mkdir()
-    (repo_copy / "plan" / "CancelBy.R3.json").write_text("{}\n", encoding="utf-8")  # synthetic stand-in
+    (repo_copy / "plan" / "local-notes.json").write_text("{}\n", encoding="utf-8")  # synthetic stand-in
     ignore = repo_copy / ".gitignore"
     ignore.write_text(ignore.read_text(encoding="utf-8").replace("plan/\n", ""), encoding="utf-8")
     (repo_copy / "sprites" / "scheduler").mkdir()
@@ -230,9 +230,9 @@ def test_unapproved_and_missing_paths_detected(repo_copy, policy):
     assert ("layout", "random_tool.py", "unapproved path (no owner in governance/policy.json)") in findings
     assert any(loc == "sprites/scheduler/job.py" for _, loc, _ in findings)
     assert ("layout", "scripts/check_governance.py", "required path is missing") in findings
-    assert ("layout", "plan/CancelBy.R3.json", "unapproved path (no owner in governance/policy.json)") in findings
+    assert ("layout", "plan/local-notes.json", "unapproved path (no owner in governance/policy.json)") in findings
     private = gov_layout.check_private(repo_copy, gov_files.walk_files(repo_copy), policy)
-    assert ("layout", "plan/CancelBy.R3.json", "private planning file must not be tracked or committed") in private
+    assert ("layout", "plan/local-notes.json", "local working file must not be tracked or committed") in private
     assert ("layout", ".gitignore", "private path plan/ must be ignored") in private
     assert _run_cli(repo_copy).returncode == 1
 

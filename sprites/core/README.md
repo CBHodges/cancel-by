@@ -10,7 +10,7 @@ Governance boundary (enforced by `scripts/check_governance.py`): no raw-file par
 no Gmail/Calendar client.
 
 ## Layout
-- `engine/`: the 12 date rules (R3 12.1–12.12) on three independent axes (evidence / deadline / decision).
+- `engine/`: the 12 date rules (12.1–12.12) on three independent axes (evidence / deadline / decision).
 - `evidence/`: exact quote verifier (Unicode code points ↔ UTF-16 offsets), clause semantics, injection quarantine.
 - `extraction/`: deterministic offline extractor (`simulated`) and a keyless Gemini connector via the Sprites connector URL.
 - `analysis/`: item results, green/gray Table of Contents, reminder projection.
@@ -35,5 +35,4 @@ Environment: see `DEPLOY.md` (single source for every live variable, operator gr
 ## Live status
 Box (v2 API) and Gemini (generateContent) go through auto-discovered Sprites gateways; request shapes match
 the G3 live probe. The reader runs via keyless `sprite-env sprite exec/restore` with a pinned post-restore
-fingerprint. Not yet deployed: operator grants, the reader checkpoint and the service registration are
-pending (see `DEPLOY.md`).
+fingerprint. The public judge demo is live at https://cancelby-core-camak.sprites.app/demo (no login).

@@ -32,7 +32,7 @@ def valid_samples():
         "verified": [
             {"version": "1.0", "job": "JOB-F05-0001", "item": "EMBER-DAYS-05", "artifact_sha256": ARTIFACT,
              "quote": QUOTE, "locator": {"page": 1, "start": 214, "end": 293}, "meaning": "supports",
-             "rule": "12.2", "rule_version": "12.2-r3", "deadline": "2027-01-16", "review": "native_verified"},
+             "rule": "12.2", "rule_version": "12.2/1.0", "deadline": "2027-01-16", "review": "native_verified"},
             {"version": "1.0", "job": "JOB-F14", "item": "MAPLE-SCAN-14", "artifact_sha256": ARTIFACT,
              "quote": "The next renewal date is 2027-04-30.", "locator": {"page": 1, "start": 0, "end": 36, "box": [1, 2, 3, 4]},
              "meaning": "supports", "rule": "12.12", "rule_version": "v1", "deadline": "2027-03-31", "review": "image_confirmed"},

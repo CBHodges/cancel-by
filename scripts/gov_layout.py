@@ -32,13 +32,13 @@ def _ignored_lines(root):
 
 
 def check_private(root, files, policy):
-    """Private planning paths must be git-ignored and no file under them may be governed or tracked."""
+    """Local working-file paths must be git-ignored and no file under them may be governed or tracked."""
     findings = []
     ignored = _ignored_lines(root)
     for prefix in policy.get("private_paths", []):
         if prefix not in ignored and "/" + prefix not in ignored:
             findings.append(("layout", ".gitignore", f"private path {prefix} must be ignored"))
-        findings += [("layout", rel, "private planning file must not be tracked or committed")
+        findings += [("layout", rel, "local working file must not be tracked or committed")
                      for rel in files if rel.startswith(prefix)]
     return findings
 

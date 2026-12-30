@@ -37,8 +37,8 @@ jobs:
           cases = list(root.iter("testcase"))
           passed = sum(not any(c.find(tag) is not None for tag in ("failure", "error", "skipped")) for c in cases)
           print(f"Passed tests: {passed}; collected test cases: {len(cases)}")
-          if passed < 873:
-              raise SystemExit("Expected at least 873 passing tests")
+          if passed < 1283:
+              raise SystemExit("Expected at least 1283 passing tests")
           PY
       - name: Governance and short-code checks
         if: ${{ !cancelled() }}

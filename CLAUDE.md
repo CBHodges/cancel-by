@@ -2,7 +2,7 @@
 
 ## Specification
 - The repository is self-contained. Its public spec is `spec/public_spec.json` (validated against `spec/public_spec.schema.json`), and both files are hash-frozen in `governance/policy.json`. It is the only source for `contracts/` (`scripts/freeze_contracts.py`) and `fixtures/` (`scripts/generate_fixtures.py`).
-- Private planning material lives in `plan/` outside this public repository. `plan/` is git-ignored and governance rejects any file under it. Never add, track, or commit it, and never copy its contents into the repo.
+- Local working files under `plan/` are git-ignored, and governance rejects any file under them. Never add, track, or commit them, and never copy their contents into the repo.
 - Never edit the frozen public spec. Never edit fixtures, oracles, or existing tests to make a check pass. Do not delete, skip, or weaken tests.
 - WS01 and the F14 blank variant stay outside the counted F01–F14 set. The F15 clean-scan OCR check uses synthetic text that is generated at test time.
 
