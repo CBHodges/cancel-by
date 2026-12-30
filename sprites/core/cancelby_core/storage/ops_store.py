@@ -1,6 +1,7 @@
 """Operational records: agent timeline events, notifier run reports, state revision and owner sessions."""
 
 import json
+from datetime import datetime
 
 
 class OpsStore:
@@ -86,3 +87,19 @@ class OpsStore:
     def delete_session(self, token_sha256):
         """Logout: remove the session."""
         self.db.execute("DELETE FROM sessions WHERE token_sha256=?", (token_sha256,))
+
+    def purge_expired_sessions(self, now):
+        """Delete every session whose expiry is at or before ``now`` (aware datetime) or unreadable."""
+        rows = self.db.query("SELECT token_sha256, expires_at FROM sessions")
+        stale = [(row["token_sha256"],) for row in rows if _expired(row["expires_at"], now)]
+        if stale:
+            with self.db.transaction():
+                self.db.conn.executemany("DELETE FROM sessions WHERE token_sha256=?", stale)
+        return len(stale)
+
+
+def _expired(expires_at, now):
+    try:
+        return datetime.fromisoformat(expires_at) <= now
+    except (TypeError, ValueError):
+        return True  # a corrupt expiry can never keep a session alive

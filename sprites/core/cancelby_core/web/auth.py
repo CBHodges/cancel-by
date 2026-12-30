@@ -87,7 +87,9 @@ class Sessions:
     def create(self):
         """Return (raw token, csrf token) for a new session."""
         token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(24)
-        expires = (datetime.now(timezone.utc) + timedelta(seconds=self.ttl)).isoformat()
+        now = datetime.now(timezone.utc)
+        self.ops.purge_expired_sessions(now)  # each login sweeps stale rows so they never accumulate
+        expires = (now + timedelta(seconds=self.ttl)).isoformat()
         self.ops.put_session(token_sha256(token), csrf, expires)
         return token, csrf
 
@@ -96,7 +98,11 @@ class Sessions:
         if not token:
             return None
         row = self.ops.session(token_sha256(token))
-        if row is None or datetime.fromisoformat(row["expires_at"]) < datetime.now(timezone.utc):
+        if row is None:
+            return None
+        now = datetime.now(timezone.utc)
+        if datetime.fromisoformat(row["expires_at"]) < now:
+            self.ops.purge_expired_sessions(now)  # removes this row and any other stale ones
             return None
         return row
 

@@ -44,6 +44,7 @@ def login(body: Login, request: Request, response: Response):
     if not verify_password(body.password, app.settings.owner_password_hash):
         app.sessions.fail(ip)
         raise HTTPException(status_code=401, detail="invalid credentials")
+    app.sessions.end(request.cookies.get(COOKIE))  # rotate: the prior session row never lingers
     token, csrf = app.sessions.create()
     response.set_cookie(COOKIE, token, httponly=True, samesite="strict", secure=app.settings.secure_cookies,
                         max_age=app.settings.session_ttl_seconds)
