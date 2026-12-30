@@ -17,6 +17,8 @@ from .pdf_images import page_bitmaps
 
 PYPDF_ENGINE = f"pypdf {pypdf.__version__}"
 PDFTOTEXT_ENGINE = "pdftotext (poppler)"
+# One page past the limit is rendered so an oversized document fails closed instead of truncating.
+PDFTOTEXT_ARGS = ["pdftotext", "-enc", "UTF-8", "-f", "1", "-l", str(MAX_PDF_PAGES + 1)]
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 
@@ -35,7 +37,7 @@ def _pdftotext(content, workdir):
     source = workdir / "input.pdf"
     write_private(source, content)
     try:
-        done = subprocess.run(["pdftotext", "-enc", "UTF-8", str(source), "-"], capture_output=True,
+        done = subprocess.run(PDFTOTEXT_ARGS + [str(source), "-"], capture_output=True,
                               timeout=SUBPROCESS_TIMEOUT_SECONDS, check=False)
     except subprocess.TimeoutExpired as exc:
         raise ReaderFailure("timeout", "pdftotext timed out") from exc
@@ -43,6 +45,8 @@ def _pdftotext(content, workdir):
         source.unlink(missing_ok=True)
     if done.returncode != 0:
         raise ReaderFailure("corrupt", "PDF could not be parsed")
+    if done.stdout.count(b"\f") > MAX_PDF_PAGES:
+        raise ReaderFailure("resource_limit", "too many pages")
     pages = done.stdout.decode("utf-8", errors="strict").split("\f")
     parts = [(n, t, None) for n, t in enumerate(pages, start=1) if t.strip()]
     if not parts:

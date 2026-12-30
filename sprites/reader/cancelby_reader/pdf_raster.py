@@ -6,7 +6,7 @@ import subprocess
 
 from . import ocr_preprocess, tesseract_ocr
 from .errors import ReaderFailure
-from .limits import SUBPROCESS_TIMEOUT_SECONDS
+from .limits import MAX_RASTER_SIDE, SUBPROCESS_TIMEOUT_SECONDS
 from .ocr import ENGINE_ENV
 from .safe_files import write_private
 
@@ -24,8 +24,9 @@ def render_page_png(content, page_number, workdir, runner=None):
     prefix = workdir / f"raster_p{page_number}"
     write_private(source, content)
     run = runner or subprocess.run
-    cmd = ["pdftoppm", "-png", "-r", "300", "-f", str(page_number), "-l", str(page_number),
-           str(source), str(prefix)]
+    # -scale-to fits the page in a fixed pixel box (~360 dpi for Letter) whatever its MediaBox claims.
+    cmd = ["pdftoppm", "-png", "-scale-to", str(MAX_RASTER_SIDE), "-f", str(page_number),
+           "-l", str(page_number), str(source), str(prefix)]
     try:
         done = run(cmd, capture_output=True, timeout=SUBPROCESS_TIMEOUT_SECONDS, check=False)
         if done.returncode != 0:

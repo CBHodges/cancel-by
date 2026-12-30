@@ -6,7 +6,8 @@ import shutil
 import subprocess
 
 from .errors import ReaderFailure
-from .limits import SUBPROCESS_TIMEOUT_SECONDS
+from .image_dims import check_image_bounds
+from .limits import MAGICK_LIMITS, SUBPROCESS_TIMEOUT_SECONDS
 from .safe_files import write_private
 
 HEIF_BRANDS = (b"heic", b"heix", b"hevc", b"hevx", b"mif1", b"msf1", b"avif")
@@ -33,11 +34,16 @@ def _coder(content):
     return None
 
 
-def _run_cli(cmd, dst, runner, timeout=SUBPROCESS_TIMEOUT_SECONDS):
+def magick_env():
+    """Process env plus ImageMagick resource limits; env vars apply before the input is decoded."""
+    return {**os.environ, **MAGICK_LIMITS}
+
+
+def _run_cli(cmd, dst, runner, timeout=SUBPROCESS_TIMEOUT_SECONDS, env=None):
     """Run one bounded offline CLI step and return dst bytes on success, else None; dst never lingers."""
     run = runner or subprocess.run
     try:
-        done = run(cmd, capture_output=True, timeout=timeout, check=False)
+        done = run(cmd, capture_output=True, timeout=timeout, check=False, env=env)
         return dst.read_bytes() if done.returncode == 0 and dst.exists() else None
     except (subprocess.TimeoutExpired, OSError):
         return None
@@ -88,7 +94,7 @@ def _magick_tool():
 
 
 def _magick_step(tool, src, coder, args, dst, runner):
-    return _run_cli([tool, f"{coder}:{src}", *args, f"png:{dst}"], dst, runner)
+    return _run_cli([tool, f"{coder}:{src}", *args, f"png:{dst}"], dst, runner, env=magick_env())
 
 
 def _clean_and_rotate(tool, raw, coder, workdir, runner):
@@ -115,10 +121,11 @@ def _clean_and_rotate(tool, raw, coder, workdir, runner):
 
 
 def prepare_image(content, suffix, workdir, runner=None):
-    """Decode HEIF if needed, then auto-orient, enhance and OSD-rotate via offline CLI tools."""
+    """Decode HEIF if needed, bound its pixels, then auto-orient, enhance and OSD-rotate via offline CLI tools."""
     heif = is_heif_bytes(content)
     raw = decode_heif_to_png(content, workdir, runner=runner) if heif else bytes(content)
     active_suffix = ".png" if heif else suffix
+    check_image_bounds(raw)
     tool = _magick_tool()
     coder = _coder(raw)
     if tool is None or coder is None:
