@@ -1,5 +1,5 @@
-"""Judge demo first screen: the "Try the Live Agent" panel (with its inline run results) sits between the cost
-summary and the sample contracts."""
+"""Judge demo first screen: the "Try the Live Agent" panel (with its inline run results) comes first, then the
+cost summary, then the sample contracts."""
 
 import re
 
@@ -23,8 +23,8 @@ def _panel(page):
 
 
 def test_try_agent_panel_order(html):
-    order = ['class="page-head"', 'id="sample-costs"', "spend-kpis", 'id="try-agent"', 'id="about-h"',
-             'id="demo-toc"', 'id="samples"', 'id="sample-list"', 'id="smart-agent"']
+    order = ['class="page-head"', 'id="try-agent"', 'id="about-h"', 'id="demo-toc"', 'id="sample-costs"',
+             "spend-kpis", 'id="samples"', 'id="sample-list"', 'id="smart-agent"']
     positions = [html.index(marker) for marker in order]
     assert positions == sorted(positions)
 
@@ -49,8 +49,8 @@ def test_controls_are_moved_not_copied(html):
 
 
 def test_compact_cost_strip_keeps_every_number(html):
-    costs = html[html.index('id="sample-costs"'):html.index('id="try-agent"')]
-    assert costs.count('class="kpi-more"') == 3 and "How it is counted" in costs
+    costs = html[html.index('id="sample-costs"'):html.index('id="samples"')]
+    assert costs.count('class="kpi-more"') == 2 and "How it is counted" in costs
     for key in ("annual", "soon", "unpriced", "one-time", "cancel", "neutral"):
         assert f'data-spend="{key}"' in costs
     assert "Plan to cancel, one-time costs" in costs and "next 30 days" in costs

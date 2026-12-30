@@ -17,8 +17,8 @@ function renderKpis(rows) {
   const list = has ? rows : [];
   const upcoming = list.filter((r) => r.date && typeof r.days_remaining === "number" && r.days_remaining >= 0);
   const urgent = upcoming.filter((r) => r.days_remaining <= 7).length;
-  const proven = list.filter((r) => Array.isArray(r.proof_quotes) && r.proof_quotes.length);
-  const quotes = proven.reduce((n, r) => n + r.proof_quotes.length, 0);
+  const proven = list.filter((r) => shownQuotes(r).length);
+  const quotes = proven.reduce((n, r) => n + shownQuotes(r).length, 0);
   say("kpi-upcoming", has ? String(upcoming.length) : "—");
   say("kpi-proof", has ? String(quotes) : "—");
   say("kpi-gaps", has ? String(list.length - proven.length) : "—");

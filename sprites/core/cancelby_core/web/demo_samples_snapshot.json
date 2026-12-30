@@ -1,6 +1,6 @@
 {
   "as_of": "2027-01-01",
-  "key": "21095add95685db5cbf06fe5ad7b14945944c3c09a99b2934b626d9a9644df24",
+  "key": "dde8090da72f1d0025b1533d5784c6c663a377f56d46f89ae5c10d8242d2eeef",
   "rows": [
     {
       "cancel_by": "2027-01-08",
@@ -201,10 +201,6 @@
         {
           "field": "weekday definition",
           "quote": "For this contract, weekdays mean Monday through Friday, excluding only Saturdays and Sundays; holidays are not excluded."
-        },
-        {
-          "field": "counting policy",
-          "quote": "Count backward starting on the day before renewal, counting a day only if it is Monday through Friday."
         }
       ],
       "renewal": "2027-01-18",
@@ -275,10 +271,6 @@
         {
           "field": "notice",
           "quote": "Cancellation notice must be received 30 calendar days before the renewal date."
-        },
-        {
-          "field": "counting policy",
-          "quote": "For this demonstration contract, subtract 30 days from the renewal date; do not count the renewal date as a notice day."
         }
       ],
       "renewal": "2027-02-15",
@@ -349,10 +341,6 @@
         {
           "field": "notice",
           "quote": "Cancellation notice must be received 10 calendar days before the renewal date."
-        },
-        {
-          "field": "counting policy",
-          "quote": "For this demonstration contract, subtract 10 days from the renewal date; do not count the renewal date as a notice day."
         }
       ],
       "renewal": "2027-01-31",
@@ -423,10 +411,6 @@
         {
           "field": "notice",
           "quote": "Cancellation notice must be received 5 calendar days before the renewal date."
-        },
-        {
-          "field": "counting policy",
-          "quote": "For this demonstration contract, subtract 5 days from the renewal date; do not count the renewal date as a notice day."
         }
       ],
       "renewal": "2027-02-01",

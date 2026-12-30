@@ -118,7 +118,7 @@ def test_public_demo_is_read_only_and_samples_show_only_money_out_or_neutral(tmp
     assert len(directions) == 14 and set(directions) <= {"paying", "neutral"} and "paying" in directions
     spend = _spend(html)
     assert "Total Annual Spend Tracked $12,545.88/yr" in spend
-    assert "Total Annual Revenue Tracked $0/yr" in spend and "Customer contracts 0" in spend
+    assert "Annual Revenue (Money In)" not in spend and "Customer contracts" not in spend  # empty: hidden on /demo
     assert 'data-direction-target="sample-list"' in html and html.count("data-direction-badge") == 14
     assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html) and " onclick=" not in html
     assert client.post("/api/items/DEMO-F05/direction", json={"direction": "earning"}).status_code == 401

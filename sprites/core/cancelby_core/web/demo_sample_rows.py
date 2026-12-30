@@ -6,6 +6,9 @@ from ..pricing.summary import summarize as no_cost
 UNITS = {"calendar_days": "calendar day", "calendar_months": "calendar month", "weekdays": "weekday",
          "business_days": "business day"}
 PROVEN = ("calculated", "explicit")
+# Shown proof is limited to contract sentences; the synthetic samples' counting-policy line is a rule for the
+# demo, not a contract term, so it is kept in the stored proof but not displayed (or counted) on the demo.
+HIDDEN_PROOF_FIELDS = ("counting_policy",)
 
 
 def _unconfirmed(text, fields):
@@ -106,7 +109,7 @@ def row(toc, fields):
     """One display row: proven vs open is decided by the engine's evidence and deadline status only."""
     days = toc.get("days_remaining") if toc.get("date") else None
     proven = toc.get("evidence") == "verified" and toc.get("deadline") in PROVEN
-    quotes = [q for q in toc.get("proof_quotes") or [] if q.get("quote")]
+    quotes = [q for q in toc.get("proof_quotes") or [] if q.get("quote") and q.get("field") not in HIDDEN_PROOF_FIELDS]
     source = toc.get("source_fixture") or ""
     return {**_identity(toc, source), "proven": proven,
             "decision_label": toc.get("decision_label") or "", "cancel_by": toc.get("date"),

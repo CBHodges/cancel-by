@@ -11,7 +11,7 @@ BUTTONS = {
     "walking_skeleton": ("Quick Demo: 2 Contracts",
                          "Watch the agent read 2 sample contracts and prove each cancel-by date"),
     "trick_invoice": ("Security Test: Fake Invoice Trap",
-                      "Tests a prompt-injection attack - proves the air-gapped reader blocks it"),
+                      "A fake invoice tries to trick the agent. It refuses to invent a deadline."),
     "fourteen_documents": ("Full Scan: All 14 Contracts",
                            "Scans every sample contract, flags missing dates, and builds morning alerts"),
 }

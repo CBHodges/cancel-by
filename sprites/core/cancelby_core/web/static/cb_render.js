@@ -57,6 +57,17 @@ function renderEvent(list, ev) {
 
 // Only quotes the server marked as verified proof are shown, exactly as extracted; rows without proof
 // keep their honest uncertainty text ("Couldn't find it", confirmation needed) and show no quote.
+// The counting-policy line is a rule of the synthetic samples, not a contract sentence, so it is not shown.
+const HIDDEN_PROOF_FIELDS = ["counting_policy", "counting policy"];
+
+function shownQuotes(row) {
+  const quotes = Array.isArray(row.proof_quotes) ? row.proof_quotes : [];
+  return quotes.filter((q) => !HIDDEN_PROOF_FIELDS.includes(String(q.field || "")));
+}
+
+// Demo run rows say "Proven" where the engine's evidence check says "Verified" (same meaning, plainer word).
+function demoStatusText(text) { return text === "Verified" ? "Proven" : text; }
+
 function renderProof(quotes, source) {
   const box = el("div", "proof");
   const label = el("span", "proof-label", "Proof — exact quotes from the document");
@@ -114,7 +125,8 @@ function tocRow(row, quotes, order) {
   const badge = el("span", "badge badge-" + row.color, row.color === "green" ? "Verified" : "Open");
   badge.setAttribute("aria-label", "Status " + row.color);
   status.appendChild(badge);
-  status.appendChild(el("span", "uncertainty " + (quotes.length ? "is-proven" : "is-gap"), row.uncertainty));
+  const check = demoStatusText(row.uncertainty);
+  status.appendChild(el("span", "uncertainty " + (quotes.length ? "is-proven" : "is-gap"), check));
   [main, status].forEach((node) => li.appendChild(node));
   if (row.cost) { li.appendChild(costNode(row.cost)); }
   li.appendChild(deadlineNode(row));
@@ -125,7 +137,7 @@ function tocRow(row, quotes, order) {
 function renderToc(list, rows) {
   list.textContent = "";
   rows.forEach((row, index) => {
-    const quotes = Array.isArray(row.proof_quotes) ? row.proof_quotes : [];
+    const quotes = shownQuotes(row);
     const li = tocRow(row, quotes, index);
     if (quotes.length) { li.appendChild(renderProof(quotes, row.source_fixture)); }
     list.appendChild(li);

@@ -4,7 +4,7 @@
 <section id="try-agent" class="card try-agent" aria-labelledby="try-h">
   <div class="card-head try-head">
     <h2 id="try-h"><span class="try-pulse" aria-hidden="true"></span>Try the Live Agent</h2>
-    <p class="card-sub">Click any button. The agent works live, in its own sandbox, with no login.</p>
+    <p class="card-sub">Click a button. The agent runs in its own sandbox. No login.</p>
   </div>
   <h3 class="try-step">Run the agent on synthetic documents</h3>
   <div class="segmented try-scenarios" role="group" aria-label="Demo scenarios">
@@ -16,6 +16,8 @@
     </button>
     {% endfor %}
   </div>
+  <p class="fine try-live">Ask Your Contracts uses live Pinecone. Play Daily Briefing uses live Deepgram. The sample run
+    uses the real reader code, and labels Box, Gemini, and email as simulated.</p>
   <p id="demo-status" class="run-status try-status" role="status" aria-live="polite"></p>
   {% include "_run_results.html" %}
   <div class="try-grid">

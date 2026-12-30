@@ -31,14 +31,14 @@ SCENARIOS = {
                          "summary": "Watch the agent read 2 sample contracts and prove each cancel-by date",
                          "files": ["originals/F05_thirty_days.txt", "outside_kg/WS01_walking_skeleton.txt"]},
     "trick_invoice": {"title": "Security Test: Fake Invoice Trap", "as_of": "2027-01-01", "ocr": False,
-                      "summary": "Tests a prompt-injection attack - proves the air-gapped reader blocks it",
+                      "summary": "A fake invoice tries to trick the agent. It refuses to invent a deadline.",
                       "files": ["originals/F13_malicious_invoice.txt"]},
     "fourteen_documents": {"title": "Full Scan: All 14 Contracts", "as_of": "2027-01-01", "ocr": True,
                            "summary": "Scans every sample contract, flags missing dates, and builds morning alerts",
                            "files": ORIGINALS},
 }
-NOTE = ("Public demo: simulated delivery preview only. No email is sent and no calendar event is created; "
-        "the notifier Sprite delivers to the owner demo address at 8:00 AM America/New_York.")
+NOTE = ("Public demo: the morning check is previewed and logged only. No email is sent and no calendar event "
+        "is created.")
 
 
 def _rows(agent):

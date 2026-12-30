@@ -1,6 +1,7 @@
 {# Split money metrics `sp` from pricing/direction_rollup.py: Money Out and Money In are never totaled together.
    `spend_scope` names the list the browser may re-total. `spend_compact` folds the long definitions into
-   a disclosure (judge demo) so every number stays visible in a shorter strip. #}
+   a disclosure (judge demo) so every number stays visible in a shorter strip. `spend_hide_empty_in` (judge demo
+   only) drops the Money In group when no contract in the list is marked Money In. #}
 {% set rv = sp.revenue %}
 {% macro kpi_def() %}{% if spend_compact %}<details class="kpi-more"><summary>How it is counted</summary>{% endif %}
 <p class="kpi-def">{{ caller() }}</p>{% if spend_compact %}</details>{% endif %}{% endmacro %}
@@ -27,6 +28,7 @@
       </div>
     </div>
   </div>
+  {% if not (spend_hide_empty_in and rv.count == 0 and rv.customers == 0) %}
   <div class="spend-group spend-in" role="group" aria-labelledby="{{ spend_scope }}-in-h">
     <h3 class="spend-group-h" id="{{ spend_scope }}-in-h">Annual Revenue (Money In)</h3>
     <div class="spend-cards">
@@ -47,6 +49,7 @@
       </div>
     </div>
   </div>
+  {% endif %}
   <div class="kpi kpi-side">
     <p class="kpi-label">Not in totals</p>
     <p class="kpi-value num" data-spend="unpriced">{{ sp.unpriced }}</p>
