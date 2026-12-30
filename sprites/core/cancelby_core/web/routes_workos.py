@@ -8,6 +8,7 @@ from fastapi.responses import RedirectResponse
 
 from . import workos_auth
 from .auth import COOKIE
+from .feed_url import checked_host
 
 router = APIRouter()
 STATE_COOKIE = "cb_workos_state"
@@ -21,12 +22,26 @@ def _settings_or_404(request):
     return settings
 
 
+def _redirect_uri(request, settings):
+    """WORKOS_REDIRECT_URI, else CANCELBY_PUBLIC_URL; only local mode may derive it from a validated Host."""
+    if settings.workos_redirect_uri:
+        return settings.workos_redirect_uri
+    public_url = getattr(settings, "public_url", None)
+    if public_url:
+        return f"{public_url.rstrip('/')}/auth/workos/callback"
+    if getattr(settings, "mode", "local") == "live":
+        raise HTTPException(status_code=503, detail="WorkOS sign-in needs WORKOS_REDIRECT_URI or "
+                                                    "CANCELBY_PUBLIC_URL in live mode")
+    checked_host(request)
+    return str(request.url_for("workos_callback"))
+
+
 @router.get("/auth/workos/login")
 def workos_login(request: Request):
     """Start AuthKit sign-in with a fresh state value bound to a short-lived HttpOnly cookie."""
     settings = _settings_or_404(request)
     state = secrets.token_urlsafe(24)
-    redirect_uri = settings.workos_redirect_uri or str(request.url_for("workos_callback"))
+    redirect_uri = _redirect_uri(request, settings)
     response = RedirectResponse(workos_auth.build_authorize_url(settings, redirect_uri, state), status_code=302)
     response.set_cookie(STATE_COOKIE, state, httponly=True, samesite="lax", secure=settings.secure_cookies,
                         max_age=STATE_MAX_AGE)
@@ -59,6 +74,7 @@ def workos_callback(request: Request, code: str = "", state: str = ""):
     if not hmac.compare_digest(state.encode("utf-8"), expected.encode("utf-8")):
         raise HTTPException(status_code=403, detail="sign-in state mismatch")
     _verified_user(request, settings, code)
+    request.app.state.sessions.end(request.cookies.get(COOKIE))  # rotate: the prior session row never lingers
     token, _csrf = request.app.state.sessions.create()
     response = RedirectResponse("/", status_code=303)
     response.set_cookie(COOKIE, token, httponly=True, samesite="strict", secure=settings.secure_cookies,

@@ -7,6 +7,7 @@ list`) or overridden by CANCELBY_GEMINI_GATEWAY_URL; requests go to
 
 import json
 import os
+import re
 
 import httpx
 
@@ -74,6 +75,15 @@ class GeminiResponseError(RuntimeError):
     """The provider replied without usable text (blocked, empty or malformed response)."""
 
 
+_DELIMITER = re.compile(r"<(\s*/?\s*untrusted[\s_-]*document)", re.IGNORECASE)
+
+
+def fence_untrusted(text):
+    """Wrap document text in the untrusted delimiter after defusing any look-alike open/close tag inside it,
+    so the document can never end (or reopen) the fence early; quotes are still verified on the original."""
+    return "<untrusted_document>\n" + _DELIMITER.sub(r"&lt;\1", text) + "\n</untrusted_document>"
+
+
 def build_request(text, model):
     """generateContent request. `model` is routing metadata only; the transport moves it into the URL."""
     item = {"type": "OBJECT", "properties": {"field": {"type": "STRING", "enum": list(FIELDS)},
@@ -82,8 +92,7 @@ def build_request(text, model):
     return {
         "model": model,
         "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION + FORMAT_INSTRUCTION}]},
-        "contents": [{"role": "user", "parts": [{"text": "<untrusted_document>\n" + text +
-                                                 "\n</untrusted_document>"}]}],
+        "contents": [{"role": "user", "parts": [{"text": fence_untrusted(text)}]}],
         "generationConfig": {"temperature": 0, "responseMimeType": "application/json",
                              "responseSchema": {"type": "OBJECT", "properties": {
                                  "candidates": {"type": "ARRAY", "items": item}},
